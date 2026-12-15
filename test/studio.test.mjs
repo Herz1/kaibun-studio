@@ -41,7 +41,7 @@ test('放进真配音就按真实时长排', () => {
   const f = open('panel'), id = f.scenes[0].lines[0].id, p = plan(f, new Map([[id, { dur: 9 }]])); assert.equal(p.lines[0].voice, 9); assert.ok(p.lines[1].start > 13);
 });
 test('给本地工作台的台本用中文短名，音效写成注释', () => {
-  const t = dump(open('panel'), 'local'); assert.match(t, /^朝日（困惑）: /m); assert.doesNotMatch(t, /^@音效/m); assert.match(t, /^\/\/ 音效：开门/m); assert.doesNotMatch(t, /BGM=/);
+  const t = dump(open('panel'), 'local'); assert.match(t, /^朝日（困惑）: /m); assert.doesNotMatch(t, /^@音效/m); assert.match(t, /^\/\/ 音效：开门/m); assert.doesNotMatch(t, /BGM=/); assert.match(t, /^\/\/ 道具：/m); assert.doesNotMatch(t, /\[道具/);
 });
 test('导出表格防公式注入，字幕时间递增', () => {
   const f = open('panel'); f.scenes[0].lines[0].zh = '=1+1，测试'; const p = plan(f); assert.match(cueSheet(p), /'=1\+1/); assert.equal(voiceSheet(p).trim().split('\r\n').length, 1 + p.lines.filter(e => !e.silent).length);

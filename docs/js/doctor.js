@@ -35,7 +35,7 @@ export function notes(film) {
     const n = zhLen(text(l)), parts = l.ja.split(/[。！？!?…—、，,]+/).map(mora), breath = Math.max(0, ...parts);
     if (n > 20) add(l, n > 28 ? 2 : 1, `${n} 字，一口气塞太多`, canSplit(l) ? 'split' : null);
     else if (breath > 22) add(l, 1, `中间没有换气，约 ${Math.round(breath)} 拍`);
-    if (l.ja && !/[。！？!?…ー〜～」』—]$/.test(l.ja)) add(l, 1, '日文句末缺标点，配音不知道怎么收');
+    if (l.ja && !/[。！？!?…ー〜～」』—、]$/.test(l.ja)) add(l, 1, '日文句末缺标点，配音不知道怎么收');
     if (/\.\.\.|・・・/.test(l.ja)) add(l, 1, '省略号请写成「……」', 'dots');
     if (/[（(][^）)]*[）)]/.test(l.ja)) add(l, 2, '括号里的说明会被念出来');
     if (/[♡★♪]/.test(l.ja)) add(l, 2, '符号念不出来，删掉');

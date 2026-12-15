@@ -9,7 +9,7 @@ Thumbs.db
 *.key
 *.pem
 
-# 图片、音频和视频一律不进仓库
+# 图片、音频和视频不进仓库，README 截图除外
 *.png
 *.jpg
 *.jpeg
@@ -31,3 +31,5 @@ Thumbs.db
 *.skel
 *.atlas
 *.safetensors
+
+!/images/*.jpg

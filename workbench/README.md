@@ -3,7 +3,7 @@
 把一句灵感做成《偶像大师 闪耀色彩》同人「怪文书」短剧的半自动／全自动制作平台：AI 写大纲和双语台本、指导配音、做分镜，
 人在导演台上随时拖看、插嘴修正、听审放行，最后分场渲染成片。
 
-> 下面的命令都在 `workbench/` 目录里运行。仓库里没有任何游戏或社区素材，也没有图片，需要的东西自己准备，见「不在仓库里的东西」。
+> 下面的命令都在 `workbench/` 目录里运行。仓库不提供任何游戏或社区素材，需要的东西自己准备，见「不在仓库里的东西」。
 > 只想写台本、看节奏，用[网页版](https://herz1.github.io/kaibun-studio/)就够了。
 
 English summary: a local, semi/fully automatic production platform for short fan-fiction visual-novel videos. AI agents

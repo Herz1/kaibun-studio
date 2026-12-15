@@ -95,7 +95,9 @@ export function dump(film, target = 'web') {
       for (const x of l.sfx) out.push((local ? '// 音效：' : '@音效 ') + x);
       const who = local ? find(l.speaker)?.zh || l.speaker : l.speaker;      // 工作台认中文短名，不认「あさひ」这种日文短名
       const words = local ? [...new Set(l.words.map(w => WORD2EMO[w] ? EMOTIONS[WORD2EMO[w]].zh : w))].filter(w => WORD2EMO[w] || STYLE_WORDS.includes(w)) : l.words;
-      const t = l.tags.map(([k, v]) => `[${k}${v ? ':' + v : ''}]`).join('') + (l.pre ? `[留白:${l.pre}]` : '');
+      const tags = local ? l.tags.filter(([k]) => k !== '道具') : l.tags;        // 工作台的道具要填素材图，网页里的文字道具写成注释
+      if (local) for (const [k, v] of l.tags) if (k === '道具') out.push('// 道具：' + v);
+      const t = tags.map(([k, v]) => `[${k}${v ? ':' + v : ''}]`).join('') + (l.pre ? `[留白:${l.pre}]` : '');
       out.push(`${who}${words.length ? `（${words.join('·')}）` : ''}: ${l.ja} || ${l.zh}${t}`);
     }
   }
