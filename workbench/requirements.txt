@@ -1,0 +1,19 @@
+Pillow>=10,<12
+edge-tts>=7,<8
+faster-whisper
+filelock
+imageio-ffmpeg
+jieba
+librosa
+msgpack
+numpy
+orjson
+psutil
+pykakasi
+requests>=2.31,<3
+soundfile
+tomli>=2,<3; python_version < '3.11'
+torch
+transformers
+urllib3
+PyYAML>=6,<7

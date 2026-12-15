@@ -1,0 +1,25 @@
+// Rich, keyboard-accessible outfit picker with the actual cached image on hover.
+export class WardrobePicker{
+ constructor(select,onEdit){
+  this.select=select;this.onEdit=onEdit;select.hidden=true;
+  this.button=document.createElement('button');this.button.type='button';this.button.id='outfit-picker';this.button.className='wardrobe-trigger';this.button.setAttribute('aria-haspopup','listbox');this.button.setAttribute('aria-expanded','false');select.after(this.button);
+  this.menu=document.createElement('div');this.menu.id='wardrobe-menu';this.menu.className='wardrobe-menu';this.menu.hidden=true;this.menu.innerHTML='<div class="wardrobe-column"><input class="wardrobe-search" placeholder="搜索中文款式、原卡名…" aria-label="搜索当前角色衣装"><div class="wardrobe-options" role="listbox" aria-label="可用衣装"></div></div><div class="wardrobe-preview"><img alt="衣装实际立绘预览"><strong></strong><small></small><p>中文卡名为辅助译名，外观以真实缩略图为准；可手动修订。</p><button type="button" class="quiet wardrobe-edit">修改中文名</button></div>';document.body.append(this.menu);
+  this.hover=document.createElement('div');this.hover.className='wardrobe-hover';this.hover.hidden=true;this.hover.innerHTML='<img alt="当前衣装实际预览"><strong></strong>';document.body.append(this.hover);
+  this.button.onclick=()=>this.toggle();this.button.onmouseenter=()=>{if(this.menu.hidden)this.showHover();};this.button.onmouseleave=()=>this.hover.hidden=true;
+  this.button.onkeydown=e=>{if(['ArrowDown','Enter',' '].includes(e.key)){e.preventDefault();this.open();this.menu.querySelector('[role=option]')?.focus();}};
+  this.menu.querySelector('input').oninput=()=>this.renderOptions();
+  this.menu.onclick=e=>{const item=e.target.closest('[data-outfit]');if(item){this.select.value=item.dataset.outfit;this.select.dispatchEvent(new Event('change',{bubbles:true}));this.close();}if(e.target.closest('.wardrobe-edit'))this.onEdit?.(this.previewed);};
+  this.menu.onpointerover=e=>{const item=e.target.closest('[data-outfit]');if(item)this.preview(item.dataset.outfit);};this.menu.onfocusin=this.menu.onpointerover;
+  this.menu.onkeydown=e=>{if(e.key==='Escape'){this.close();this.button.focus();}if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const list=[...this.menu.querySelectorAll('[role=option]')],i=list.indexOf(document.activeElement);list[Math.max(0,Math.min(list.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}};
+  document.addEventListener('pointerdown',e=>{if(!this.menu.contains(e.target)&&!this.button.contains(e.target))this.close();});window.addEventListener('resize',()=>this.close());
+ }
+ label(item){return item.nameZh||item.name;}
+ update(items,current){const key=items.map(i=>i.id+(i.nameZh||i.name)).join('|')+'|'+current,changed=key!==this.lastKey;this.items=items;this.current=current;this.lastKey=key;const selected=items.find(i=>i.id===current);this.button.textContent=selected?this.label(selected)+' ▾':'选择衣装 ▾';this.button.disabled=this.select.disabled||!items.length;if(!this.menu.hidden&&changed){this.renderOptions();this.preview(current);}}
+ position(element,width){const r=this.button.getBoundingClientRect();element.style.left=Math.max(8,Math.min(innerWidth-width-8,r.right-width))+'px';element.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-475))+'px';}
+ open(){if(this.button.disabled)return;this.hover.hidden=true;this.menu.hidden=false;this.button.setAttribute('aria-expanded','true');this.position(this.menu,620);this.menu.querySelector('input').value='';this.renderOptions();this.preview(this.current);}
+ close(){this.menu.hidden=true;this.button.setAttribute('aria-expanded','false');}
+ toggle(){this.menu.hidden?this.open():this.close();}
+ renderOptions(){const q=this.menu.querySelector('input').value.trim().toLowerCase(),box=this.menu.querySelector('[role=listbox]');box.replaceChildren();for(const item of this.items.filter(i=>[i.nameZh,i.name,i.originalName,i.id].join(' ').toLowerCase().includes(q))){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',String(item.id===this.current));b.dataset.outfit=item.id;const strong=document.createElement('strong');strong.textContent=this.label(item);const small=document.createElement('small');small.textContent=(item.originalName||item.name)+' · '+(item.category==='stand_costume'?'舞台衣装':'日常衣装');b.append(strong,small);box.append(b);}}
+ preview(id){const item=this.items.find(i=>i.id===id);if(!item)return;this.previewed=item;const panel=this.menu.querySelector('.wardrobe-preview');panel.querySelector('img').src=item.thumbnail;panel.querySelector('img').alt=this.label(item)+' · 实际衣装图';panel.querySelector('strong').textContent=this.label(item);panel.querySelector('small').textContent=item.originalName||item.name;}
+ showHover(){const item=this.items?.find(i=>i.id===this.current);if(!item)return;this.hover.querySelector('img').src=item.thumbnail;this.hover.querySelector('strong').textContent=this.label(item);this.position(this.hover,255);this.hover.style.left=Math.max(8,this.button.getBoundingClientRect().left-265)+'px';this.hover.hidden=false;}
+}

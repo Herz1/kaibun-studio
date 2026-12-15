@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闪彩怪文书制作台</title>
+<meta name="description" content="写《偶像大师 闪耀色彩》同人怪文书短剧的开源制作台：台本体检、一键拆句、自动导演、时间轴试听、导出字幕和配音表。打开网页就能用。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <h1>怪文书制作台</h1>
+  <input id="title" class="title" aria-label="片名" placeholder="片名" spellcheck="false">
+  <div class="acts">
+    <button id="undo" title="撤销（Ctrl+Z）">撤销</button>
+    <details class="menu"><summary>打开</summary><div>
+      <button data-open="panel">示例：今晚处理掉冬优子</button>
+      <button data-open="draft">练手：同一个故事的初稿</button>
+      <button data-open="file">打开台本文件…</button>
+      <button data-open="paste">粘贴台本…</button>
+      <button data-open="blank">空白台本</button>
+    </div></details>
+    <details class="menu"><summary class="main">导出</summary><div>
+      <button data-save="kbs">台本 .kbs.txt</button>
+      <button data-save="local">台本（本地工作台用）</button>
+      <button data-save="srt">中文字幕 .srt</button>
+      <button data-save="srt2">双语字幕 .srt</button>
+      <button data-save="voice">配音表 .csv</button>
+      <button data-save="cue">导演表 .csv</button>
+    </div></details>
+  </div>
+</header>
+
+<main>
+  <section class="script" aria-label="台本">
+    <div class="sheet-head"><span>No.</span><span>角色</span><span>台词</span><span>情绪</span><span>秒</span></div>
+    <div id="script"></div>
+    <button id="add-scene" class="add-scene">加一场</button>
+    <p class="about">非官方粉丝项目，与万代南梦宫娱乐无关。<a href="https://github.com/Herz1/kaibun-studio" target="_blank" rel="noopener">源码和本地工作台（AGPL-3.0）</a></p>
+  </section>
+
+  <section class="side">
+    <div class="stage">
+      <canvas id="stage" width="1920" height="1080" aria-label="预览画面"></canvas>
+      <div class="transport">
+        <button id="play" class="play" aria-label="播放">播放</button>
+        <button id="prev" aria-label="上一句">上一句</button><button id="next" aria-label="下一句">下一句</button>
+        <output id="clock">0:00 / 0:00</output>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="doctor" aria-selected="true">体检</button>
+      <button role="tab" data-tab="direct">导演</button>
+      <button role="tab" data-tab="assets">素材</button>
+      <button role="tab" data-tab="write">写稿</button>
+    </div>
+    <div id="panel" class="panel" role="tabpanel"></div>
+  </section>
+</main>
+
+<footer class="strip"><canvas id="line" aria-label="时间轴"></canvas></footer>
+
+<dialog id="paste"><form method="dialog">
+  <h2>粘贴台本</h2>
+  <p>认三种写法：<code>角色（情绪）: 日文 || 中文</code>、编号稿（<code>**角色**：日文</code> 下一行 <code>&gt; 中文</code>），以及只有一种语言的 <code>角色：台词</code>。场名用 <code>==</code> 或 <code>##</code> 开头。</p>
+  <textarea id="paste-text" spellcheck="false"></textarea>
+  <div><button value="no">取消</button><button id="paste-ok" value="ok" class="main">放进台本</button></div>
+</form></dialog>
+<input id="file" type="file" accept=".txt,.md" hidden>
+<input id="media" type="file" multiple hidden>
+<div id="toast" role="status"></div>
+<noscript>这个制作台需要开启 JavaScript。</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

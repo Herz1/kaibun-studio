@@ -1,0 +1,1085 @@
+{
+  "table": {
+    "project": {
+      "id": "review-demo",
+      "title": "审片台演示 · 未完成的两场六句",
+      "updatedAt": "2026-11-16T10:00:00+08:00",
+      "revisionOf": null,
+      "ttsProvider": "fish",
+      "seconds": 36,
+      "film": null
+    },
+    "speakers": {
+      "mano": {
+        "name": "樱木真乃",
+        "color": "#f2a2c2",
+        "avatar": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%238571c9%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2254%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2240%22%3E%E7%9C%9F%3C%2Ftext%3E%3C%2Fsvg%3E"
+      },
+      "producer": {
+        "name": "制作人",
+        "color": "#b9b4ff",
+        "avatar": null
+      }
+    },
+    "scenes": [
+      {
+        "index": 0,
+        "id": "office",
+        "name": "01 · 事务所 / 上午",
+        "start": 0,
+        "end": 18,
+        "lines": 3,
+        "voiced": 2,
+        "flagged": 1,
+        "background": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%2366678f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23343448%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M0%200h960v540H0z%22%2F%3E%3Cpath%20d%3D%22M0%20370h960M150%200v370M650%200v370%22%20stroke%3D%22%23ffffff%22%20opacity%3D%22.13%22%20stroke-width%3D%228%22%2F%3E%3Ctext%20x%3D%22480%22%20y%3D%22245%22%20fill%3D%22white%22%20opacity%3D%22.5%22%20font-size%3D%2236%22%20text-anchor%3D%22middle%22%3E%E4%BA%8B%E5%8A%A1%E6%89%80%20%C2%B7%20%E4%B8%8A%E5%8D%88%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "bgm": null,
+        "cast": [
+          "mano",
+          "producer"
+        ],
+        "clip": null
+      },
+      {
+        "index": 1,
+        "id": "lounge",
+        "name": "02 · 休息室 / 下午",
+        "start": 18,
+        "end": 36,
+        "lines": 3,
+        "voiced": 3,
+        "flagged": 1,
+        "background": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23997a79%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2348415e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M0%200h960v540H0z%22%2F%3E%3Cpath%20d%3D%22M0%20370h960M150%200v370M650%200v370%22%20stroke%3D%22%23ffffff%22%20opacity%3D%22.13%22%20stroke-width%3D%228%22%2F%3E%3Ctext%20x%3D%22480%22%20y%3D%22245%22%20fill%3D%22white%22%20opacity%3D%22.5%22%20font-size%3D%2236%22%20text-anchor%3D%22middle%22%3E%E4%BC%91%E6%81%AF%E5%AE%A4%20%C2%B7%20%E4%B8%8B%E5%8D%88%3C%2Ftext%3E%3C%2Fsvg%3E",
+        "bgm": null,
+        "cast": [
+          "mano",
+          "producer"
+        ],
+        "clip": null
+      }
+    ],
+    "lines": [
+      {
+        "n": 1,
+        "sceneIndex": 0,
+        "sceneId": "office",
+        "index": 0,
+        "id": "demo-01",
+        "speaker": "mano",
+        "speakerName": "樱木真乃",
+        "text": "おはようございます。今日は、いい天気ですね。",
+        "translation": "早上好。今天天气真好。",
+        "start": 0,
+        "end": 6,
+        "duration": 6,
+        "audioDuration": 5,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": "demo-tone",
+        "provider": "fish",
+        "state": "voiced",
+        "audit": {
+          "passed": true,
+          "issues": [],
+          "moraPerSecond": 4.2,
+          "pauses": [
+            0.25,
+            0.9
+          ],
+          "similarity": 0.99,
+          "take": 0,
+          "variant": "break"
+        },
+        "mark": {
+          "verdict": "ok",
+          "note": "",
+          "by": "human",
+          "at": "2026-11-16T10:02:11+08:00"
+        },
+        "candidates": 0,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "早上好。今"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "天天气真好。"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "sceneIndex": 0,
+        "sceneId": "office",
+        "index": 1,
+        "id": "demo-02",
+        "speaker": "producer",
+        "speakerName": "制作人",
+        "text": "そうだね……まずは、予定を確認しよう。",
+        "translation": "是啊……先确认一下日程吧。",
+        "start": 6,
+        "end": 12,
+        "duration": 6,
+        "audioDuration": 5,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": "demo-tone",
+        "provider": "fish",
+        "state": "voiced",
+        "audit": {
+          "passed": false,
+          "issues": [
+            "text-mismatch",
+            "vocal-sound"
+          ],
+          "moraPerSecond": 4.37,
+          "pauses": [
+            0.25,
+            0.9
+          ],
+          "similarity": 0.79,
+          "take": 1,
+          "variant": "break"
+        },
+        "mark": {
+          "verdict": "redo",
+          "note": "请听句尾；AI 标记示例",
+          "by": "codex",
+          "at": "2026-11-16T10:02:11+08:00"
+        },
+        "candidates": 2,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "是啊……先确"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "认一下日程吧。"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "sceneIndex": 0,
+        "sceneId": "office",
+        "index": 2,
+        "id": "demo-03",
+        "speaker": "mano",
+        "speakerName": "樱木真乃",
+        "text": "はい。「<確認>」って、ここに書けばいいですか？",
+        "translation": "好的。「<确认>」写在这里就可以吗？",
+        "start": 12,
+        "end": 18,
+        "duration": 6,
+        "audioDuration": 0,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": null,
+        "provider": null,
+        "state": "missing",
+        "audit": null,
+        "mark": null,
+        "candidates": 0,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "好的。「<确认>」"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "写在这里就可以吗？"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "sceneIndex": 1,
+        "sceneId": "lounge",
+        "index": 0,
+        "id": "demo-04",
+        "speaker": "producer",
+        "speakerName": "制作人",
+        "text": "お疲れさま。少し休憩しようか。",
+        "translation": "辛苦了。稍微休息一下吧。",
+        "start": 18,
+        "end": 24,
+        "duration": 6,
+        "audioDuration": 5,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": "demo-tone",
+        "provider": "fish",
+        "state": "voiced",
+        "audit": {
+          "passed": true,
+          "issues": [],
+          "moraPerSecond": 4.71,
+          "pauses": [
+            0.25,
+            0.9
+          ],
+          "similarity": 0.99,
+          "take": 1,
+          "variant": "break"
+        },
+        "mark": {
+          "verdict": "hold",
+          "note": "",
+          "by": "human",
+          "at": "2026-11-16T10:02:11+08:00"
+        },
+        "candidates": 0,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "辛苦了。稍微"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "休息一下吧。"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "sceneIndex": 1,
+        "sceneId": "lounge",
+        "index": 1,
+        "id": "demo-05",
+        "speaker": "mano",
+        "speakerName": "樱木真乃",
+        "text": "あの……さっきの話、もう一度聞いてもいいですか？",
+        "translation": "那个……刚才的事情，可以再问一次吗？",
+        "start": 24,
+        "end": 30,
+        "duration": 6,
+        "audioDuration": 5,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": "demo-tone",
+        "provider": "fish",
+        "state": "voiced",
+        "audit": {
+          "passed": false,
+          "issues": [
+            "ellipsis-without-pause"
+          ],
+          "moraPerSecond": 4.88,
+          "pauses": [
+            0.25,
+            0.9
+          ],
+          "similarity": 0.79,
+          "take": 0,
+          "variant": "break"
+        },
+        "mark": {
+          "verdict": "rewrite",
+          "note": "交给用户确认措辞",
+          "by": "claude",
+          "at": "2026-11-16T10:02:11+08:00"
+        },
+        "candidates": 0,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "那个……刚才的事情"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "，可以再问一次吗？"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "sceneIndex": 1,
+        "sceneId": "lounge",
+        "index": 2,
+        "id": "demo-06",
+        "speaker": "producer",
+        "speakerName": "制作人",
+        "text": "もちろん。ゆっくり話してくれて大丈夫だよ。",
+        "translation": "当然。慢慢说就好。",
+        "start": 30,
+        "end": 36,
+        "duration": 6,
+        "audioDuration": 5,
+        "preGap": 0,
+        "postGap": 1,
+        "voiceStyle": "natural",
+        "emotion": "calm",
+        "motion": "idle",
+        "face": "face_normal",
+        "eyeDirection": "auto",
+        "actingNotes": "",
+        "audio": "demo-tone",
+        "provider": "fish",
+        "state": "stale",
+        "audit": {
+          "passed": true,
+          "issues": [],
+          "moraPerSecond": 5.050000000000001,
+          "pauses": [
+            0.25,
+            0.9
+          ],
+          "similarity": 0.99,
+          "take": 1,
+          "variant": "break"
+        },
+        "mark": null,
+        "candidates": 0,
+        "cues": [
+          {
+            "start": 0,
+            "end": 2.4,
+            "text": "当然。慢"
+          },
+          {
+            "start": 2.4,
+            "end": 6,
+            "text": "慢说就好。"
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "id": "f-demo-1",
+        "severity": "error",
+        "code": "audit-failed",
+        "line": "demo-02",
+        "scene": 0,
+        "message": "自检未过：文本不符、台本外发声，请人工试听。",
+        "by": "check",
+        "at": "2026-11-16T10:00:00+08:00"
+      },
+      {
+        "id": "f-demo-2",
+        "severity": "warn",
+        "code": "pause-short",
+        "line": "demo-05",
+        "scene": 1,
+        "message": "省略号后的停顿不足 0.2 秒。",
+        "by": "codex",
+        "at": "2026-11-16T10:01:00+08:00"
+      },
+      {
+        "id": "f-demo-3",
+        "severity": "info",
+        "code": "scene-note",
+        "scene": 1,
+        "message": "这场还没有预览片，可先使用声音＋字幕。",
+        "by": "claude",
+        "at": "2026-11-16T10:02:00+08:00"
+      }
+    ],
+    "stats": {
+      "lines": 6,
+      "voiced": 5,
+      "missing": 1,
+      "stale": 1,
+      "flagged": 2,
+      "marks": {
+        "ok": 1,
+        "redo": 1,
+        "rewrite": 1,
+        "hold": 1
+      },
+      "medianMoraPerSecond": 4.6,
+      "medianPause": 0.9
+    },
+    "seq": 3
+  },
+  "details": {
+    "demo-01": {
+      "request": "[natural] おはようございます。今日は、いい天気ですね。",
+      "transcript": "おはようございます。今日は、いい天気ですね。",
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "早上好。今"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "天天气真好。"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [],
+      "history": []
+    },
+    "demo-02": {
+      "request": "[natural] そうだね[break]まずは、予定を確認しよう。",
+      "transcript": "そうだね……まずは、予定を確認しよう。",
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "是啊……先确"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "认一下日程吧。"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [
+        {
+          "file": "demo-take-1.wav",
+          "audio": "demo-tone",
+          "take": 1,
+          "variant": "break",
+          "speed": 0.9,
+          "request": "[natural] そうだね[break]まずは、予定を確認しよう。",
+          "audit": {
+            "passed": false,
+            "issues": [
+              "vocal-sound"
+            ],
+            "transcript": "そうだね…",
+            "similarity": 0.79
+          },
+          "at": "2026-11-16T09:59:00+08:00",
+          "chosen": true
+        },
+        {
+          "file": "demo-take-2.wav",
+          "audio": "demo-tone",
+          "take": 2,
+          "variant": "break",
+          "speed": 0.9,
+          "request": "[natural] そうだね[break]まずは、予定を確認しよう。",
+          "audit": {
+            "passed": true,
+            "issues": [],
+            "transcript": "そうだね……まずは、予定を確認しよう。",
+            "similarity": 0.995
+          },
+          "at": "2026-11-16T10:00:00+08:00",
+          "chosen": false
+        }
+      ],
+      "history": []
+    },
+    "demo-03": {
+      "request": "[natural] はい。「<確認>」って、ここに書けばいいですか？",
+      "transcript": null,
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "好的。「<确认>」"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "写在这里就可以吗？"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [],
+      "history": []
+    },
+    "demo-04": {
+      "request": "[natural] お疲れさま。少し休憩しようか。",
+      "transcript": "お疲れさま。少し休憩しようか。",
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "辛苦了。稍微"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "休息一下吧。"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [],
+      "history": []
+    },
+    "demo-05": {
+      "request": "[natural] あの[break]さっきの話、もう一度聞いてもいいですか？",
+      "transcript": "あの……さっきの話、もう一度聞いてもいいですか？",
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "那个……刚才的事情"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "，可以再问一次吗？"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [],
+      "history": []
+    },
+    "demo-06": {
+      "request": "[natural] もちろん。ゆっくり話してくれて大丈夫だよ。",
+      "transcript": "もちろん。ゆっくり話してくれて大丈夫だよ。",
+      "captionCues": [
+        {
+          "start": 0,
+          "end": 2.4,
+          "text": "当然。慢"
+        },
+        {
+          "start": 2.4,
+          "end": 6,
+          "text": "慢说就好。"
+        }
+      ],
+      "direction": {
+        "directionReason": "轻声交谈，按字幕换页自然停顿。",
+        "memoryDelivery": "保持前句的平静语气。",
+        "stagingNotes": "演示用导演说明。"
+      },
+      "candidates": [],
+      "history": []
+    }
+  },
+  "logs": [
+    {
+      "seq": 1,
+      "at": "2026-11-16T10:00:00+08:00",
+      "by": "check",
+      "action": "check",
+      "line": null,
+      "scene": null,
+      "note": "演示自检完成"
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-16T10:01:00+08:00",
+      "by": "codex",
+      "action": "mark",
+      "line": "demo-02",
+      "scene": 0,
+      "note": "请人工听句尾"
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-16T10:02:00+08:00",
+      "by": "claude",
+      "action": "finding",
+      "line": "demo-05",
+      "scene": 1,
+      "note": "停顿需要复查"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "demo-initial",
+      "at": "2026-11-16T09:58:00+08:00",
+      "by": "human",
+      "summary": "演示工程初始快照",
+      "changes": {
+        "postGap": 1
+      },
+      "snapshot": {
+        "project": {
+          "id": "review-demo",
+          "title": "审片台演示 · 未完成的两场六句",
+          "updatedAt": "2026-11-16T10:00:00+08:00",
+          "revisionOf": null,
+          "ttsProvider": "fish",
+          "seconds": 36,
+          "film": null
+        },
+        "speakers": {
+          "mano": {
+            "name": "樱木真乃",
+            "color": "#f2a2c2",
+            "avatar": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%238571c9%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2254%22%20text-anchor%3D%22middle%22%20fill%3D%22white%22%20font-size%3D%2240%22%3E%E7%9C%9F%3C%2Ftext%3E%3C%2Fsvg%3E"
+          },
+          "producer": {
+            "name": "制作人",
+            "color": "#b9b4ff",
+            "avatar": null
+          }
+        },
+        "scenes": [
+          {
+            "index": 0,
+            "id": "office",
+            "name": "01 · 事务所 / 上午",
+            "start": 0,
+            "end": 18,
+            "lines": 3,
+            "voiced": 2,
+            "flagged": 1,
+            "background": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%2366678f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23343448%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M0%200h960v540H0z%22%2F%3E%3Cpath%20d%3D%22M0%20370h960M150%200v370M650%200v370%22%20stroke%3D%22%23ffffff%22%20opacity%3D%22.13%22%20stroke-width%3D%228%22%2F%3E%3Ctext%20x%3D%22480%22%20y%3D%22245%22%20fill%3D%22white%22%20opacity%3D%22.5%22%20font-size%3D%2236%22%20text-anchor%3D%22middle%22%3E%E4%BA%8B%E5%8A%A1%E6%89%80%20%C2%B7%20%E4%B8%8A%E5%8D%88%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "bgm": null,
+            "cast": [
+              "mano",
+              "producer"
+            ],
+            "clip": null
+          },
+          {
+            "index": 1,
+            "id": "lounge",
+            "name": "02 · 休息室 / 下午",
+            "start": 18,
+            "end": 36,
+            "lines": 3,
+            "voiced": 3,
+            "flagged": 1,
+            "background": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22960%22%20height%3D%22540%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%3E%3Cstop%20stop-color%3D%22%23997a79%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2348415e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M0%200h960v540H0z%22%2F%3E%3Cpath%20d%3D%22M0%20370h960M150%200v370M650%200v370%22%20stroke%3D%22%23ffffff%22%20opacity%3D%22.13%22%20stroke-width%3D%228%22%2F%3E%3Ctext%20x%3D%22480%22%20y%3D%22245%22%20fill%3D%22white%22%20opacity%3D%22.5%22%20font-size%3D%2236%22%20text-anchor%3D%22middle%22%3E%E4%BC%91%E6%81%AF%E5%AE%A4%20%C2%B7%20%E4%B8%8B%E5%8D%88%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "bgm": null,
+            "cast": [
+              "mano",
+              "producer"
+            ],
+            "clip": null
+          }
+        ],
+        "lines": [
+          {
+            "n": 1,
+            "sceneIndex": 0,
+            "sceneId": "office",
+            "index": 0,
+            "id": "demo-01",
+            "speaker": "mano",
+            "speakerName": "樱木真乃",
+            "text": "おはようございます。今日は、いい天気ですね。",
+            "translation": "早上好。今天天气真好。",
+            "start": 0,
+            "end": 6,
+            "duration": 6,
+            "audioDuration": 5,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": "demo-tone",
+            "provider": "fish",
+            "state": "voiced",
+            "audit": {
+              "passed": true,
+              "issues": [],
+              "moraPerSecond": 4.2,
+              "pauses": [
+                0.25,
+                0.9
+              ],
+              "similarity": 0.99,
+              "take": 0,
+              "variant": "break"
+            },
+            "mark": {
+              "verdict": "ok",
+              "note": "",
+              "by": "human",
+              "at": "2026-11-16T10:02:11+08:00"
+            },
+            "candidates": 0,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "早上好。今"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "天天气真好。"
+              }
+            ]
+          },
+          {
+            "n": 2,
+            "sceneIndex": 0,
+            "sceneId": "office",
+            "index": 1,
+            "id": "demo-02",
+            "speaker": "producer",
+            "speakerName": "制作人",
+            "text": "そうだね……まずは、予定を確認しよう。",
+            "translation": "是啊……先确认一下日程吧。",
+            "start": 6,
+            "end": 12,
+            "duration": 6,
+            "audioDuration": 5,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": "demo-tone",
+            "provider": "fish",
+            "state": "voiced",
+            "audit": {
+              "passed": false,
+              "issues": [
+                "text-mismatch",
+                "vocal-sound"
+              ],
+              "moraPerSecond": 4.37,
+              "pauses": [
+                0.25,
+                0.9
+              ],
+              "similarity": 0.79,
+              "take": 1,
+              "variant": "break"
+            },
+            "mark": {
+              "verdict": "redo",
+              "note": "请听句尾；AI 标记示例",
+              "by": "codex",
+              "at": "2026-11-16T10:02:11+08:00"
+            },
+            "candidates": 2,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "是啊……先确"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "认一下日程吧。"
+              }
+            ]
+          },
+          {
+            "n": 3,
+            "sceneIndex": 0,
+            "sceneId": "office",
+            "index": 2,
+            "id": "demo-03",
+            "speaker": "mano",
+            "speakerName": "樱木真乃",
+            "text": "はい。「<確認>」って、ここに書けばいいですか？",
+            "translation": "好的。「<确认>」写在这里就可以吗？",
+            "start": 12,
+            "end": 18,
+            "duration": 6,
+            "audioDuration": 0,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": null,
+            "provider": null,
+            "state": "missing",
+            "audit": null,
+            "mark": null,
+            "candidates": 0,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "好的。「<确认>」"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "写在这里就可以吗？"
+              }
+            ]
+          },
+          {
+            "n": 4,
+            "sceneIndex": 1,
+            "sceneId": "lounge",
+            "index": 0,
+            "id": "demo-04",
+            "speaker": "producer",
+            "speakerName": "制作人",
+            "text": "お疲れさま。少し休憩しようか。",
+            "translation": "辛苦了。稍微休息一下吧。",
+            "start": 18,
+            "end": 24,
+            "duration": 6,
+            "audioDuration": 5,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": "demo-tone",
+            "provider": "fish",
+            "state": "voiced",
+            "audit": {
+              "passed": true,
+              "issues": [],
+              "moraPerSecond": 4.71,
+              "pauses": [
+                0.25,
+                0.9
+              ],
+              "similarity": 0.99,
+              "take": 1,
+              "variant": "break"
+            },
+            "mark": {
+              "verdict": "hold",
+              "note": "",
+              "by": "human",
+              "at": "2026-11-16T10:02:11+08:00"
+            },
+            "candidates": 0,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "辛苦了。稍微"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "休息一下吧。"
+              }
+            ]
+          },
+          {
+            "n": 5,
+            "sceneIndex": 1,
+            "sceneId": "lounge",
+            "index": 1,
+            "id": "demo-05",
+            "speaker": "mano",
+            "speakerName": "樱木真乃",
+            "text": "あの……さっきの話、もう一度聞いてもいいですか？",
+            "translation": "那个……刚才的事情，可以再问一次吗？",
+            "start": 24,
+            "end": 30,
+            "duration": 6,
+            "audioDuration": 5,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": "demo-tone",
+            "provider": "fish",
+            "state": "voiced",
+            "audit": {
+              "passed": false,
+              "issues": [
+                "ellipsis-without-pause"
+              ],
+              "moraPerSecond": 4.88,
+              "pauses": [
+                0.25,
+                0.9
+              ],
+              "similarity": 0.79,
+              "take": 0,
+              "variant": "break"
+            },
+            "mark": {
+              "verdict": "rewrite",
+              "note": "交给用户确认措辞",
+              "by": "claude",
+              "at": "2026-11-16T10:02:11+08:00"
+            },
+            "candidates": 0,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "那个……刚才的事情"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "，可以再问一次吗？"
+              }
+            ]
+          },
+          {
+            "n": 6,
+            "sceneIndex": 1,
+            "sceneId": "lounge",
+            "index": 2,
+            "id": "demo-06",
+            "speaker": "producer",
+            "speakerName": "制作人",
+            "text": "もちろん。ゆっくり話してくれて大丈夫だよ。",
+            "translation": "当然。慢慢说就好。",
+            "start": 30,
+            "end": 36,
+            "duration": 6,
+            "audioDuration": 5,
+            "preGap": 0,
+            "postGap": 1,
+            "voiceStyle": "natural",
+            "emotion": "calm",
+            "motion": "idle",
+            "face": "face_normal",
+            "eyeDirection": "auto",
+            "actingNotes": "",
+            "audio": "demo-tone",
+            "provider": "fish",
+            "state": "stale",
+            "audit": {
+              "passed": true,
+              "issues": [],
+              "moraPerSecond": 5.050000000000001,
+              "pauses": [
+                0.25,
+                0.9
+              ],
+              "similarity": 0.99,
+              "take": 1,
+              "variant": "break"
+            },
+            "mark": null,
+            "candidates": 0,
+            "cues": [
+              {
+                "start": 0,
+                "end": 2.4,
+                "text": "当然。慢"
+              },
+              {
+                "start": 2.4,
+                "end": 6,
+                "text": "慢说就好。"
+              }
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "id": "f-demo-1",
+            "severity": "error",
+            "code": "audit-failed",
+            "line": "demo-02",
+            "scene": 0,
+            "message": "自检未过：文本不符、台本外发声，请人工试听。",
+            "by": "check",
+            "at": "2026-11-16T10:00:00+08:00"
+          },
+          {
+            "id": "f-demo-2",
+            "severity": "warn",
+            "code": "pause-short",
+            "line": "demo-05",
+            "scene": 1,
+            "message": "省略号后的停顿不足 0.2 秒。",
+            "by": "codex",
+            "at": "2026-11-16T10:01:00+08:00"
+          },
+          {
+            "id": "f-demo-3",
+            "severity": "info",
+            "code": "scene-note",
+            "scene": 1,
+            "message": "这场还没有预览片，可先使用声音＋字幕。",
+            "by": "claude",
+            "at": "2026-11-16T10:02:00+08:00"
+          }
+        ],
+        "stats": {
+          "lines": 6,
+          "voiced": 5,
+          "missing": 1,
+          "stale": 1,
+          "flagged": 2,
+          "marks": {
+            "ok": 1,
+            "redo": 1,
+            "rewrite": 1,
+            "hold": 1
+          },
+          "medianMoraPerSecond": 4.6,
+          "medianPause": 0.9
+        },
+        "seq": 3
+      }
+    }
+  ]
+}

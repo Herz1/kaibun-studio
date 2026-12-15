@@ -1,0 +1,2137 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-11-17T05:43:48.295748+00:00",
+  "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+  "source_html_sha256": "f9e521502413861629c02b71caf9227faf99ee46c326d7bfdd2bf4fde95bd6a6",
+  "full_local_index_pairs": 747,
+  "scope": "curated in-unit + producer/staff critical relationships; full wiki-derived directed index stays on in an optional local index",
+  "source_grade": "community_indexed_not_officially_verified_individually",
+  "forms_use_rule": "Only known candidates; context/time-dependent choices need review.",
+  "pairs": [
+    {
+      "speaker": "mano",
+      "target": "hiori",
+      "forms": [
+        "灯織ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mano",
+      "target": "meguru",
+      "forms": [
+        "めぐるちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hiori",
+      "target": "mano",
+      "forms": [
+        "真乃"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hiori",
+      "target": "meguru",
+      "forms": [
+        "めぐる"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "meguru",
+      "target": "mano",
+      "forms": [
+        "真乃"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "meguru",
+      "target": "hiori",
+      "forms": [
+        "灯織"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "mano",
+      "forms": [
+        "真乃"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "hiori",
+      "forms": [
+        "灯織"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "meguru",
+      "forms": [
+        "めぐる"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kogane",
+      "target": "mamimi",
+      "forms": [
+        "摩美々"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kogane",
+      "target": "sakuya",
+      "forms": [
+        "咲耶"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kogane",
+      "target": "yuika",
+      "forms": [
+        "結華"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kogane",
+      "target": "kiriko",
+      "forms": [
+        "霧子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mamimi",
+      "target": "kogane",
+      "forms": [
+        "恋鐘"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mamimi",
+      "target": "sakuya",
+      "forms": [
+        "咲耶"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mamimi",
+      "target": "yuika",
+      "forms": [
+        "三峰"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mamimi",
+      "target": "kiriko",
+      "forms": [
+        "霧子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "sakuya",
+      "target": "kogane",
+      "forms": [
+        "恋鐘"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "sakuya",
+      "target": "mamimi",
+      "forms": [
+        "摩美々"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "sakuya",
+      "target": "yuika",
+      "forms": [
+        "結華"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "sakuya",
+      "target": "kiriko",
+      "forms": [
+        "霧子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "yuika",
+      "target": "kogane",
+      "forms": [
+        "こがたん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "yuika",
+      "target": "mamimi",
+      "forms": [
+        "まみみん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "yuika",
+      "target": "sakuya",
+      "forms": [
+        "さくやん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "yuika",
+      "target": "kiriko",
+      "forms": [
+        "きりりん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kiriko",
+      "target": "kogane",
+      "forms": [
+        "恋鐘ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kiriko",
+      "target": "mamimi",
+      "forms": [
+        "摩美々ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kiriko",
+      "target": "sakuya",
+      "forms": [
+        "咲耶さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kiriko",
+      "target": "yuika",
+      "forms": [
+        "結華ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "kogane",
+      "forms": [
+        "恋鐘"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "mamimi",
+      "forms": [
+        "摩美々"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "sakuya",
+      "forms": [
+        "咲耶"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "yuika",
+      "forms": [
+        "結華"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "kiriko",
+      "forms": [
+        "霧子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kaho",
+      "target": "chiyoko",
+      "forms": [
+        "ちょこ先輩"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kaho",
+      "target": "juri",
+      "forms": [
+        "樹里ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kaho",
+      "target": "rinze",
+      "forms": [
+        "凛世さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kaho",
+      "target": "natsuha",
+      "forms": [
+        "夏葉さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyoko",
+      "target": "kaho",
+      "forms": [
+        "果穂"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyoko",
+      "target": "juri",
+      "forms": [
+        "樹里ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyoko",
+      "target": "rinze",
+      "forms": [
+        "凛世ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyoko",
+      "target": "natsuha",
+      "forms": [
+        "夏葉ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "juri",
+      "target": "kaho",
+      "forms": [
+        "果穂"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "juri",
+      "target": "chiyoko",
+      "forms": [
+        "チョコ",
+        "アンタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "juri",
+      "target": "rinze",
+      "forms": [
+        "凛世"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "juri",
+      "target": "natsuha",
+      "forms": [
+        "夏葉"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "rinze",
+      "target": "kaho",
+      "forms": [
+        "果穂さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "rinze",
+      "target": "chiyoko",
+      "forms": [
+        "智代子さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "rinze",
+      "target": "juri",
+      "forms": [
+        "樹里さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "rinze",
+      "target": "natsuha",
+      "forms": [
+        "夏葉さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "natsuha",
+      "target": "kaho",
+      "forms": [
+        "果穂"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "natsuha",
+      "target": "chiyoko",
+      "forms": [
+        "智代子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "natsuha",
+      "target": "juri",
+      "forms": [
+        "樹里"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "natsuha",
+      "target": "rinze",
+      "forms": [
+        "凛世"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "kaho",
+      "forms": [
+        "果穂"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "chiyoko",
+      "forms": [
+        "智代子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "juri",
+      "forms": [
+        "樹里"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "rinze",
+      "forms": [
+        "凛世"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "natsuha",
+      "forms": [
+        "夏葉"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "amana",
+      "target": "tenka",
+      "forms": [
+        "甜花ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "amana",
+      "target": "chiyuki",
+      "forms": [
+        "千雪さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "tenka",
+      "target": "amana",
+      "forms": [
+        "なーちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "tenka",
+      "target": "chiyuki",
+      "forms": [
+        "千雪さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyuki",
+      "target": "amana",
+      "forms": [
+        "甘奈ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyuki",
+      "target": "tenka",
+      "forms": [
+        "甜花ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "amana",
+      "forms": [
+        "甘奈"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "tenka",
+      "forms": [
+        "甜花"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "chiyuki",
+      "forms": [
+        "千雪"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "asahi",
+      "target": "fuyuko",
+      "forms": [
+        "冬優子ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "冬優子ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "asahi",
+      "target": "mei",
+      "forms": [
+        "愛依ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "fuyuko",
+      "target": "asahi",
+      "forms": [
+        "あさひちゃん",
+        "あさひ",
+        "あんた"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "あさひちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "あさひ",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "あんた",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "fuyuko",
+      "target": "mei",
+      "forms": [
+        "愛依ちゃん",
+        "愛依",
+        "あんた"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "愛依ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "愛依",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "あんた",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "mei",
+      "target": "asahi",
+      "forms": [
+        "あさひちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mei",
+      "target": "fuyuko",
+      "forms": [
+        "冬優子ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "冬優子ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "producer",
+      "target": "asahi",
+      "forms": [
+        "あさひ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "fuyuko",
+      "forms": [
+        "冬優子"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "mei",
+      "forms": [
+        "愛依"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "toru",
+      "target": "madoka",
+      "forms": [
+        "樋口",
+        "円香"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "樋口",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "円香",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "327"
+          ],
+          "event_hint": [
+            "A.X.E.8.編 或いは、魂の話"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "toru",
+      "target": "koito",
+      "forms": [
+        "小糸ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "小糸ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "toru",
+      "target": "hinana",
+      "forms": [
+        "雛菜"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "雛菜",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "madoka",
+      "target": "toru",
+      "forms": [
+        "浅倉",
+        "透"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "浅倉",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "透",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "328"
+          ],
+          "event_hint": [
+            "2020年4月 【283プロのヒナ】浅倉透 E2"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "madoka",
+      "target": "koito",
+      "forms": [
+        "小糸"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "madoka",
+      "target": "hinana",
+      "forms": [
+        "雛菜"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "koito",
+      "target": "toru",
+      "forms": [
+        "透ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "透ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "koito",
+      "target": "madoka",
+      "forms": [
+        "円香ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "koito",
+      "target": "hinana",
+      "forms": [
+        "雛菜ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hinana",
+      "target": "toru",
+      "forms": [
+        "透先輩"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "透先輩",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "hinana",
+      "target": "madoka",
+      "forms": [
+        "円香先輩"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hinana",
+      "target": "koito",
+      "forms": [
+        "小糸ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "toru",
+      "forms": [
+        "透"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "madoka",
+      "forms": [
+        "円香"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "koito",
+      "forms": [
+        "小糸"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "hinana",
+      "forms": [
+        "雛菜"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "nichika",
+      "target": "mikoto",
+      "forms": [
+        "美琴さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mikoto",
+      "target": "nichika",
+      "forms": [
+        "にちかちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "luca",
+      "target": "mikoto",
+      "forms": [
+        "美琴",
+        "美琴さん",
+        "アンタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "美琴",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "美琴さん",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "355"
+          ],
+          "event_hint": [
+            "シャニソン 斑鳩ルカ エピソードゼロ 第1話 ふたりのユニット"
+          ]
+        },
+        {
+          "form": "アンタ",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "356"
+          ],
+          "event_hint": [
+            "シャニソン 斑鳩ルカ エピソードゼロ 第1話 ふたりのユニット"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "producer",
+      "target": "nichika",
+      "forms": [
+        "にちか"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "mikoto",
+      "forms": [
+        "美琴"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hazuki",
+      "target": "nichika",
+      "forms": [
+        "にちか"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "にちか",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "mikoto",
+      "target": "luca",
+      "forms": [
+        "ルカ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "ルカ",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "luca",
+      "target": "hana",
+      "forms": [
+        "アイツ",
+        "アンタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "luca",
+      "target": "haruki",
+      "forms": [
+        "アイツ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hana",
+      "target": "luca",
+      "forms": [
+        "ルカちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hana",
+      "target": "haruki",
+      "forms": [
+        "はるきちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "haruki",
+      "target": "luca",
+      "forms": [
+        "斑鳩さん",
+        "ルカちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "haruki",
+      "target": "hana",
+      "forms": [
+        "鈴木さん",
+        "羽那ちゃん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "producer",
+      "target": "luca",
+      "forms": [
+        "ルカ",
+        "斑鳩さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "mano",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hiori",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "meguru",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kogane",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "mamimi",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "sakuya",
+      "target": "producer",
+      "forms": [
+        "プロデューサー",
+        "アナタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "yuika",
+      "target": "producer",
+      "forms": [
+        "プロデューサー",
+        "Pたん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "kiriko",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "kaho",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyoko",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "juri",
+      "target": "producer",
+      "forms": [
+        "プロデューサー",
+        "アンタ",
+        "テメー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "rinze",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさま"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "natsuha",
+      "target": "producer",
+      "forms": [
+        "プロデューサー",
+        "アナタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "amana",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "tenka",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "chiyuki",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "asahi",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "fuyuko",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん",
+        "プロデューサー",
+        "あんた"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "mei",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "toru",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "madoka",
+      "target": "producer",
+      "forms": [
+        "あなた",
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context."
+    },
+    {
+      "speaker": "koito",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "hinana",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "nichika",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "nichika",
+      "target": "hazuki",
+      "forms": [
+        "お姉ちゃん",
+        "七草さん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "お姉ちゃん",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "436"
+          ],
+          "event_hint": [
+            "2021年3月 PiCNiC BASKET! EXコミュ2"
+          ]
+        },
+        {
+          "form": "七草さん",
+          "context_status": "work_form",
+          "footnote_ids": [
+            "437"
+          ],
+          "event_hint": [
+            "シャニソン にちか(共通) その他 ※仕事用"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "mikoto",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "luca",
+      "target": "producer",
+      "forms": [
+        "オメー",
+        "テメェ",
+        "オメェ",
+        "アンタ",
+        "プロデューサー",
+        "クソプロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": true,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": "Do not collapse multiple forms into a default without story/event context.",
+      "variant_notes": [
+        {
+          "form": "オメー",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "441"
+          ],
+          "event_hint": [
+            "2022年12月 線たちの12月 第6話"
+          ]
+        },
+        {
+          "form": "テメェ",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "オメェ",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "アンタ",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "442"
+          ],
+          "event_hint": [
+            "プロデューサー誕生日コミュ"
+          ]
+        },
+        {
+          "form": "プロデューサー",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        },
+        {
+          "form": "クソプロデューサー",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "luca",
+      "target": "president",
+      "forms": [
+        "アンタ"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "アンタ",
+          "context_status": "unspecified",
+          "footnote_ids": [
+            "443"
+          ],
+          "event_hint": [
+            "2022年5月 モノラル・ダイアローグス エンディング"
+          ]
+        }
+      ]
+    },
+    {
+      "speaker": "hana",
+      "target": "producer",
+      "forms": [
+        "プロデューサー"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "haruki",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "hazuki",
+      "forms": [
+        "はづきさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "producer",
+      "target": "president",
+      "forms": [
+        "社長"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "社長",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    },
+    {
+      "speaker": "hazuki",
+      "target": "producer",
+      "forms": [
+        "プロデューサーさん"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null
+    },
+    {
+      "speaker": "president",
+      "target": "producer",
+      "forms": [
+        "お前"
+      ],
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "source_grade": "community_indexed",
+      "variants_unresolved": false,
+      "context_status": "unverified_per_variant",
+      "timeline": "not_asserted",
+      "attention": null,
+      "variant_notes": [
+        {
+          "form": "お前",
+          "context_status": "unspecified",
+          "footnote_ids": [],
+          "event_hint": []
+        }
+      ]
+    }
+  ],
+  "critical_unknown_pairs": []
+}

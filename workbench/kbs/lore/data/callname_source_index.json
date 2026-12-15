@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+  "html_sha256": "f9e521502413861629c02b71caf9227faf99ee46c326d7bfdd2bf4fde95bd6a6",
+  "retrieved_utc": "2026-11-17T05:40:00.407233+00:00",
+  "actors_count": 31,
+  "all_directed_pairs": 930,
+  "documented_directed_pairs": 747,
+  "undocumented_directed_pairs": 183,
+  "first_person_rows": 31,
+  "copyright_policy": "Local cache only; public repo stores only aggregate count and hand-verified small relationship examples.",
+  "description": "Community source, not official authorial proof; alternative forms require source-context review."
+}

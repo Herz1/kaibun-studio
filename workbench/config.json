@@ -1,0 +1,13 @@
+{
+  "eidolon_root": "",
+  "port": 7863,
+  "tts_provider": "edge",
+  "edge_voice": "ja-JP-NanamiNeural",
+  "irodori_url": "http://127.0.0.1:8088",
+  "playwright_module": "",
+  "browser_cache": "",
+  "browser_executable": "",
+  "export_codec": "nvenc",
+  "export_ffmpeg": "",
+  "voice_engine": "fish"
+}

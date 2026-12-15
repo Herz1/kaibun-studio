@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "reviewed_on": "2026-11-17T05:50:33.467445+00:00",
+  "roles": 31,
+  "directed_pairs_total": 930,
+  "directed_pairs_indexed": 747,
+  "unknown_pairs": 183,
+  "multiple_forms_pairs": 45,
+  "pairs_with_footnote_markers": 406,
+  "public_core_pair_count": 141,
+  "further_coverage_needed": [
+    "183 unrecorded call directions do not imply a standardized honorific",
+    "Ambiguous forms require each underlying event/voice drama context to determine when each nickname is used",
+    "Game scenarios, side stories, anime, live readings and song-for-prism continuity need separate provenance",
+    "Character public persona and intimate/private speech need scene-specific evidence, not age-based stereotypes",
+    "Nami/Luca/Tenjo hidden history must be time-gated and knowledge-gated",
+    "Relationship descriptions and short bios are NOT full canon script encyclopedias",
+    "Do not copy long copyright-protected stories into GitHub"
+  ],
+  "priority_pairs": [
+    {
+      "speaker": "fuyuko",
+      "target": "producer",
+      "attested_form_count": 3,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "fuyuko",
+      "target": "asahi",
+      "attested_form_count": 3,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "fuyuko",
+      "target": "mei",
+      "attested_form_count": 3,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "toru",
+      "target": "madoka",
+      "attested_form_count": 2,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "madoka",
+      "target": "toru",
+      "attested_form_count": 2,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "hinana",
+      "target": "toru",
+      "attested_form_count": 1,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "single_form_indexed"
+    },
+    {
+      "speaker": "nichika",
+      "target": "hazuki",
+      "attested_form_count": 2,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "luca",
+      "target": "mikoto",
+      "attested_form_count": 3,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "mikoto",
+      "target": "luca",
+      "attested_form_count": 1,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "single_form_indexed"
+    },
+    {
+      "speaker": "luca",
+      "target": "producer",
+      "attested_form_count": 6,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "producer",
+      "target": "luca",
+      "attested_form_count": 2,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "needs_manual_event_source_review"
+    },
+    {
+      "speaker": "amana",
+      "target": "tenka",
+      "attested_form_count": 1,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "single_form_indexed"
+    },
+    {
+      "speaker": "tenka",
+      "target": "amana",
+      "attested_form_count": 1,
+      "source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "required_review": "event/time/context/relation",
+      "status": "single_form_indexed"
+    }
+  ],
+  "data_policy": "Full index remains under an optional local index; public repo includes curated source-linked facts."
+}

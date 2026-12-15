@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string"
+          },
+          "ja": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "monologue": {
+            "type": "boolean"
+          },
+          "intent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker",
+          "ja",
+          "zh",
+          "monologue",
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "beats",
+    "notes"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "283 actual Gemini screenplay output v1",
+  "type": "object",
+  "required": [
+    "review_round",
+    "selected_id",
+    "second_review",
+    "originality",
+    "knowledge_table",
+    "world_bible",
+    "project"
+  ],
+  "properties": {
+    "review_round": {
+      "const": 2
+    },
+    "selected_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "second_review": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "issue",
+          "fix"
+        ],
+        "properties": {
+          "issue": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "originality": {
+      "type": "object",
+      "required": [
+        "substantive_changes",
+        "expression_not_copied"
+      ],
+      "properties": {
+        "substantive_changes": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expression_not_copied": {
+          "const": true
+        }
+      }
+    },
+    "knowledge_table": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "knows",
+          "does_not_know"
+        ],
+        "properties": {
+          "character_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "knows": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "does_not_know": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "world_bible": {
+      "type": "object"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "project_id",
+        "title",
+        "revision",
+        "creative_brief",
+        "render",
+        "bgm",
+        "scenes"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "const": 1
+        },
+        "creative_brief": {
+          "type": "object"
+        },
+        "render": {
+          "type": "object",
+          "required": [
+            "width",
+            "height",
+            "fps"
+          ],
+          "properties": {
+            "width": {
+              "const": 1920
+            },
+            "height": {
+              "const": 1080
+            },
+            "fps": {
+              "const": 24
+            }
+          }
+        },
+        "bgm": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "volume",
+            "locked"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "locked": {
+              "const": true
+            }
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "scene_id",
+              "title",
+              "continuity",
+              "phase",
+              "writer_spoiler_tier",
+              "participants",
+              "assertions",
+              "dialogue"
+            ],
+            "properties": {
+              "scene_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "continuity": {
+                "const": "enza_game_main"
+              },
+              "phase": {
+                "enum": [
+                  "pre_shhis_ruka_debut",
+                  "luca_rival",
+                  "luca_joined_283",
+                  "cometik",
+                  "au_custom"
+                ]
+              },
+              "writer_spoiler_tier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "participants": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "assertions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "dialogue": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "speaker",
+                    "target",
+                    "address_term",
+                    "text",
+                    "translation_zh",
+                    "persona_mode",
+                    "audience",
+                    "context",
+                    "emotion",
+                    "pause_after_ms",
+                    "camera"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "speaker": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "target": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "address_term": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "translation_zh": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "persona_mode": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "audience": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "context": {
+                      "const": "work"
+                    },
+                    "emotion": {
+                      "enum": [
+                        "neutral",
+                        "happy",
+                        "surprised",
+                        "sad",
+                        "thinking"
+                      ]
+                    },
+                    "pause_after_ms": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "camera": {
+                      "enum": [
+                        "wide",
+                        "close",
+                        "two"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "draft_revision": {
+      "type": "object",
+      "required": [
+        "paragraphs"
+      ],
+      "properties": {
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "paragraph_id",
+              "text",
+              "reason"
+            ],
+            "properties": {
+              "paragraph_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

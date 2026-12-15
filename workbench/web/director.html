@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>导演台 · 怪文书制作台</title>
+
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('director-theme')||'dark';}catch{document.documentElement.dataset.theme='dark';}</script>
+<link rel="stylesheet" href="/director.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span>导演台</span></div>
+  <label class="prod"><span class="sr">作品</span><select id="production" aria-label="选择作品"><option>正在读取作品…</option></select></label>
+  <div class="mode" role="radiogroup" aria-label="制作模式">
+    <button role="radio" data-mode="manual" aria-checked="false">手动</button>
+    <button role="radio" data-mode="semi" aria-checked="true">半自动</button>
+    <button role="radio" data-mode="auto" aria-checked="false">全自动</button>
+  </div>
+  <div id="gate" class="gate" title="本场静默放行倒计时">本场 · —</div>
+  <div class="spacer"></div>
+  <button id="undo" class="hist-btn" disabled hidden title="没有可撤销的操作" aria-label="撤销">↶</button>
+  <button id="redo" class="hist-btn" disabled hidden title="没有可重做的操作" aria-label="重做">↷</button>
+  <button id="theme" class="icon" title="切换深色 / 浅色" aria-label="切换深色或浅色">◐</button>
+  <a class="ghost" id="open-review" href="/review.html" target="_blank" rel="noopener">逐句听审</a>
+  <button id="export" class="primary" disabled title="M2 接入：全部场放行后导出成片">导出成片</button>
+</header>
+
+<main class="desk">
+  <section class="stage-col" aria-label="实时舞台">
+    <div class="frame">
+      <canvas id="stage" width="1920" height="1080" aria-label="实时样片"></canvas>
+      <div id="stage-note" class="stage-note" hidden></div>
+    </div>
+    <div class="transport">
+      <button id="prev" title="上一句（K）" aria-label="上一句">⏮</button>
+      <button id="play" class="play" title="播放 / 暂停（空格）" aria-label="播放">▶</button>
+      <button id="next" title="下一句（L）" aria-label="下一句">⏭</button>
+      <span id="clock" class="clock">00:00.0 / 00:00</span>
+      <span id="where" class="where"></span>
+    </div>
+    <div id="guard-bar" class="guard-bar" role="status" aria-live="polite" hidden>
+      <span id="guard-icon" class="gi" aria-hidden="true"></span>
+      <span id="guard-sum" class="gsum"></span>
+      <button id="guard-first" type="button">定位第一处</button>
+      <button id="guard-more" type="button" class="gmore" aria-expanded="false" aria-controls="guard-list">全部 ▾</button>
+    </div>
+    <div id="guard-list" class="guard-list" hidden></div>
+    <div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="全片时间轴" aria-valuemin="0" aria-valuenow="0">
+      <div id="bands" class="bands"></div>
+      <div id="ticks" class="ticks"></div>
+      <div id="marks" class="marks"></div>
+      <div id="head" class="head"></div>
+    </div>
+    <form id="cmd" class="cmd" autocomplete="off">
+      <span id="ctx" class="ctx">—</span>
+      <input id="say" name="say" placeholder="暂停在想改的地方，说一句：这里语气再病娇一点 / [特效:白闪] / 换首更急促的 BGM" aria-label="导演意见">
+      <button type="submit" class="send">派出</button>
+      <div class="chips">
+        <button type="button" data-quick="slower">慢一点</button>
+        <button type="button" data-quick="faster">快一点</button>
+        <button type="button" data-quick="revoice">重配这句</button>
+        <span id="route" class="route" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <aside id="drawer" class="drawer" aria-label="分镜细调">
+    <div class="drawer-head">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-dim="sub" aria-selected="true">字幕</button>
+        <button role="tab" data-dim="style" aria-selected="false">样式</button>
+        <button role="tab" data-dim="act" aria-selected="false">动作</button>
+        <button role="tab" data-dim="face" aria-selected="false">神情</button>
+        <button role="tab" data-dim="voice" aria-selected="false">语音</button>
+        <button role="tab" data-dim="scene" aria-selected="false" hidden>场景</button>
+      </div>
+      <button id="drawer-toggle" class="icon" title="收起抽屉" aria-label="收起抽屉">⟩</button>
+    </div>
+    <div id="beat-title" class="beat-title">选中一句开始细调</div>
+    <div id="fields" class="fields"></div>
+    <p class="legend"><span class="src human">人</span><span class="src rule">规则</span><span class="src gemini">Gemini</span><span class="src claude">Claude</span><span>· 锁住的字段 AI 不会改；斜体是自动值</span></p>
+  </aside>
+
+  <section id="board" class="board" aria-label="制作看板">
+    <div class="board-head"><h2>制作看板</h2><button id="crew" class="crew" aria-haspopup="true" aria-expanded="false" hidden>AI 编制 ▾</button><span id="board-sum"></span><div id="crew-pop" class="crew-pop" hidden></div><button id="board-toggle" class="icon" aria-label="收起看板">⌄</button></div>
+    <div id="lanes" class="lanes"></div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="/director.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><title>SC Studio Render</title><style>html,body{margin:0;background:#202235;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas></canvas><script src="/media/vendor/spine-3.6/spine-webgl.js"></script><script type="module">
+import {Stage} from './stage.js';
+try {
+  const query=new URLSearchParams(location.search),id=query.get('job'),start=Math.max(0,Number(query.get('start')||0));
+  const response=await fetch('/api/render?id='+encodeURIComponent(id));const data=await response.json();
+  if(!response.ok)throw new Error(data.error);
+  const stage=new Stage(document.querySelector('canvas'),data.catalog,{manual:true,onWarning:message=>{window.renderWarning=message;}});
+  window.renderAt=async(t,width,height)=>{try{await stage.draw(data.project,t+start,{width,height});}catch(error){window.renderError=error.message;throw error;}};
+  window.performanceDebug=()=>({beat:stage.performanceState,actors:[...stage.actors].map(([id,a])=>({id,bodyHistory:a.engine?.bodyHistory,micro:a.engine?.pose?.microDebug,headRotation:a.engine?.pose?.skeleton.findBone('head')?.rotation,tracks:a.engine?.pose?.state.tracks.map(t=>t?{name:t.animation.name,time:t.trackTime,animationStart:t.animationStart,animationEnd:t.animationEnd,loop:t.loop,animationTime:t.getAnimationTime?.()}:null)}))});
+  window.actorGeometry=()=>[...stage.actors].filter(([id,a])=>a.engine?.pose).map(([id,a])=>{const offset=new window.spine.Vector2(),size=new window.spine.Vector2(),engine=a.engine,cam=engine.renderer.camera;engine.pose.skeleton.getBounds(offset,size,[]);return {id,sourceWidth:a.canvas.width,sourceHeight:a.canvas.height,viewportWidth:cam.viewportWidth,viewportHeight:cam.viewportHeight,referenceBounds:engine.pose.bounds,minX:(offset.x-cam.position.x+cam.viewportWidth/2)/cam.viewportWidth*a.canvas.width,maxX:(offset.x+size.x-cam.position.x+cam.viewportWidth/2)/cam.viewportWidth*a.canvas.width};});
+  await window.renderAt(0,1920,1080);
+  if(window.renderWarning)throw new Error(window.renderWarning);
+  window.renderReady=true;
+}catch(error){window.renderError=error.message;console.error(error);}
+</script></body></html>

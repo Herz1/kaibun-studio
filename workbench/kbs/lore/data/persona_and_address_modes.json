@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0",
+  "produced_at": "2026-11-17T05:49:27.940820+00:00",
+  "purpose": "Editorial behavior profiles, not automatic universal laws; scenario source context required.",
+  "units": "persona mode + audience + relationship; missing combinations remain unknown.",
+  "modes": [
+    {
+      "id": "fuyuko_public",
+      "character_id": "fuyuko",
+      "context": "fans_and_office",
+      "mode_key": "idol_public",
+      "voice_and_attitude_zh": "对外倾向温柔、可爱、注重评价；经常用「ふゆ」自称。不是每句都必须撒娇。",
+      "confidence": "official_profile_plus_event_analysis",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/straylight/fuyuko/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "ふゆ",
+        "プロデューサーさん",
+        "あさひちゃん",
+        "愛依ちゃん"
+      ],
+      "guard_note": "未经交代不要让陌生人或粉丝知道她对外形象与内心直率面之间的差异"
+    },
+    {
+      "id": "fuyuko_unmasked",
+      "character_id": "fuyuko",
+      "context": "producer_and_close_straylight",
+      "mode_key": "unmasked",
+      "voice_and_attitude_zh": "跟知情者能更直接地吐槽甚至发火；仍有责任心和偶像理想，不是单纯坏脾气。本人仍可能用ふゆ自称。",
+      "confidence": "community_analysis",
+      "source_urls": [
+        "https://idolmaster-statistics.hatenablog.com/entry/2021/12/04/000000",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "あんた",
+        "あさひ",
+        "愛依",
+        "プロデューサー"
+      ],
+      "guard_note": "此模式在粉丝面前出现时需提供揭露或冲突的剧情理由"
+    },
+    {
+      "id": "asahi_genuine",
+      "character_id": "asahi",
+      "context": "colleagues_and_friends",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "直率、好奇心强、做事很投入，往往无意冒犯；称呼冬优子多用「冬優子ちゃん」。",
+      "confidence": "official_profile_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/straylight/asahi/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "冬優子ちゃん"
+      ],
+      "guard_note": "不应被写成故意挑衅/恶意欺凌的固定反派"
+    },
+    {
+      "id": "mei_outside",
+      "character_id": "mei",
+      "context": "private_peers",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "开朗亲近，面对Straylight成员有自然随意的说话方式；不是每句都必须卖萌。",
+      "confidence": "official_profile_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/straylight/mei/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "冬優子ちゃん"
+      ],
+      "guard_note": "身份与公开舞台的表演风格可能不同；勿在没有场景证据时强行决定隐藏人格"
+    },
+    {
+      "id": "amana_to_tenka",
+      "character_id": "amana",
+      "context": "family_sister",
+      "mode_key": "family",
+      "voice_and_attitude_zh": "外向又常照顾姐姐，叫姐姐「甜花ちゃん」；不能反转姐姐妹妹顺序。",
+      "confidence": "official",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/amana/",
+        "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/tenka/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "甜花ちゃん"
+      ],
+      "guard_note": "甘奈是妹妹，照顾姐姐并不使她成为姐姐"
+    },
+    {
+      "id": "tenka_to_amana",
+      "character_id": "tenka",
+      "context": "family_sister",
+      "mode_key": "family",
+      "voice_and_attitude_zh": "面对照顾自己的妹妹会依赖地叫「なーちゃん」；社交场景可能迟疑但并非无法成长。",
+      "confidence": "official",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/tenka/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "なーちゃん"
+      ],
+      "guard_note": "甜花是姐姐，不要以幼小无能或完全依赖刻板印象代替角色"
+    },
+    {
+      "id": "toru_to_madoka",
+      "character_id": "toru",
+      "context": "noctchill_childhood_or_present",
+      "mode_key": "time_sensitive",
+      "voice_and_attitude_zh": "对圆香有「樋口」与「円香」两种有记录的称法；童年回忆和当下不应随意混用。",
+      "confidence": "community_callnotes",
+      "source_urls": [
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+        "https://note.com/rittano/n/n739df0070271"
+      ],
+      "evidence_callnames": [
+        "樋口",
+        "円香"
+      ],
+      "guard_note": "优先确认该对话来自哪个事件与故事时间点，不自动将任何一个设为永久唯一标准"
+    },
+    {
+      "id": "madoka_to_toru",
+      "character_id": "madoka",
+      "context": "noctchill_childhood_or_present",
+      "mode_key": "time_sensitive",
+      "voice_and_attitude_zh": "对透有「浅倉」与「透」两种记录，童年友谊在现时仍有复杂变化。",
+      "confidence": "community_callnotes",
+      "source_urls": [
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+        "https://note.com/rittano/n/n739df0070271"
+      ],
+      "evidence_callnames": [
+        "浅倉",
+        "透"
+      ],
+      "guard_note": "外表冷淡不意味着忘记儿时关系，也不必永远尖锐"
+    },
+    {
+      "id": "koito_to_toru",
+      "character_id": "koito",
+      "context": "childhood_friends",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "与透从小相识，惯用「透ちゃん」，容易紧张但努力认真。",
+      "confidence": "official_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/noctchill/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "透ちゃん"
+      ],
+      "guard_note": "把四人写成刚在事务所见面的路人属于明显设定错置"
+    },
+    {
+      "id": "hinana_to_toru",
+      "character_id": "hinana",
+      "context": "school_and_idol",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "当下惯用「透先輩」，敬慕年长的透；童年回忆可能出现其它叫法。",
+      "confidence": "official_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/noctchill/hinana/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "透先輩"
+      ],
+      "guard_note": "不可所有年代机械套用同一个称呼"
+    },
+    {
+      "id": "nichika_hazuki_family",
+      "character_id": "nichika",
+      "context": "at_home_or_close_family",
+      "mode_key": "family",
+      "voice_and_attitude_zh": "作为妹妹，可称叶月「お姉ちゃん」；有与姐姐亲近与压力并存的一面。",
+      "confidence": "creator_interview_plus_community_calls",
+      "source_urls": [
+        "https://www.famitsu.com/news/202105/16220082.html",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "お姉ちゃん"
+      ],
+      "guard_note": "家庭称呼不应拿去给职场上其他事务员"
+    },
+    {
+      "id": "nichika_hazuki_work",
+      "character_id": "nichika",
+      "context": "office_formal",
+      "mode_key": "work",
+      "voice_and_attitude_zh": "在工作场合有「七草さん」这样的称呼记录；与家里的「お姉ちゃん」不同。",
+      "confidence": "community_source_marked_work",
+      "source_urls": [
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "七草さん"
+      ],
+      "guard_note": "需按剧情判断是否刻意公私分明"
+    },
+    {
+      "id": "luca_before_283",
+      "character_id": "luca",
+      "context": "prior_to_april_2023",
+      "mode_key": "luca_rival",
+      "voice_and_attitude_zh": "旧日组合经历和母亲旧事令路加与283关系紧绷；并不是天然从一开始就愿意信任现任P。",
+      "confidence": "creator_interview",
+      "source_urls": [
+        "https://www.famitsu.com/news/202304/23299689.html"
+      ],
+      "evidence_callnames": [],
+      "guard_note": "不可提前让她成为283正式成员，也不可让所有同事知道隐藏的身世"
+    },
+    {
+      "id": "luca_after_283",
+      "character_id": "luca",
+      "context": "from_april_2023",
+      "mode_key": "post_join",
+      "voice_and_attitude_zh": "受现任P邀请后加入283，信任与创伤的变化需要铺垫；进入CoMETIK后仍有复杂性。",
+      "confidence": "creator_interview_plus_official_unit",
+      "source_urls": [
+        "https://www.famitsu.com/news/202304/23299689.html",
+        "https://shinycolors.idolmaster-official.jp/idol/cometik/"
+      ],
+      "evidence_callnames": [],
+      "guard_note": "加入后不等于过去冲突被立即全部治愈"
+    },
+    {
+      "id": "mikoto_luca_past",
+      "character_id": "mikoto",
+      "context": "former_unit_partner",
+      "mode_key": "background",
+      "voice_and_attitude_zh": "与路加以前搭档过；在SHHis或CoMETIK当前场景里，这段经历仍可能影响反应。",
+      "confidence": "press_report",
+      "source_urls": [
+        "https://news.denfaminicogamer.jp/news/230403s",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "ルカ"
+      ],
+      "guard_note": "不可写成美琴在283才第一次见到路加"
+    },
+    {
+      "id": "rinze_to_p",
+      "character_id": "rinze",
+      "context": "work_and_emotion",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "礼节性很强，对P惯用「プロデューサーさま」，不要统一改成昵称或轻佻语言。",
+      "confidence": "official_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/rinze/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "プロデューサーさま"
+      ],
+      "guard_note": "礼貌也不是情感冷漠，不应套用其它女性角色的口癖"
+    },
+    {
+      "id": "yuika_nicknames",
+      "character_id": "yuika",
+      "context": "idol_peers",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "喜欢给别人起昵称，维持带亚文化气息的轻快社交方式；实际对象昵称需逐人查表。",
+      "confidence": "official_plus_community_calls",
+      "source_urls": [
+        "https://shinycolors.idolmaster-official.jp/idol/lantica/yuika/",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "evidence_callnames": [
+        "まののん",
+        "なーちゃん",
+        "こがたん"
+      ],
+      "guard_note": "不能给所有角色直接临时发明三峰式昵称并当成官方"
+    },
+    {
+      "id": "president_producer_roles",
+      "character_id": "president",
+      "context": "office_and_legacy",
+      "mode_key": "usual",
+      "voice_and_attitude_zh": "事务所社长，与年轻的现任P分工不同；早年制作过八雲なみ。",
+      "confidence": "official_relationship_chart",
+      "source_urls": [
+        "https://idolmaster-official.jp/news/01_5547"
+      ],
+      "evidence_callnames": [],
+      "guard_note": "不得因她是路加母亲就臆造社长是路加亲生父亲"
+    }
+  ]
+}

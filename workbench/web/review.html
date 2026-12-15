@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>审片台 · 怪文书制作台</title>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/review.css">
+
+</head>
+<body>
+<header class="topbar">
+  <h1>审片台</h1><label class="project-label">工程<select id="project" aria-label="选择审片工程"><option>正在读取工程…</option></select></label>
+  <nav aria-label="工程操作"><button id="check" title="重新运行工程检查">检查</button><button id="export" title="选择要导出的资料">导出…</button><button id="revisions" title="查看改动及回退">改动记录</button><a id="studio" class="button" href="/" title="打开当前工程的制作台">打开制作台 ↗</a></nav>
+</header>
+<div id="notice" class="notice" role="alert" hidden><span id="notice-text"></span><button id="dismiss-notice" title="关闭提示">关闭</button></div>
+<div id="demo-banner" class="demo-banner" hidden>演示模式，未保存 · 两场六句；示例录音为本机生成的提示音。</div>
+<div id="stats" class="stats" aria-label="工程统计"></div>
+<main class="layout">
+<div class="main-column">
+<section class="panel player-panel" aria-label="进度播放器" data-picture-mode="compact">
+  <div class="section-heading"><h2>进度与效果</h2><span id="source-label" title="成片 → 分场预览片 → 声音＋字幕；暂未配音的句子仍按工程时间显示。">声音＋字幕</span><span id="stale-badge" class="badge warn" hidden></span><div class="picture-actions"><button id="picture-size" title="放大画面（F）" aria-pressed="false" aria-controls="stage">放大画面</button><button id="picture-hide" title="隐藏画面，只保留时间轴与控制条" aria-pressed="false" aria-controls="stage">隐藏画面</button></div></div>
+  <div id="stage" class="stage">
+    <div id="fallback-stage" class="fallback-stage"><img id="background" alt="场景背景" hidden><div class="stage-placeholder">可从任意位置查看已有进度</div>
+      <div class="adv-dialogue"><div class="speaker-overlay"><img id="avatar" alt="说话人头像" hidden><div><span id="stage-scene">尚未载入工程</span><strong id="stage-speaker"></strong></div><span id="unvoiced" class="badge warn" hidden>未配音</span></div>
+      <div class="captions"><div id="caption-zh">正在读取台词…</div><div id="caption-ja" lang="ja"></div></div></div>
+    </div>
+    <iframe id="adv-view" class="adv-view" title="游戏 ADV 画面" allow="autoplay" hidden></iframe>
+    <video id="video" playsinline preload="metadata" hidden aria-label="成片或分场预览播放器"></video>
+    <span id="buffering" class="buffering" hidden>正在载入媒体…</span>
+  </div>
+  <div class="timeline-wrap"><div id="timeline" class="timeline" role="slider" tabindex="0" aria-label="全片时间轴，左右方向键移动五秒" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="segments" class="segments"></div><div id="playhead" class="playhead"></div></div><div id="timeline-tip" class="timeline-tip" hidden></div><div id="scene-ticks" class="scene-ticks" aria-label="场景刻度"></div></div>
+  <div class="legend"><span class="missing">▧ 未配音</span><span class="voiced">色块：说话人</span><span class="failed">● 顶部红条：自检未过</span><span class="redo">↻ 重录</span><span class="rewrite">✎ 改词</span><span class="hold">… 待定</span><span class="ok">✓ 通过</span><span class="clip">场刻度下实线：有预览片</span><span class="mark-key">句底色条：标记</span></div>
+  <div class="controls"><button id="previous" title="上一句（K）">上一句</button><button id="play" class="primary" title="播放或暂停（空格）" disabled>▶ 播放</button><button id="next" title="下一句（J）">下一句</button><output id="clock">00:00 / 00:00</output><label>倍速<select id="rate" aria-label="播放倍速"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label><label class="volume-label">音量<input id="volume" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="播放音量"></label><label>来源<select id="source" aria-label="播放来源"><option value="auto">自动选择</option><option value="film">锁定成片</option><option value="clip">锁定分场预览</option><option value="audio">声音＋字幕</option><option value="adv">游戏 ADV</option></select></label><label class="check-label"><input id="follow" type="checkbox" checked>跟随</label><button id="render-current" title="渲染播放头所在场景的预览片">渲染本场预览</button></div>
+</section>
+<section class="panel script-panel" aria-label="台词表">
+  <div class="section-heading"><h2>逐句听审</h2><span id="filter-count">0 句</span><button id="shortcuts" title="查看快捷键（?）">快捷键 ?</button><button id="drawer-toggle" title="展开本句详情、问题及动态" aria-expanded="false" aria-controls="sidebar">详情 / 问题 / 动态</button></div>
+  <div class="filters"><label>场景<select id="filter-scene"><option value="">全部场景</option></select></label><label>说话人<select id="filter-speaker"><option value="">全部说话人</option></select></label><label>状态<select id="filter-status"><option value="">全部状态</option><option value="failed">自检未过</option><option value="pending">待处理标记</option><option value="ok">通过</option><option value="redo">重录</option><option value="rewrite">改词</option><option value="hold">待定</option><option value="unmarked">未标记</option><option value="missing">未配音</option><option value="stale">文本已改</option><option value="findings">有检查问题</option><option value="guards">有守卫问题</option></select></label><label class="search-label">搜索<input id="search" type="search" placeholder="日文、中文、备注或行编号" autocomplete="off"></label><label class="check-label"><input id="filtered-only" type="checkbox">只播筛选结果</label></div>
+  <div class="table-head" aria-hidden="true"><span>序号 / 人物</span><span>日文台词 / 中文字幕（双击编辑）</span><span>试听 / 自检</span><span>标记 / 备注</span></div>
+  <div id="lines" tabindex="0" role="region" aria-label="可独立滚动的台词表"><p class="empty">正在读取工程…</p></div>
+</section>
+</div>
+<aside id="sidebar" class="panel sidebar" aria-label="审片详情">
+  <div class="sidebar-heading"><div class="tabs" role="tablist" aria-label="详情页签"><button id="tab-line" role="tab" aria-selected="true" aria-controls="pane-line" data-tab="line" title="查看本句详情">本句</button><button id="tab-findings" role="tab" aria-selected="false" aria-controls="pane-findings" data-tab="findings" title="查看工程问题">问题 <span id="finding-count">0</span></button><button id="tab-log" role="tab" aria-selected="false" aria-controls="pane-log" data-tab="log" title="查看协作动态">动态</button></div><button id="drawer-close" title="收起侧栏">收起</button></div>
+  <div id="pane-line" class="tab-pane" role="tabpanel" aria-labelledby="tab-line"><p class="empty">选中一句查看详情。</p></div>
+  <div id="pane-findings" class="tab-pane" role="tabpanel" aria-labelledby="tab-findings" hidden></div>
+  <div id="pane-log" class="tab-pane" role="tabpanel" aria-labelledby="tab-log" hidden><p class="empty">每五秒同步协作改动。</p></div>
+</aside>
+</main>
+<div id="jobs" class="jobs" aria-label="后台任务进度" aria-live="polite"></div>
+<div id="modal" class="modal" hidden><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="section-heading"><h2 id="modal-title"></h2><button id="modal-close" title="关闭对话框">关闭</button></div><div id="modal-body"></div></section></div>
+<noscript><p class="notice">审片台需要启用浏览器的 JavaScript。</p></noscript>
+<script type="module" src="/review.js"></script>
+</body></html>

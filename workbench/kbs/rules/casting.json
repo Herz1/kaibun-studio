@@ -1,0 +1,49 @@
+{
+  "model": "s2.1-pro-free",
+  "approvedAt": "2026-11-17",
+  "source": "283-story-studio 2026-11-17 casting defaults and Fish public candidate metadata",
+  "passerbyPool": [
+    "passerby",
+    "passerby_female_soft",
+    "passerby_female_bright",
+    "passerby_male_calm"
+  ],
+  "aliases": {
+    "background_person": "passerby",
+    "路人": "passerby"
+  },
+  "roles": {
+    "producer_soft_young": {
+      "name": "Fish Official さとる Satoru",
+      "locked": false
+    },
+    "producer_soft_deep": {
+      "name": "Fish Official まこと Makoto",
+      "locked": false
+    },
+    "producer_warm_low": {
+      "name": "Fish Official じん Jin",
+      "locked": false
+    },
+    "president_authoritative": {
+      "name": "Fish Official じん Jin（演绎低沉版，非真人模仿）",
+      "locked": true
+    },
+    "passerby": {
+      "name": "Fish Community 波音リツ",
+      "locked": false
+    },
+    "passerby_female_soft": {
+      "name": "Fish Community ずんだもん",
+      "locked": false
+    },
+    "passerby_female_bright": {
+      "name": "Fish Community ずんだもん",
+      "locked": false
+    },
+    "passerby_male_calm": {
+      "name": "Fish Community 青山龍星",
+      "locked": false
+    }
+  }
+}

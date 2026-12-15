@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="UTF-8"><style>body{margin:0}canvas{width:300px;height:480px}</style></head><body><canvas></canvas><script src="/media/vendor/spine-3.6/spine-webgl.js"></script><script type="module">
+import {StandEngine} from './engine/StandEngine.js';
+const engine=new StandEngine(document.querySelector('canvas'),window.spine,'full',1);engine.setPaused(true);
+window.thumbnail=async url=>{await engine.load({url});engine.direct({mood:'calm',speaking:false,looking:false,nod:null},true);engine.draw(engine.pose,0);return document.querySelector('canvas').toDataURL('image/png').split(',')[1];};window.thumbnailReady=true;
+</script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>游戏 ADV 预览</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+html,body{height:100%;overflow:hidden}body{background:var(--stage-bg);color:var(--stage-ink)}
+#player{width:100%;height:100%;border:0;display:block}#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--stage-bg);z-index:2}
+#message>div{max-width:600px}#status{white-space:pre-wrap;overflow-wrap:anywhere}#retry{margin:8px}
+#language-bar{position:absolute;top:4px;right:4px;display:flex;gap:4px;z-index:1}#language-bar button{min-height:26px;padding:2px 8px;font-size:12px}
+#mapping{position:absolute;bottom:2px;left:4px;max-width:90%;padding:2px 6px;background:var(--adv-paper);color:var(--ink);border-radius:4px;font-size:11px}
+</style>
+</head>
+<body>
+<iframe id="player" title="ShinyColorsDB 游戏剧情播放器" allow="autoplay" hidden></iframe>
+<div id="message" role="status"><div><p id="status">正在载入游戏 ADV…</p><button id="retry" hidden>重试</button></div></div>
+<div id="language-bar" hidden aria-label="对白语言"><button data-lang="0">日文</button><button data-lang="1">中文</button><button data-lang="2">中日</button></div>
+<div id="mapping" hidden></div>
+<script type="module" src="/adv-preview.js"></script>
+</body></html>

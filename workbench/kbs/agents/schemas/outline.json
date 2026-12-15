@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "logline": {
+      "type": "string"
+    },
+    "doubleCore": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 3
+    },
+    "hook": {
+      "type": "string"
+    },
+    "curve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tension": {
+            "type": "number"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scene",
+          "tension",
+          "why"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          },
+          "backgroundHint": {
+            "type": "string"
+          },
+          "cast": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "keyMoments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0
+          },
+          "mood": {
+            "type": "string"
+          },
+          "beatsTarget": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "title",
+          "time",
+          "place",
+          "backgroundHint",
+          "cast",
+          "purpose",
+          "keyMoments",
+          "mood",
+          "beatsTarget"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "logline",
+    "doubleCore",
+    "trigger",
+    "layers",
+    "hook",
+    "curve",
+    "scenes",
+    "notes"
+  ],
+  "additionalProperties": false
+}

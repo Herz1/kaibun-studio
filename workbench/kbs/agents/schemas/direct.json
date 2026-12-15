@@ -1,0 +1,121 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "enum": [
+              "set",
+              "unset"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "value": {},
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "path",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {"enum": ["script", "voice", "direct", "asset", "story"]},
+              "text": {"type": "string"},
+              "needsHuman": {"type": "boolean"}
+            },
+            "required": ["kind", "text"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "forWriter": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {"enum": ["script", "voice", "direct", "asset", "story"]},
+                      "text": {"type": "string"},
+                      "needsHuman": {"type": "boolean"}
+                    },
+                    "required": ["text"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "forVoice": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {"enum": ["script", "voice", "direct", "asset", "story"]},
+                      "text": {"type": "string"},
+                      "needsHuman": {"type": "boolean"}
+                    },
+                    "required": ["text"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "assetRequests": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {"type": "string"},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {"type": "string"},
+                      "want": {"type": "string"},
+                      "why": {"type": "string"},
+                      "needsHuman": {"type": "boolean"}
+                    },
+                    "required": ["kind", "want", "why"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": ["forWriter", "forVoice", "assetRequests"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "summary",
+    "ops",
+    "notes"
+  ],
+  "additionalProperties": false
+}

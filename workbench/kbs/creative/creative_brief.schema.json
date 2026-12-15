@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "283 Story Studio Creative Brief v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "brief_id",
+    "source_mode",
+    "title",
+    "story_seed",
+    "provenance",
+    "canon",
+    "creative_intent",
+    "approval"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "brief_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{3,63}$"
+    },
+    "source_mode": {
+      "enum": [
+        "owned_draft",
+        "user_idea",
+        "gemini_original",
+        "community_inspiration",
+        "au_hypothesis",
+        "crossover",
+        "technical_benchmark"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2
+    },
+    "story_seed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "draft_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "local_path",
+          "user_claims_edit_rights"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "local_path": {
+            "type": "string"
+          },
+          "user_claims_edit_rights": {
+            "type": "boolean"
+          },
+          "immutable_original": {
+            "const": true
+          },
+          "source_sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "origin",
+          "usage"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "user_owned",
+              "official_lore",
+              "community_summary",
+              "third_party_fanwork",
+              "bilibili_metadata",
+              "original_ai",
+              "other_game_canon"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "local_path": {
+            "type": "string"
+          },
+          "usage": {
+            "enum": [
+              "continue_with_rights",
+              "facts_reference",
+              "motif_only",
+              "format_benchmark",
+              "no_copy"
+            ]
+          },
+          "license_status": {
+            "enum": [
+              "owned",
+              "authorized",
+              "unknown",
+              "restricted",
+              "not_applicable"
+            ]
+          },
+          "evidence_tier": {
+            "enum": [
+              "official",
+              "primary_event",
+              "community",
+              "interpretation",
+              "original",
+              "unknown"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "canon": {
+      "type": "object",
+      "required": [
+        "continuity",
+        "phase",
+        "spoiler_tier",
+        "relationship_policy"
+      ],
+      "properties": {
+        "continuity": {
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "pre_shhis_ruka_debut",
+            "luca_rival",
+            "luca_joined_283",
+            "cometik",
+            "au_custom"
+          ]
+        },
+        "spoiler_tier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "relationship_policy": {
+          "enum": [
+            "canon_strict",
+            "canon_plus_declared_au",
+            "crossover_with_separate_lore"
+          ]
+        },
+        "au_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "fact",
+              "new_rule",
+              "reason"
+            ],
+            "properties": {
+              "fact": {
+                "type": "string"
+              },
+              "new_rule": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "crossover_worlds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "world_id",
+              "source_type",
+              "meeting_rule"
+            ],
+            "properties": {
+              "world_id": {
+                "type": "string"
+              },
+              "source_type": {
+                "enum": [
+                  "original",
+                  "licensed_existing",
+                  "third_party_unlicensed_reference"
+                ]
+              },
+              "meeting_rule": {
+                "type": "string"
+              },
+              "cross_world_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "creative_intent": {
+      "type": "object",
+      "required": [
+        "format",
+        "target_minutes",
+        "tone",
+        "characters",
+        "protected_elements",
+        "revision_permissions"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "short_fanfiction",
+            "visual_novel",
+            "28_reaction",
+            "long_serial",
+            "crossover_story",
+            "interactive_story"
+          ]
+        },
+        "target_minutes": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 180
+        },
+        "tone": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "characters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "protected_elements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "revision_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "human_bgm_locked": {
+          "type": "boolean"
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "community_inspiration": {
+      "type": "object",
+      "properties": {
+        "motifs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference_metadata_only": {
+          "type": "boolean"
+        },
+        "independent_variation": {
+          "type": "string",
+          "minLength": 15
+        },
+        "similarity_review_required": {
+          "const": true
+        }
+      }
+    },
+    "gemini_ideation": {
+      "type": "object",
+      "properties": {
+        "propose_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "iterate_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "selection_policy": {
+          "enum": [
+            "autonomous_rank_then_user_final",
+            "user_choose_before_script",
+            "continue_user_draft"
+          ]
+        },
+        "evaluation_axes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "script_locked",
+        "human_final_review_required",
+        "external_release_allowed"
+      ],
+      "properties": {
+        "script_locked": {
+          "type": "boolean"
+        },
+        "human_final_review_required": {
+          "const": true
+        },
+        "external_release_allowed": {
+          "const": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_mode": {
+            "const": "owned_draft"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "draft_refs"
+        ],
+        "properties": {
+          "draft_refs": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_mode": {
+            "const": "community_inspiration"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "community_inspiration"
+        ],
+        "properties": {
+          "community_inspiration": {
+            "required": [
+              "independent_variation",
+              "similarity_review_required"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_mode": {
+            "const": "crossover"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "canon": {
+            "required": [
+              "crossover_worlds"
+            ],
+            "properties": {
+              "crossover_worlds": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

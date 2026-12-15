@@ -1,0 +1,707 @@
+{
+  "schema_version": "1.0",
+  "produced_at": "2026-11-17T05:41:42.117311+00:00",
+  "source_policy": "Short Chinese paraphrases grounded in official profiles. Sensitive continuity facts separately cited. No full official text reproduced.",
+  "source_classes": {
+    "official_profile_paraphrase": "official game site",
+    "community_dialogue_index": "community compilation of game voice/drama reading",
+    "official_relationship_chart_plus_interview": "official chart and VA/director interview"
+  },
+  "characters": [
+    {
+      "id": "mano",
+      "name_ja": "櫻木真乃",
+      "name_zh": "樱木真乃",
+      "unit": "illumination STARS",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "温和、善良且富有治愈感的高中一年级女生；不宜无缘由变得咄咄逼人。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/illuminationstars/mano/",
+      "official_profile_sha256": "c4f55144db010bf9639d134663349365b590468ea2b9ec719d3d4aac6f090dc0",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "hiori",
+      "name_ja": "風野灯織",
+      "name_zh": "风野灯织",
+      "unit": "illumination STARS",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "认真自律、坚持努力的高中一年级女生；冷静外表不等于冷酷无情。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/illuminationstars/hiori/",
+      "official_profile_sha256": "db1392f26629236c9b328eca440e3b1fa9e2f61c4570de439fe8b26db650aeba",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "meguru",
+      "name_ja": "八宮めぐる",
+      "name_zh": "八宫巡",
+      "unit": "illumination STARS",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "わたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "开朗主动、重视朋友的高中一年级女生；父亲为日本人，母亲为美国人。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/illuminationstars/meguru/",
+      "official_profile_sha256": "cd51359232e4df0b43df6174d44164925165dc90b6535421edbe472aa2370d8d",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "kogane",
+      "name_ja": "月岡恋鐘",
+      "name_zh": "月冈恋钟",
+      "unit": "L'Antica",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "うち"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "自信乐观、偶尔冒失的活力女孩；口音与自我称呼具有鲜明特点。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/lantica/kogane/",
+      "official_profile_sha256": "9dd99b9e90d7921804f07df839a152b5f538e0f6f35551d46e31e88238398677",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "mamimi",
+      "name_ja": "田中摩美々",
+      "name_zh": "田中摩美美",
+      "unit": "L'Antica",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "慵懒、我行我素，对不感兴趣的事务较冷淡；不等于毫无感情。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/lantica/mamimi/",
+      "official_profile_sha256": "3721ffe1b28ebaac859e6cd404f3be3a0f18e6ff0b0a6a8b2a7b4e011fa946be",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "sakuya",
+      "name_ja": "白瀬咲耶",
+      "name_zh": "白濑咲耶",
+      "unit": "L'Antica",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "外形和举止带王子气质，兼具学业与运动能力，深受同学欢迎。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/lantica/sakuya/",
+      "official_profile_sha256": "6ec4f5908d470dfdff38132bccb35b20a2ec40a13d633b23d1f7d63af5be6a8e",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "yuika",
+      "name_ja": "三峰結華",
+      "name_zh": "三峰结华",
+      "unit": "L'Antica",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "三峰"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "爱亚文化、戴眼镜、善于用昵称拉近人际距离的大学生；幽默不等于没有边界。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/lantica/yuika/",
+      "official_profile_sha256": "9ac3286ea869c86643b9c4ce099381adba6f79d532993bcc300643e7f1b117dc",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "kiriko",
+      "name_ja": "幽谷霧子",
+      "name_zh": "幽谷雾子",
+      "unit": "L'Antica",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "わたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "沉静温柔、神秘气质明显，习惯认真对待身边的人与物。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/lantica/kiriko/",
+      "official_profile_sha256": "6dca88c7a512e6cdc98415f5abb0fb8c9a05d7766af2651757e02158fff6354c",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "kaho",
+      "name_ja": "小宮果穂",
+      "name_zh": "小宫果穗",
+      "unit": "放課後クライマックスガールズ",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "あたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "热爱特摄和英雄、纯真好奇的小学六年级女生；严禁无理由写成成年人。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/kaho/",
+      "official_profile_sha256": "61413aada0232ebafb2beec23026f28f47dc4902482c6c0e79d173deb56f9f06",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "chiyoko",
+      "name_ja": "園田智代子",
+      "name_zh": "园田智代子",
+      "unit": "放課後クライマックスガールズ",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "亲切平凡、爱吃甜食，以巧克力偶像为定位；不是只会说巧克力的符号。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/chiyoko/",
+      "official_profile_sha256": "a43555ca50d1ed587f3efa37a596f11bbea7de6502817879a1c2b980c091e74a",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "juri",
+      "name_ja": "西城樹里",
+      "name_zh": "西城树里",
+      "unit": "放課後クライマックスガールズ",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "アタシ"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "说话有时粗直，但内心纯真、不善于坦率表达感情。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/juri/",
+      "official_profile_sha256": "d00389265dd35ee5e59ec1ff7ddc0a66b6168d3cc3f51099aed54c9744d29e70",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "rinze",
+      "name_ja": "杜野凛世",
+      "name_zh": "杜野凛世",
+      "unit": "放課後クライマックスガールズ",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "凛世"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "安静端庄、礼节周到，也喜欢少女漫画；对制作人的敬称有辨识度。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/rinze/",
+      "official_profile_sha256": "a83827f35a42d94300a0804426d7927e40070e94f0e693db22dc11273fff9913",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "natsuha",
+      "name_ja": "有栖川夏葉",
+      "name_zh": "有栖川夏叶",
+      "unit": "放課後クライマックスガールズ",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "家境优渥且自律训练的大小姐；有上进心，不是放纵懒散的富家女。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/hokagoclimaxgirls/natsuha/",
+      "official_profile_sha256": "ed9fb3c4b8085cd8d7198fb2bf3f4db8dc19bd2b71f93755a63a3d74aefa728d",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "amana",
+      "name_ja": "大崎甘奈",
+      "name_zh": "大崎甘奈",
+      "unit": "ALSTROEMERIA",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "甘奈"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "双胞胎妹妹，外向开朗、紧跟潮流；习惯照顾双胞胎姐姐甜花。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/amana/",
+      "official_profile_sha256": "eea68f0ed51d8f16a0f3890a3dfed15ad8d637501f8a59c76d16b91256ed828c",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "family_role": "younger_twin_sister_of_tenka",
+        "caregiver_habit": true
+      }
+    },
+    {
+      "id": "tenka",
+      "name_ja": "大崎甜花",
+      "name_zh": "大崎甜花",
+      "unit": "ALSTROEMERIA",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "甜花"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "双胞胎姐姐，内向、不擅长社交、喜欢动画游戏；自幼受到妹妹甘奈照顾。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/tenka/",
+      "official_profile_sha256": "b2e37c3f6d3fbebbb68039c78cf9b5d96d8331d82cff5ce6b953db4b38375af2",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "family_role": "older_twin_sister_of_amana",
+        "usually_cared_for_by_amana": true
+      }
+    },
+    {
+      "id": "chiyuki",
+      "name_ja": "桑山千雪",
+      "name_zh": "桑山千雪",
+      "unit": "ALSTROEMERIA",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "稳重体贴、有照顾他人的成熟气质，擅长制作可爱手工物。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/alstroemeria/chiyuki/",
+      "official_profile_sha256": "f623e33b50ea8028ee711102923db151671c5e9b4aa86145dfe96fc000ce9553",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "asahi",
+      "name_ja": "芹沢あさひ",
+      "name_zh": "芹泽朝日",
+      "unit": "Straylight",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "わたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "强烈好奇、活力十足的中学二年级女生；对感兴趣的东西非常投入，但也容易厌倦。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/straylight/asahi/",
+      "official_profile_sha256": "1b5c2b66f8250c28ac15821e1009a123c9b0959200e0269bdcb24619b83cbc14",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "fuyuko",
+      "name_ja": "黛冬優子",
+      "name_zh": "黛冬优子",
+      "unit": "Straylight",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "ふゆ"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "面对外界经营温柔可爱的偶像形象；在亲近知情者面前可以更加直接，但并非两个人格。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/straylight/fuyuko/",
+      "official_profile_sha256": "49ef5378d0419796d5d863455a7d6a146e1bdd176655d4e55047d4f295c7f0a0",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "persona_modes": [
+          {
+            "mode": "idol_public",
+            "audience": "fans_strangers_office",
+            "self_reference": "ふゆ",
+            "style": "可爱礼貌，善于照顾外部印象",
+            "caution": "不是无脑撒娇，也不是永远说敬语"
+          },
+          {
+            "mode": "unmasked",
+            "audience": "producer_straylight_trusted",
+            "self_reference": "ふゆ",
+            "style": "更直接，有主见，偶尔会尖刻、吐槽；仍是同一人格",
+            "caution": "不等于在所有人面前骂人；她可能在私下仍使用「ふゆ」"
+          }
+        ],
+        "knowledge_barrier": "Other idol units/fans must not automatically know about her performed image unless the scene explicitly establishes it",
+        "sources": [
+          "https://shinycolors.idolmaster-official.jp/idol/straylight/fuyuko/",
+          "https://idolmaster-statistics.hatenablog.com/entry/2021/12/04/000000"
+        ]
+      }
+    },
+    {
+      "id": "mei",
+      "name_ja": "和泉愛依",
+      "name_zh": "和泉爱依",
+      "unit": "Straylight",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "うち"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "活泼随性、容易亲近的高中三年级女生；不要只用刻板的辣妹台词替代真实个性。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/straylight/mei/",
+      "official_profile_sha256": "1abbb35517c1c944c39404c6861064b5cba4d19e8c03eb5203573219ec2ca138",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "toru",
+      "name_ja": "浅倉透",
+      "name_zh": "浅仓透",
+      "unit": "noctchill",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "自然从容、不太在意他人目光，具有容易吸引他人的氛围；noctchill四人有童年友谊。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/noctchill/toru/",
+      "official_profile_sha256": "d27465beebae2423d5b47f2a522e2bbc9baefb3a39deaee3a834724c5ef3e68c",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "unit_history": "childhood_friends_noctchill",
+        "sources": [
+          "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E7%B4%B9%E4%BB%8B"
+        ]
+      }
+    },
+    {
+      "id": "madoka",
+      "name_ja": "樋口円香",
+      "name_zh": "樋口圆香",
+      "unit": "noctchill",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "冷静、带讽刺感，与制作人保持复杂距离；言辞锋利不等于没有情感。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/noctchill/madoka/",
+      "official_profile_sha256": "5ce65baedb99e71a2d6b2ae81ec215e3f169483207c3ff2edd436d7eea43c8e2",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "unit_history": "childhood_friends_noctchill",
+        "p_relationship": "skeptical_distance_not_blanket_hate"
+      }
+    },
+    {
+      "id": "koito",
+      "name_ja": "福丸小糸",
+      "name_zh": "福丸小糸",
+      "unit": "noctchill",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "わたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "认真好学、比较胆怯、在熟人中更能表达；经常被儿时朋友逗弄。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/noctchill/koito/",
+      "official_profile_sha256": "f8cdbcd3bd428abe6aee6a7a512e4f4eca27d2104b2cd9a34c3f4db853dde012",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "unit_history": "childhood_friends_noctchill"
+      }
+    },
+    {
+      "id": "hinana",
+      "name_ja": "市川雛菜",
+      "name_zh": "市川雏菜",
+      "unit": "noctchill",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "雛菜"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "重视个人幸福、行动自在，敬慕年长的青梅竹马透。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/noctchill/hinana/",
+      "official_profile_sha256": "97a08a8271d4d8a376f1c8bc8369c37195547ad191be8427e43b09b86147375d",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "unit_history": "childhood_friends_noctchill",
+        "toru_relationship": "admires_older_childhood_friend"
+      }
+    },
+    {
+      "id": "nichika",
+      "name_ja": "七草にちか",
+      "name_zh": "七草日花",
+      "unit": "SHHis",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "非常渴望成为偶像，倔强而不服输；她是事务员叶月的妹妹。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/shhis/nichika/",
+      "official_profile_sha256": "9b32d27a1316b4cfd009ad7ac27f5a39479282752f0e98feebf1c7e4c02b4487",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "family_role": "younger_sister_of_hazuki",
+        "legacy_idol_admiration": "nami"
+      }
+    },
+    {
+      "id": "mikoto",
+      "name_ja": "緋田美琴",
+      "name_zh": "绯田美琴",
+      "unit": "SHHis",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "拥有过去的偶像活动经历，非常执着于表演，常忽视自己的日常生活。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/shhis/mikoto/",
+      "official_profile_sha256": "9883d229ada92cac4b5efbc9ac66a3e05c11d96ec63731e676940d0019ada281",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "former_duo_partner": "luca"
+      }
+    },
+    {
+      "id": "luca",
+      "name_ja": "斑鳩ルカ",
+      "name_zh": "斑鸠路加",
+      "unit": "CoMETIK",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "私"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "曾凭强烈的个人魅力拥有狂热粉丝；外表言辞激烈，内心也有脆弱敏感的一面。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/cometik/luca/",
+      "official_profile_sha256": "401da569d845ed6b6c8126e605bcdb8e013fd80afa414b0d78623b5a262fb2f8",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "former_duo_partner": "mikoto",
+        "mother_id": "nami",
+        "era_membership_timeline": "luca_rival->luca_joined_283->cometik",
+        "caution": "Cannot reveal all later-history details at earlier story eras"
+      }
+    },
+    {
+      "id": "hana",
+      "name_ja": "鈴木羽那",
+      "name_zh": "铃木羽那",
+      "unit": "CoMETIK",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "あたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "开朗自然、天生讨人喜欢，具有被他人欣赏的偶像资质。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/cometik/hana/",
+      "official_profile_sha256": "419f9527bf4e00417e19d4599794bb299699997388ca35caed561eed6b2db190",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "haruki",
+      "name_ja": "郁田はるき",
+      "name_zh": "郁田阳希",
+      "unit": "CoMETIK",
+      "person_type": "idol",
+      "self_reference_attested": [
+        "わたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "感性丰富，热爱创作、发现灵感便愿意主动尝试的高中二年级女生。",
+      "official_profile_source_url": "https://shinycolors.idolmaster-official.jp/idol/cometik/haruki/",
+      "official_profile_sha256": "6f385f0d59bb31860915730c3fbf894d7d054d1650f8f3643be8670d43a390ed",
+      "source_grade": "official_profile_paraphrase",
+      "is_public_profile_spoiler": false,
+      "additional_canon": {}
+    },
+    {
+      "id": "hazuki",
+      "name_ja": "七草はづき",
+      "name_zh": "七草叶月",
+      "unit": "283 PRODUCTION Staff",
+      "person_type": "staff",
+      "self_reference_attested": [
+        "私",
+        "あたし"
+      ],
+      "self_reference_source_url": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "callname_source": "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+      "canon_continuity": "enza_game",
+      "knowledge_scope": "Knowledge of secret facts depends on scene and period; do not expose automatically",
+      "profile_summary_zh": "283事务所的事务员；七草にちか的姐姐，面对妹妹的家庭/工作称呼会变化。",
+      "source_grade": "staff_relationship_verified",
+      "key_sources": [
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+        "https://www.famitsu.com/news/202105/16220082.html"
+      ],
+      "is_public_profile_spoiler": false,
+      "additional_canon": {
+        "family_role": "older_sister_of_nichika"
+      }
+    },
+    {
+      "id": "producer",
+      "name_ja": "プロデューサー",
+      "name_zh": "闪P／制作人",
+      "person_type": "producer",
+      "canon_continuity": "enza_game",
+      "self_reference_attested": [
+        "俺"
+      ],
+      "source_grade": "community_dialogue_index",
+      "profile_summary_zh": "283事务所现任制作人；与社长天井努是不同的人。台本不得凭空认定他是路加母亲的旧制作人。",
+      "key_sources": [
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7",
+        "https://www.famitsu.com/news/202304/23299689.html"
+      ],
+      "additional_canon": {}
+    },
+    {
+      "id": "president",
+      "name_ja": "天井努",
+      "name_zh": "天井社长",
+      "person_type": "president",
+      "canon_continuity": "enza_game",
+      "self_reference_attested": [
+        "私"
+      ],
+      "source_grade": "official_plus_community",
+      "profile_summary_zh": "283事务所社长，过去曾担任前偶像八雲なみ的制作人；他的事业往事并非闪P本人的经历。",
+      "key_sources": [
+        "https://idolmaster.jp/blog/?p=43243",
+        "https://idolmaster-official.jp/news/01_5547",
+        "https://wikiwiki.jp/shinycolors/%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E5%91%BC%E7%A7%B0%E4%B8%80%E8%A6%A7"
+      ],
+      "additional_canon": {
+        "past_production_idol": "nami",
+        "not_same_person_as": "producer"
+      }
+    },
+    {
+      "id": "nami",
+      "name_ja": "八雲なみ",
+      "name_zh": "八云奈美",
+      "person_type": "former_idol",
+      "canon_continuity": "enza_game",
+      "self_reference_attested": [],
+      "source_grade": "official_relationship_chart_plus_interview",
+      "profile_summary_zh": "过去的知名偶像、斑鳩ルカ的母亲；曾受天井努制作。七草にちか对其十分憧憬。",
+      "is_public_profile_spoiler": true,
+      "key_sources": [
+        "https://idolmaster-official.jp/news/01_5547",
+        "https://www.famitsu.com/news/202304/22298981.html",
+        "https://wikiwiki.jp/shinycolors/%E7%94%A8%E8%AA%9E%E9%9B%86"
+      ],
+      "additional_canon": {
+        "child_id": "luca",
+        "past_producer": "president",
+        "former_occupation": "idol"
+      }
+    }
+  ]
+}

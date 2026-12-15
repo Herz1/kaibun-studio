@@ -1,0 +1,6 @@
+{
+  "outline": ["agy", "gemini-api"],
+  "script": ["agy", "gemini-api"],
+  "voicedir": ["agy", "gemini-api"],
+  "direct": ["claude-cli", "anthropic-api"]
+}
