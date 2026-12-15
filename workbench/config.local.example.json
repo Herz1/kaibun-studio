@@ -1,0 +1,9 @@
+{
+  "eidolon_root": "",
+  "playwright_module": "",
+  "browser_cache": "",
+  "browser_executable": "",
+  "export_ffmpeg": "",
+  "irodori_url": "http://127.0.0.1:8088",
+  "voice_engine": "fish"
+}

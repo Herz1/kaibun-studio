@@ -61,11 +61,12 @@ python -B server.py --port 7883
 
 打开 <http://127.0.0.1:7883/director.html?id=demo-fake>（没有本地素材时舞台是黑底，见下文）。
 
-- 真实配音：Fish Audio（`s2.1-pro-free`）。密钥放环境变量 `FISH_AUDIO_API_KEY`。音色映射写在 `voices.local.json`，
+- 真实配音：Fish Audio（`s2.1-pro-free`）。密钥放环境变量 `FISH_AUDIO_API_KEY`。音色映射写在 `voices.local.json`（模板见 `voices.local.example.json`），
   一行一个角色：`{"mano": "32 位音色 ID", "producer": "32 位音色 ID"}`。请只用你有权使用的音色。
+- 本地素材对接与补全：已有本机素材库可用 `python -B gws.py assets link --from <目录>` 一键软链对接，从零开始可用 `python -B gws.py assets fetch --all-basic` 按需限频拉取，体检用 `python -B gws.py assets status`。完整步骤见 [docs/assets-guide.md](docs/assets-guide.md)。
 - 从网页版过来的台本：`python -B gws.py prod import my-story --markup 台本.local.kbs.txt`。
 - 台本体检：`python -B nscore.py --script 台本.kbs.txt`。
-- 导出成片：另需 Playwright Chromium，在 `config.local.json` 里填 `playwright_module`，NVENC 可用的 FFmpeg。
+- 导出成片：另需 Playwright Chromium，在 `config.local.json`（模板见 `config.local.example.json`）里填 `playwright_module`，NVENC 可用的 FFmpeg。
 - 本地设置都放在被 git 忽略的 `*.local.json`、`kbs-agents.json` 和环境变量里。
 
 ## 其他功能
@@ -85,9 +86,9 @@ python -B server.py --port 7883
 | `kbs/` | v11 平台：分镜模型与补丁（`sb/`）、流水线与放行闸（`pipeline/`）、AI 供应商与提示词（`agents/`）、人物门禁（`lore/`）、创作来源（`creative/`）、规则引擎（`rules/`）、工单路由 |
 | `server.py`、`web/director.*` | 本地制作台与导演台界面 |
 | `web/stage.js`、`web/render.html`、`render_video.mjs` | 舞台渲染与分场导出 |
-| `gws.py prod …` | 命令行（与界面共用同一套业务逻辑） |
+| `gws.py prod …` / `gws.py assets …` | 命令行：生产流水线与本地素材对接/体检/拉取（`assets_setup.py`） |
 | 根目录其余 `.py` | 被平台调用的配音、字幕、混音、演出模块（从上一代工程沿用） |
-| `docs/` | [架构](docs/architecture-v11.md)、[AI 供应商](docs/agents-v11.md) |
+| `docs/` | [架构](docs/architecture-v11.md)、[AI 供应商](docs/agents-v11.md)、[素材对接指南](docs/assets-guide.md) |
 
 ## 不在仓库里的东西
 

@@ -34,7 +34,7 @@
 
 ## 本地工作台
 
-[`workbench/`](workbench/README.md) 是完整的本地版：AI 写大纲和台本、逐句配音和自检、分镜、混音、渲染成片。需要 Python、Node.js 和 FFmpeg，立绘、背景、音乐和音色要自己准备。
+[`workbench/`](workbench/README.md) 是完整的本地版：AI 写大纲和台本、逐句配音和自检、分镜、混音、渲染成片。需要 Python、Node.js 和 FFmpeg，立绘、背景、音乐和音色要自己准备（本机对接与按需拉取工具见 [`workbench/docs/assets-guide.md`](workbench/docs/assets-guide.md)）。
 
 网页版导出「台本（本地工作台用）」，再在 `workbench/` 里导入：
 

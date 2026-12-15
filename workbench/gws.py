@@ -26,11 +26,15 @@ def _memory():
 
 
 def main():
-    if sys.argv[1:2] != ["prod"]:
-        print("Usage: python -B gws.py prod --help", file=sys.stderr)
-        return 2
-    from kbs.cli import main as prod
-    return prod(sys.argv[2:])
+    cmd = sys.argv[1:2]
+    if cmd == ["prod"]:
+        from kbs.cli import main as prod
+        return prod(sys.argv[2:])
+    if cmd == ["assets"]:
+        from assets_setup import main as assets
+        return assets(sys.argv[2:])
+    print("Usage: python -B gws.py <prod|assets> --help", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":
