@@ -117,6 +117,19 @@ python -m http.server 8080 -d docs
 
 仓库提供[原创剪影与预设](assets/README.md)、原创 UI 占位图（`workbench/web/assets/ui/`）和[剧场制作模板](templates/README.md)。**不提供任何游戏原始立绘、游戏背景、游戏音乐/音效、原声、参考音频、语音模型权重、音色 ID 或 API 密钥**。请只使用你有权使用的素材。
 
+### 本地自备素材指路（社区 GitHub 页游播放器与公开索引）
+
+如果你希望自行准备 Spine 立绘、游戏背景、BGM/SE、ADV 预览器或原作双语台词，可参考以下社区 GitHub 页游剧情播放器与公开索引项目（具体对接步骤见 [`workbench/docs/assets-guide.md`](workbench/docs/assets-guide.md)）：
+
+| 项目 / 入口 | 用途与说明 |
+| --- | --- |
+| [ShinyColorsDB/ShinyColorsDB-EventViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-EventViewer) | 页游剧情网页播放器源码（可对接本机审片台「游戏 ADV」预览），同组织另含 [SpineViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-SpineViewer) 与 [DataSite](https://github.com/ShinyColorsDB/ShinyColorsDB-DataSite)（在线索引：<https://viewer.shinycolors.moe/>） |
+| [AsaHikari/ShinyScenarioViewer](https://github.com/AsaHikari/ShinyScenarioViewer) | 静态网页版闪耀色彩 ADV 剧情播放器（AGPL-3.0），支持本地剧情 JSON、Spine、背景、前景、BGM、SE 与语音资源组织规范 |
+| [765pro72/shiny-stories-player](https://github.com/765pro72/shiny-stories-player) | 《璇玑星曜绎韵录》闪耀色彩离线剧情馆与播放器，提供剧情、双语字幕、Spine 衣装、音乐与语音的本地组织/缓存方式参考 |
+| [biuuu/ShinyColors](https://github.com/biuuu/ShinyColors) | 社区汉化与原作日中双语剧情文本库，可供写手查角色称呼与原作口吻 |
+| [EsotericSoftware/spine-runtimes](https://github.com/EsotericSoftware/spine-runtimes) | 官方 Spine 3.6 `spine-webgl.js` 运行库源码仓库（需自行确认并遵守 Spine Runtimes License） |
+| [ShinyBG](https://scrapbox.io/ShinyBG/) | 社区整理的游戏场景背景图索引 |
+
 `images/` 里的截图与 `media/demo.mp4` 仅用来说明功能。截图中出现的角色立绘和背景来自《偶像大师 闪耀色彩》，版权归万代南梦宫娱乐，不在本仓库的 AGPL 许可范围内，请不要提取或再分发。
 
 ## 许可和来源

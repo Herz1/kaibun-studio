@@ -15,6 +15,11 @@
 
 - 台本写作和节奏目标参考了 Narcissuu 在 B 站公开作品的统计数字，不包含其视频、音频、台本或音色。
 - 同类开源项目：[Kaibun-SC](https://github.com/qwq13243/Kaibun-SC)（AGPL-3.0），适合想用模型从零生成剧本并播放的人。本仓库没有使用它的代码。
+- 社区页游剧情播放器与素材索引参考（仅作本地自备素材与预览器指路，仓库不含其源码或数据）：
+  - [ShinyColorsDB/ShinyColorsDB-EventViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-EventViewer) / [ShinyColorsDB-SpineViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-SpineViewer)
+  - [AsaHikari/ShinyScenarioViewer](https://github.com/AsaHikari/ShinyScenarioViewer)（AGPL-3.0）
+  - [765pro72/shiny-stories-player](https://github.com/765pro72/shiny-stories-player)
+  - [biuuu/ShinyColors](https://github.com/biuuu/ShinyColors)
 
 ## 原创图像、预设与配音代码
 

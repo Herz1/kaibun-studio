@@ -100,10 +100,14 @@ python -B gws.py assets fetch --references mano --seconds 35
 ```
 
 此外，如果你需要本机渲染真实 Spine 骨骼动画或游戏 ADV 预览：
-1. **Spine 3.6 WebGL Runtime**：按 Esoteric Software 的 Spine Runtimes License 自行准备 `spine-webgl.js`（如本机 `外部运行库/frontend/public/vendor/spine-3.6/spine-webgl.js`），并在 `config.local.json` 中设置 `eidolon_root`。
-2. **EventViewer（可选）**：仅限本机自用，将本地副本放到 `workbench/work/vendor/eventviewer/`（含 `main.html`）。
+1. **Spine 3.6 WebGL Runtime**：按 Esoteric Software 的 Spine Runtimes License，从官方仓库 [EsotericSoftware/spine-runtimes](https://github.com/EsotericSoftware/spine-runtimes)（3.6 分支的 `spine-ts/build/spine-webgl.js`）自行准备，放入本机运行库目录并在 `config.local.json` 中设置 `eidolon_root`。
+2. **页游剧情播放器 / EventViewer（可选）**：仅限本机自用，可参考以下 GitHub 页游播放器项目获取源码或了解本地资源目录结构：
+   - [ShinyColorsDB/ShinyColorsDB-EventViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-EventViewer)（本地审片台「游戏 ADV」预览对应上游，将本机副本放到 `workbench/work/vendor/eventviewer/`，含 `main.html`；同组织还有 [ShinyColorsDB-SpineViewer](https://github.com/ShinyColorsDB/ShinyColorsDB-SpineViewer) 与 [ShinyColorsDB-DataSite](https://github.com/ShinyColorsDB/ShinyColorsDB-DataSite)）
+   - [AsaHikari/ShinyScenarioViewer](https://github.com/AsaHikari/ShinyScenarioViewer)（静态网页版闪耀色彩 ADV 剧情播放器，AGPL-3.0，支持本地剧情 JSON、Spine、背景、BGM、SE 与语音资源路径约定）
+   - [765pro72/shiny-stories-player](https://github.com/765pro72/shiny-stories-player)（闪耀色彩离线中文剧情馆与播放器，可参考其剧情/双语/Spine/BGM/语音的本地离线组织结构）
+   - 另可配合社区双语剧情库 [biuuu/ShinyColors](https://github.com/biuuu/ShinyColors) 与背景索引 [ShinyBG](https://scrapbox.io/ShinyBG/) 按需整理本机素材。
 3. **Fish Audio 音色映射（可选）**：在 `workbench/voices.local.json` 中填入你有权使用的 32 位十六进制音色 ID，并通过环境变量 `FISH_AUDIO_API_KEY` 提供密钥；详细模板见 `voices.local.example.json`。
-4. **本地 Irodori-TTS（可选）**：自行部署本地 Irodori 服务后，在 `config.local.json` 设置 `irodori_url` 与 `"voice_engine": "irodori"`。
+4. **本地 Irodori-TTS（可选）**：自行部署本地 Irodori 服务后，在 `config.local.json` 设置 `irodori_url` 与 `"voice_engine": "irodori"`；引擎与低显存/云端调度脚本见 `workbench/voice/`。
 
 ---
 
