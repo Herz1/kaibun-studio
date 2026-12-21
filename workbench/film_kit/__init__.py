@@ -1,1 +1,1 @@
-"""Offline, data-driven studio assembly."""
+"""Offline, manifest-driven assembly for Kaibun Studio."""

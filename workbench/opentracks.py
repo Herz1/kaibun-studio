@@ -13,7 +13,7 @@ import requests
 from core import LIBRARY,read_json,atomic_json
 
 BASE='https://opentracks.com'
-UA={'User-Agent':'Mozilla/5.0 (sc-gws studio; personal fan video BGM selection)'}
+UA={'User-Agent':'Mozilla/5.0 (Kaibun-Studio; personal fan video BGM selection)'}
 CANDIDATES=LIBRARY/'sound_candidates.json'
 # our mood vocabulary -> OpenTracks category slugs to list
 CATEGORIES={'comic':['comedy'],'daily':['daily-life'],'cute':['lovely'],'sad':['melancholy'],'warm':['healing'],'piano':['piano'],'pop':['pop'],'tense':['tense']}

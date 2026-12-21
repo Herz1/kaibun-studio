@@ -87,7 +87,7 @@ class Downloader:
             import requests
             self.session = requests.Session()
             self.session.trust_env = True
-            self.session.headers['User-Agent'] = 'SC-GWS-gamebg/1.0 (serial; interval >= 1.1s)'
+            self.session.headers['User-Agent'] = 'Kaibun-Studio-gamebg/1.0 (serial; interval >= 1.1s)'
             adapter = requests.adapters.HTTPAdapter(pool_connections=1, pool_maxsize=1, max_retries=0, pool_block=True)
             self.session.mount('https://', adapter)
             request = lambda url: self.session.get(url, timeout=(15, 45), allow_redirects=False)
@@ -549,7 +549,7 @@ def sheet(output, status='manual'):
         raise ValueError('status 必须是 manual、auto 或 all')
     path = core.contained(core.ROOT, Path(output).resolve())
     if path.suffix.lower() not in ('.jpg', '.jpeg') or not any(path.is_relative_to(p) for p in (core.WORK, core.OUTPUTS)):
-        raise ValueError('联系表请输出到 studio/work 或 outputs 下的 .jpg 文件')
+        raise ValueError('联系表请输出到 work 或 outputs 下的 .jpg 文件')
     mappings = core.read_json(folder() / 'map.json')
     if mappings is None:
         raise ValueError('尚无映射结果，请先运行 gamebg match')

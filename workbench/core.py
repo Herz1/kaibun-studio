@@ -40,7 +40,7 @@ def read_json(path, default=None):
 
 def research_spec(name):
     requested = Path(name).expanduser()
-    for path in (ROOT.parent/'text-library/research'/requested, ROOT/requested):
+    for path in (ROOT/'inputs'/requested, ROOT/requested):
         if path.is_file():
             return read_json(path)
     raise FileNotFoundError('找不到配音规格文件；请用 --spec 指定已有 JSON 文件')
@@ -108,8 +108,13 @@ def scene_image_stamps(scene):
     """Track visual assets that can be replaced in place without editing the project."""
     urls = set()
     for shot in (scene, *scene.get("lines", [])):
+        for group in ("cast", "activeCast"):
+            for actor in shot.get(group) or []:
+                if isinstance(actor, dict) and isinstance(actor.get("spriteUrl"), str):
+                    urls.add(actor["spriteUrl"])
         prop = shot.get("prop")
         for value in (shot.get("background"), shot.get("cg"), shot.get("afterBackground"),
+                      shot.get("speakerAvatarUrl"),
                       prop, prop.get("afterBackground") if isinstance(prop, dict) else None):
             url = value.get("url") if isinstance(value, dict) else value
             if isinstance(url, str) and url:
@@ -364,11 +369,15 @@ def validate_cast_member(actor, chars, silhouettes):
     actor.setdefault('character', actor.get('idol', ''))
     silhouette = silhouettes.get(actor['character'])
     npc = actor['character'] in ('believer', 'nurse', 'anchor', 'judge_owl')
+    has_custom_sprite = bool(actor.get('spriteUrl'))
+    if has_custom_sprite:
+        _ed_image_url(actor['spriteUrl'], 'actor.spriteUrl')
     if actor['character'] not in chars and not silhouette and not npc:
-        raise ValueError('出场角色 ID 无效：' + str(actor['character']))
+        if not (has_custom_sprite and isinstance(actor['character'], str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,64}', actor['character'])):
+            raise ValueError('出场角色 ID 无效：' + str(actor['character']))
     if silhouette or npc: actor['type']='silhouette'
-    else: actor.setdefault('outfit', chars[actor['character']]['defaultOutfit'])
-    if not silhouette and not npc and not re.fullmatch(r'(stand|stand_costume)/\d{10}', actor['outfit']):
+    elif actor['character'] in chars: actor.setdefault('outfit', chars[actor['character']]['defaultOutfit'])
+    if not silhouette and not npc and not has_custom_sprite and not re.fullmatch(r'(stand|stand_costume)/\d{10}', actor['outfit']):
         raise ValueError('衣装应写为 stand/十位编号 或 stand_costume/十位编号')
     for field, default, lower, upper in [('x', 0.5, 0, 1), ('y', 0, -1, 1), ('scale', 1, 0.3, 2)]:
         actor.setdefault(field, default)
@@ -822,6 +831,8 @@ def validate_project(project):
             validate_performance_fields(line)
             if 'silentReaction' in line and not isinstance(line['silentReaction'], bool):
                 raise ValueError('silentReaction 必须为布尔值')
+            if line.get('speakerAvatarUrl'):
+                _ed_image_url(line['speakerAvatarUrl'], 'line.speakerAvatarUrl')
             if 'activeCast' in line:
                 if not isinstance(line['activeCast'], list):
                     raise ValueError('activeCast 快照必须为数组')
@@ -843,7 +854,8 @@ def validate_project(project):
                 'producer', 'president', 'narrator', 'believer', 'nurse', 'anchor', 'judge_owl',
                 'mob_male', 'mob_female', 'staff_male', 'staff_female', 'reporter', 'fan_male', 'fan_female', 'shopkeeper',
             ):
-                raise ValueError('说话人请使用角色 ID，例如 madoka、mano 或 producer')
+                if not (line.get('speakerNameZh') and isinstance(line['speaker'], str) and re.fullmatch(r'[a-zA-Z0-9_-]{1,64}', line['speaker'])):
+                    raise ValueError('说话人请使用角色 ID，例如 madoka、mano 或 producer')
             if not 0.4 <= float(line.get('duration', 3)) <= 300:
                 raise ValueError('每句时长应为 0.4–300 秒')
             if len(line.get('text', '')) > 5000 or len(line.get('translation', '')) > 5000:

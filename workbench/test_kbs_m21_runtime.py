@@ -186,7 +186,7 @@ class RuntimeHardening(unittest.TestCase):
         self.assertEqual(self.states()['direct']['status'],'waiting-claude')
 
     def test_stage_exception_writes_full_redacted_traceback_and_short_event(self):
-        reason='provider unavailable test@example.invalid mock-secret-key '+('x'*240)
+        reason='provider unavailable test@example.com mock-secret-key '+('x'*240)
         with patch.object(workflow,'proposal',side_effect=RuntimeError(reason)), patch.dict('os.environ',ANTHROPIC_API_KEY='mock-secret-key'):
             result=runner.run(self.folder,{'scene':'s01'},['direct'],run_id='trace-run')
         self.assertEqual(result['failed'],1)
@@ -195,7 +195,7 @@ class RuntimeHardening(unittest.TestCase):
         self.assertIn('Traceback (most recent call last):',trace)
         self.assertIn('RuntimeError: provider unavailable',trace)
         self.assertIn('x'*240,trace)
-        for value in ('test@example.invalid','mock-secret-key'):
+        for value in ('test@example.com','mock-secret-key'):
             self.assertNotIn(value,trace)
         failure=next(e for e in events.since(self.folder) if e['stage']=='direct' and e['status']=='failed')
         self.assertTrue(failure['msg'].startswith('RuntimeError: provider unavailable'))

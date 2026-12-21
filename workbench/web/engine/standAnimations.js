@@ -1,7 +1,7 @@
 // Adapted from eidolon-sc (https://github.com/Sallyn0225/eidolon-sc), frontend/src/lib/standAnimations.ts
 // Copyright (C) ZHOU QIAOFEI and the eidolon-sc contributors.
 // Licensed under the GNU AGPL v3.0 or later; see LICENSE.txt in this folder and THIRD_PARTY_NOTICES.md.
-// Modified 2026-11 for kaibun-director: TypeScript to a browser JavaScript module, wired to the stage timeline.
+// Modified 2026-11: TypeScript to a browser JavaScript module, wired to the stage timeline.
 // What the stand should look like (the stand direction, spec「立绘指令」) and which of an
 // outfit's animations show it on each track (spec「选动画」). Every fallback lives here, in one
 // pure function; the engine only plays what it is given.

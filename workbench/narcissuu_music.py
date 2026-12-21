@@ -51,5 +51,5 @@ def probabilities(counts, fmt, phase, mood):
 
 @lru_cache(maxsize=1)
 def training_counts():
-    return read_json(ROOT / 'presets/narcissuu-music.json')['counts']
+    return read_json(ROOT.parent / 'assets/presets/narcissuu-music.json')['counts']
 

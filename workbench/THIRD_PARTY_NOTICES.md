@@ -36,3 +36,9 @@
 | [効果音ラボ](https://soundeffect-lab.info/)、OpenTracks、免费 Galgame 音源 | 音效与配乐 | 按各站条款在本机使用，素材索引里保留出处与署名 |
 | [Silero VAD](https://github.com/snakers4/silero-vad)、faster-whisper、CLAP | 配音自检与音乐分析 | 通过 `requirements.txt` 安装的开源模型/库，按各自许可 |
 | Claude、Gemini、OpenAI 兼容服务 | 创作 AI | 通过你自己的账号或 API key 调用，见 `docs/agents-v11.md` |
+
+## 原创图像、预设与配音代码
+
+仓库根目录的 `assets/silhouettes/` 含三张 AI 原创剪影。`workbench/web/assets/ui/` 含 AI 原创天空、空排练室、羽毛、棱镜纹理及羽翼图标，经裁切、缩放和压缩。两组图均未提取游戏图像。动作预设和节奏参数仅含名称、数值和说明。以上内容中项目有权许可的部分沿用 AGPL-3.0-or-later。
+
+许可不涵盖角色、商标、展示截图里的第三方画面或用户另行接入的素材。配音目录提供调度与适配代码，未附模型、LoRA、原声、参考录音或可用凭据。自行确认声音授权、模型许可和云端处理权限。

@@ -5,7 +5,7 @@ config.local.json 与 voices.local.json，不向公开仓库写入任何素材�
 
 常用命令（在 workbench/ 目录下运行）：
   python -B gws.py assets status
-  python -B gws.py assets link --from <已有素材目录> [--eidolon <eidolon-sc目录>]
+  python -B gws.py assets link --from <已有素材目录> [--eidolon <外部运行库目录>]
   python -B gws.py assets unlink
   python -B gws.py assets init [--with-templates]
   python -B gws.py assets fetch --all-basic [--dry-run]
@@ -34,6 +34,7 @@ LIBRARY_DIRS = (
     "silhouettes",
     "acting-presets",
     "shared/inbox",
+    "shared/starter",
     "game-bg",
     "canon",
 )
@@ -357,7 +358,7 @@ def inspect_assets(root: Path = ROOT) -> dict:
     if lib["backgroundFiles"] == 0:
         missing.append("缺少场景背景图（运行 link 对接已有素材库，或 fetch --backgrounds 拉取）")
     if lib["spineLocalReady"] == 0 and not spine_runtime_ok:
-        missing.append("缺少 Spine 立绘与 Spine 3.6 Runtime（link --eidolon <eidolon-sc> 或 fetch --outfits）")
+        missing.append("缺少 Spine 立绘与 Spine 3.6 Runtime（link --eidolon <外部运行库> 或 fetch --outfits）")
     elif not spine_runtime_ok:
         missing.append("未配置 Spine 3.6 Runtime（在 config.local.json 设置 eidolon_root 以启用浏览器骨骼立绘渲染）")
     if lib["soundFiles"] == 0:
@@ -386,7 +387,7 @@ def format_status(report: dict) -> str:
         f"  - 角色参考音：{lib['voiceReferenceChars']} 位角色，共 {lib['voiceReferenceFiles']} 条 WAV",
         f"  - 剪影 / 演出预设 / 共享图：剪影 {lib['silhouettes']} / 预设 {lib['actingPresets']} / 共享 {lib['sharedFiles']}",
         f"  - 扩展库：游戏背景对号 {lib['gameBgFiles']} / 原作台词 {lib['canonFiles']} / Irodori LoRA {lib['irodoriLoraFiles']}",
-        f"eidolon-sc（Spine 3.6 Runtime 与默认角色表）：{'已配置' if eid['configured'] else '未配置'}"
+        f"外部运行库（Spine 3.6 Runtime 与默认角色表）：{'已配置' if eid['configured'] else '未配置'}"
         + (f" ({eid['path']})" if eid["path"] else ""),
         f"  - spine-webgl.js：{'OK' if eid['spineRuntimeReady'] else '缺失'} | characters.toml：{'OK' if eid['charactersRosterReady'] else '缺失'} | 默认立绘源：{'OK' if eid['sourceSpineReady'] else '缺失'}",
         f"EventViewer（游戏 ADV 预览）：{ev_line}",
@@ -407,14 +408,38 @@ def format_status(report: dict) -> str:
 def init_workspace(root: Path = ROOT, *, with_templates: bool = False) -> dict:
     """初始化标准 library/ 骨架目录，并可选生成被 git 忽略的本地配置模板。"""
     library = root / "library"
+    if is_link_or_junction(library):
+        raise ValueError("素材库已链接，请先解除链接再初始化")
     created_dirs = []
     for rel in LIBRARY_DIRS:
         folder = library / rel
+        if any(is_link_or_junction(p) for p in (folder, folder.parent)):
+            raise ValueError("素材目录已链接，无法初始化：" + rel)
         if not folder.exists():
             folder.mkdir(parents=True, exist_ok=True)
             created_dirs.append(str(folder.relative_to(root).as_posix()))
 
     created_files = []
+    bundled = root.parent / "assets"
+    defaults = {
+        "silhouettes": ("producer.png", "president.png", "nurse.png"),
+        "acting-presets": ("mano.json", "hiori.json", "fuyuko.json", "hinana.json", "luca.json"),
+    }
+    for group, names in defaults.items():
+        for name in names:
+            src, dst = bundled / group / name, library / group / name
+            if src.is_file() and not _exists_or_link(dst):
+                shutil.copyfile(src, dst)
+                created_files.append(dst.relative_to(root).as_posix())
+    for name in ("stage-placeholder.jpg", "hero-sky.jpg", "hero-sky-dark.jpg", "empty-feather.png", "emblem-wing.png"):
+        src, dst = root / "web/assets/ui" / name, library / "shared/starter" / name
+        if src.is_file() and not _exists_or_link(dst):
+            shutil.copyfile(src, dst)
+            created_files.append(dst.relative_to(root).as_posix())
+    index = bundled / "silhouettes/silhouettes.example.json"
+    if index.is_file() and not _exists_or_link(library / "silhouettes.json"):
+        shutil.copyfile(index, library / "silhouettes.json")
+        created_files.append("library/silhouettes.json")
     if with_templates:
         for example_name, local_name in (
             ("config.local.example.json", "config.local.json"),
@@ -457,7 +482,7 @@ def link_assets(
     force: bool = False,
     dry_run: bool = False,
 ) -> dict:
-    """将本机已有素材库（以及可选 EventViewer / eidolon-sc）对接到当前工作台。"""
+    """将本机已有素材库（以及可选 EventViewer / 外部运行库）对接到当前工作台。"""
     resolved = resolve_source_paths(source)
     actions = []
     actions.append(create_dir_link(root / "library", resolved["library"], force=force, dry_run=dry_run))
@@ -472,7 +497,7 @@ def link_assets(
     if eidolon is not None:
         eid_path = Path(eidolon).expanduser().resolve()
         if not eid_path.is_dir():
-            raise FileNotFoundError(f"指定的 eidolon-sc 目录不存在：{eidolon}")
+            raise FileNotFoundError(f"指定的外部运行库目录不存在：{eidolon}")
         cfg_updates["eidolon_root"] = eid_path.as_posix()
     if playwright_module is not None:
         pw_path = Path(playwright_module).expanduser().resolve()
@@ -571,12 +596,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_status = sub.add_parser("status", help="体检当前本地素材库、Spine Runtime 与配置状态")
     p_status.add_argument("--json", action="store_true", help="以 JSON 格式输出体检结果")
 
-    p_init = sub.add_parser("init", help="初始化标准 library/ 空骨架目录（可选生成本地配置模板）")
+    p_init = sub.add_parser("init", help="初始化 library/ 并安装原创示例（可选生成本地配置模板）")
     p_init.add_argument("--with-templates", action="store_true", help="若 config.local.json / voices.local.json 不存在则按模板创建")
 
     p_link = sub.add_parser("link", help="软链/目录联接已有本机素材库到 workbench/library")
     p_link.add_argument("--from", dest="source", required=True, help="已有素材库路径（支持原项目根目录、studio/ 或 library/）")
-    p_link.add_argument("--eidolon", default=None, help="本机 eidolon-sc 目录路径（写入 config.local.json）")
+    p_link.add_argument("--eidolon", default=None, help="本机外部运行库目录路径（写入 config.local.json）")
     p_link.add_argument("--eventviewer", default=None, help="手动指定本地 EventViewer 目录（默认自动探测同级 work/vendor/eventviewer）")
     p_link.add_argument("--no-eventviewer", action="store_true", help="跳过 EventViewer 目录联接")
     p_link.add_argument("--playwright", dest="playwright_module", default=None, help="本机 playwright/index.mjs 路径")

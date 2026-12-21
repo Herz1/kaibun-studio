@@ -966,7 +966,7 @@ def compile_project(text, identity, *, format=None, blind=False, overrides=None)
     parsed = parse_source(text)
     project = deepcopy(overrides or {})
     fmt = project.get('format') or format or header(text,'format') or detect_format(parsed)
-    spec = read_json(ROOT/'presets/narcissuu.json')
+    spec = read_json(ROOT.parent / 'assets/presets/narcissuu.json')
     if fmt not in spec['formats']:
         raise ValueError('format 必须是 ensemble28 或 story')
     values = overlay(spec['common'],spec['formats'][fmt])

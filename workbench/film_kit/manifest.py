@@ -10,6 +10,7 @@ except ImportError:
 
 import core
 import nscore
+from stage_state_validator import item_field_errors
 
 GAPS = {"。": .92, "、": .56, "……": .62, "！？": 1.16}
 
@@ -22,14 +23,16 @@ def load(path):
     except ValueError as e:
         raise ValueError(f"{path}: {e}") from e
     lines = text.splitlines()
-    sections = [i for i, line in enumerate(lines) if re.match(r"\s*\[\[scenes\]\]", line)]
+    sections = {name: [i for i, line in enumerate(lines) if re.match(rf"\s*\[\[{name}\]\]", line)]
+                for name in ("scenes", "items")}
 
     def check(ok, field, reason="缺失或类型错误"):
         if ok:
             return
-        index = re.match(r"scenes\[(\d+)\]", field)
-        start = sections[int(index[1])] if index and sections else 0
-        end = next((i for i in sections if i > start), len(lines))
+        index = re.match(r"(scenes|items)\[(\d+)\]", field)
+        offsets = sections[index[1]] if index else []
+        start = offsets[int(index[2])] if offsets else 0
+        end = min((i for group in sections.values() for i in group if i > start), default=len(lines))
         for key in reversed(re.findall(r"[\w。！？、…]+", field)):
             pos = next((i for i in range(start, end)
                         if re.search(r'(?<!\w)["\x27]?' + key + r'["\x27]?\s*[:=]', lines[i])), None)
@@ -60,6 +63,19 @@ def load(path):
         check(isinstance(data["settings"].get(k, {}), dict), "settings."+k)
     for k in ("dimInactiveActors", "continuousMusic"):
         check(isinstance(data["settings"].get(k, True), bool), "settings."+k)
+    version = data["settings"].get("stage", {}).get("itemLayoutVersion", 1)
+    check(type(version) is int and version in (1, 2), "settings.stage.itemLayoutVersion")
+    check(isinstance(data.get("items", []), list), "items")
+    groups = set()
+    for i, item in enumerate(data.get("items", [])):
+        key = f"items[{i}]"
+        check(isinstance(item, dict), key)
+        for field in ("id", "fromLine", "toLine"):
+            check(isinstance(item.get(field), str) and item[field].strip(), key+"."+field)
+        check(item["id"] not in groups, key+".id", "重复道具组")
+        groups.add(item["id"])
+        for code, field in item_field_errors(item):
+            check(False, key+"."+field, code)
     audio = data["audio"]
     check(isinstance(audio.get("sources", []), list), "audio.sources")
     for i, source in enumerate(audio.get("sources", [])):
@@ -115,6 +131,13 @@ def load(path):
     for i, span in enumerate(data.get("cg", [])):
         check(isinstance(span, dict) and {"code","start","end"} <= span.keys()
               and span["code"] in data["cgUrls"], f"cg[{i}]")
+    if "edSequence" in data:
+        sequence = data["edSequence"]
+        if isinstance(sequence, str):
+            check((path.parent / sequence).is_file(), "edSequence", "片尾文件不存在")
+            sequence = core.read_json(path.parent / sequence)
+        check(isinstance(sequence, dict), "edSequence")
+        data["edSequence"] = sequence
     data["_dir"] = path.parent
     return data
 

@@ -3,14 +3,23 @@ import {PerformanceLink,captionAt,captionPageInfo} from './performance.js';
 import { stageMotion,presence } from './stage-motion.js';
 import { CHAIN, drawChainPhone, preloadChain } from './chain/chain-phone.js';
 
-/* ---- narcissuu 主题（2026-11-24 Claude：由 narcissuu-theme.js 内联；服务器静态白名单不含新文件，曾导致 stage.js 在 7863 上加载失败）---- */
-// Narcissuu 主题视觉渲染模块（1920×1080 画布坐标）
-// 视觉规范基准：text-library/rules/narcissuu-method.md & narcissuu-method-detail.md §4/§6/§8/§11
+import {drawPhoneUi, drawTears, fitItem, sampleItem, popupQuad, rectIntersectionArea, drawItemBackdrop, drawPlannedItem} from './cinema_fx.js';
+import {resolveTimeStop, isTimeFrozenActor, timeStopFilter, drawTimeStop, drawStopWatermark,
+  drawStopVignette, drawParticles, isSteinsFx, drawSteinsFx} from './cinema_fx.js';
+import {isHeistFx, drawHeistFx, drawHeistBar, fxCovers} from './heist_fx.js';
+const cinemaDurations = new Map([
+  ['warm_fade', 1.45], ['light_leak_fade', 1.55], ['snow_dissolve', 1.65], ['crossfade', 1.35],
+]);
+let cinemaFxPromise;
+function loadCinemaFx() {
+  return cinemaFxPromise ??= import('./cinema_fx.js');
+}
+
 
 const CANVAS_W = 1920;
 const CANVAS_H = 1080;
 const FONT_FAMILY = '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Yu Gothic", sans-serif';
-const WITCH_UI = Object.freeze({
+const CARD_UI = Object.freeze({
   ink: '#16131c',
   paper: '#f4efe6',
   crimson: '#8e1b2c',
@@ -433,13 +442,13 @@ export function drawNarcissuuCaption(ctx, project, line, catalog, local, stillTe
   const radius = Math.min(c.borderRadiusPx, pillH / 2, pillW / 2);
 
   // 药丸底色（无描边外框）
-  const testimony = resolveWitchTestimony(line, local);
+  const testimony = resolveCardOverlayTestimony(line, local);
   if (testimony?.shakeX) ctx.translate(testimony.shakeX, 0);
   ctx.fillStyle = resolveNarcissuuPillColor(project, line, catalog);
   ctx.beginPath();
   ctx.roundRect(left, top, pillW, pillH, radius);
   ctx.fill();
-  if (testimony) drawWitchTestimonyBoxDecor(ctx, left, top, pillW, pillH, radius);
+  if (testimony) drawCardOverlayTestimonyBoxDecor(ctx, left, top, pillW, pillH, radius);
 
   // 沿当前药丸圆角底板裁剪文字：文字绝不超出底板，且不横向压扁
   ctx.save();
@@ -467,7 +476,7 @@ export function drawNarcissuuCaption(ctx, project, line, catalog, local, stillTe
     const y = firstY + i * lineStep;
     const limitW = w > finalMaxInnerW + 2 ? finalMaxInnerW : undefined;
     if (testimony && hlTerms?.length) {
-      drawWitchTestimonyRow(ctx, row, CANVAS_W / 2, y, 'center', c.fontSize, hlTerms, {
+      drawCardOverlayTestimonyRow(ctx, row, CANVAS_W / 2, y, 'center', c.fontSize, hlTerms, {
         strokeWidth: strokeW,
         strokeColor: c.strokeColor,
         fillColor: '#FFFFFF',
@@ -494,7 +503,7 @@ export function drawNarcissuuCaption(ctx, project, line, catalog, local, stillTe
   });
   ctx.restore();
   if (testimony && testimony.strikeProgress >= 0) {
-    drawWitchTestimonyStrike(ctx, left, top, pillW, pillH, testimony.strikeProgress);
+    drawCardOverlayTestimonyStrike(ctx, left, top, pillW, pillH, testimony.strikeProgress);
   }
   ctx.restore();
 }
@@ -786,9 +795,13 @@ function resolveNarcissuuCamera(project, scene, line, local) {
 }
 
 /** 在剪影角色头部绘制剧情道具（如好感度眼镜），不受纯黑剪影滤镜影响。 */
-function drawSilhouetteAccessories(ctx, rect, accessories, member = null) {
+function drawSilhouetteAccessories(ctx, rect, accessories, member = null, fx = null) {
   if (!Array.isArray(accessories) || !accessories.length || !rect) return;
   for (const acc of accessories) {
+    if (acc?.kind === 'scarf') {
+      fx.drawProducerScarf(ctx, rect, acc, member);
+      continue;
+    }
     if (acc?.kind !== 'glasses') continue;
     ctx.save();
     ctx.filter = 'none';
@@ -961,7 +974,7 @@ function normalizeNarcissuuTransition(scene, project) {
     white: 0.6,
   };
   const obj = typeof raw === 'object' ? raw : {};
-  const duration = clamp(nm_finite(obj.duration, defaults[type] ?? 0.6), 0, 5);
+  const duration = clamp(nm_finite(obj.duration, cinemaDurations.get(obj.type) ?? defaults[type] ?? 0.6), 0, 5);
   const text = obj.text || obj.timeText || obj.label || obj.title || '';
   return { type, duration, text, raw: obj };
 }
@@ -1442,10 +1455,21 @@ export function resolveShotSegment(scene, timingData, current, timing) {
   const segDuration = Math.max(0.05, segEnd - cutStart);
   const entryCut = firstShot.cut === 'dissolve' ? 'dissolve' : 'hard';
   const segmentKey = `${current.scene}:${firstIdx}:${sig}`;
+  // A director can cue a push after the opening line. Keep its final pose
+  // through the rest of this shot, including lines without a move field.
+  let latePush = null;
+  for (let i = firstIdx + 1; i <= lastIdx; i++) {
+    const {move, auto} = lines[i].shot;
+    if (move?.kind !== 'push' || (auto && move.dur == null)) continue;
+    const before = timingData.items.find(e => e.scene === current.scene && e.line === i - 1);
+    if (before) latePush = {move, start: before.end};
+    break;
+  }
 
   return {
     shot: line.shot,
     firstShot,
+    latePush,
     firstLineIndex: firstIdx,
     lastLineIndex: lastIdx,
     cutStart,
@@ -1459,8 +1483,15 @@ export function resolveShotSegment(scene, timingData, current, timing) {
 /** 解析逐句镜头相机与背景运镜（仅 move.kind=push 允许画布缩放；empty 背景 1.06× 起线性平移 30px）。 */
 export function resolveShotCamera(shotSeg, time, local, isNarcissuu, project, scene, line) {
   const shot = shotSeg.shot;
-  const move = shot.move || shotSeg.firstShot?.move || null;
-  const elapsed = Math.max(0, time - shotSeg.cutStart);
+  // A move belongs to the shot, not to whichever dialogue line is active.
+  // Older film_kit projects stamped a duration-based push on individual lines.
+  const entry = shotSeg.firstShot || shot;
+  const autoPush = project?.shotPolicy === 'calm' && entry.auto === true &&
+    entry.move?.kind === 'push' && entry.move.amount === .035 && entry.move.dur == null;
+  const late = (!entry.move || autoPush) && shotSeg.latePush;
+  const move = late ? late.move : autoPush ? null : entry.move;
+  const elapsed = Math.max(0, time - (late ? late.start : shotSeg.cutStart));
+  const duration = late ? Math.max(.05, shotSeg.segEnd - late.start) : shotSeg.segDuration;
   let zoom = 1;
   let panX = 0;
   let panY = 0;
@@ -1481,7 +1512,7 @@ export function resolveShotCamera(shotSeg, time, local, isNarcissuu, project, sc
       bgPanX = move?.dir === 'right' ? (-half + Math.abs(dist) * p) : (half - Math.abs(dist) * p);
     } else if (moveKind === 'push') {
       const amount = Number.isFinite(Number(move?.amount)) ? Number(move.amount) : 0.04;
-      const dur = Number.isFinite(Number(move?.dur)) && Number(move.dur) > 0 ? Number(move.dur) : shotSeg.segDuration;
+      const dur = Number.isFinite(Number(move?.dur)) && Number(move.dur) > 0 ? Number(move.dur) : duration;
       zoom = 1 + amount * easeInOutSine(elapsed / dur);
     }
     return { zoom, panX, panY, pivotY, bgZoomMult, bgPanX };
@@ -1489,7 +1520,7 @@ export function resolveShotCamera(shotSeg, time, local, isNarcissuu, project, sc
 
   if (move?.kind === 'push') {
     const amount = Number.isFinite(Number(move.amount)) ? Number(move.amount) : 0.04;
-    const dur = Number.isFinite(Number(move.dur)) && Number(move.dur) > 0 ? Number(move.dur) : shotSeg.segDuration;
+    const dur = Number.isFinite(Number(move.dur)) && Number(move.dur) > 0 ? Number(move.dur) : duration;
     zoom = 1 + amount * easeInOutSine(elapsed / dur);
     return { zoom, panX, panY, pivotY, bgZoomMult, bgPanX };
   }
@@ -1647,20 +1678,20 @@ export function resolveShotCast(shotSeg, project, scene, line, baseCast, catalog
   return [];
 }
 /* ---- 逐句镜头 shot 渲染模块结束 ---- */
-/* ---- 魔女审判特番：纸片卡与裁判界面（trial-ui-spec v1）---- */
-const WITCH_BACK_S = 1.2827; // 对应 easeOutBack 精确 6% 过冲
+/* ---- 纸片卡与证词界面---- */
+const CARD_BACK_S = 1.2827; // 对应 easeOutBack 精确 6% 过冲
 const easeOutBack6 = (t) => {
   const k = clamp(t, 0, 1);
-  return 1 + (WITCH_BACK_S + 1) * Math.pow(k - 1, 3) + WITCH_BACK_S * Math.pow(k - 1, 2);
+  return 1 + (CARD_BACK_S + 1) * Math.pow(k - 1, 3) + CARD_BACK_S * Math.pow(k - 1, 2);
 };
 
-let witchNoiseCanvas = null;
-function getWitchNoisePattern(ctx) {
-  if (!witchNoiseCanvas) {
-    witchNoiseCanvas = document.createElement('canvas');
-    witchNoiseCanvas.width = 256;
-    witchNoiseCanvas.height = 256;
-    const nctx = witchNoiseCanvas.getContext('2d');
+let cardNoiseCanvas = null;
+function getCardOverlayNoisePattern(ctx) {
+  if (!cardNoiseCanvas) {
+    cardNoiseCanvas = document.createElement('canvas');
+    cardNoiseCanvas.width = 256;
+    cardNoiseCanvas.height = 256;
+    const nctx = cardNoiseCanvas.getContext('2d');
     const img = nctx.createImageData(256, 256);
     const data = img.data;
     let seed = 20261214;
@@ -1674,10 +1705,10 @@ function getWitchNoisePattern(ctx) {
     }
     nctx.putImageData(img, 0, 0);
   }
-  return ctx.createPattern(witchNoiseCanvas, 'repeat');
+  return ctx.createPattern(cardNoiseCanvas, 'repeat');
 }
 
-function resolveWitchCardWindow(card, lineDur) {
+function resolveOverlayCardWindow(card, lineDur) {
   const start = Math.max(0, Number(card?.start ?? 0));
   const rawDur = card?.duration;
   const dur = (rawDur === null || rawDur === undefined || rawDur === '')
@@ -1686,10 +1717,10 @@ function resolveWitchCardWindow(card, lineDur) {
   return { start, end: start + dur, dur };
 }
 
-function computeWitchDimAlpha(line, local, lineDur) {
+function computeCardOverlayDimAlpha(line, local, lineDur) {
   let alpha = 0;
   if (line?.card && typeof line.card === 'object' && line.card.kind !== 'evidence') {
-    const { start, end } = resolveWitchCardWindow(line.card, lineDur);
+    const { start, end } = resolveOverlayCardWindow(line.card, lineDur);
     const elapsed = local - start;
     const remain = end - local;
     if (elapsed >= 0 && remain > 0) {
@@ -1715,7 +1746,7 @@ function computeWitchDimAlpha(line, local, lineDur) {
   return alpha;
 }
 
-function drawWitchPaperFrame(ctx, im, imgX, imgY, imgW, imgH, bottomBarText = '') {
+function drawCardOverlayPaperFrame(ctx, im, imgX, imgY, imgW, imgH, bottomBarText = '') {
   const border = 14;
   const radius = 6;
   const barH = bottomBarText ? 54 : 0;
@@ -1726,18 +1757,18 @@ function drawWitchPaperFrame(ctx, im, imgX, imgY, imgW, imgH, bottomBarText = ''
 
   // 纸白边底板 + 投影
   ctx.save();
-  ctx.shadowColor = WITCH_UI.shadow;
+  ctx.shadowColor = CARD_UI.shadow;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 18;
   ctx.shadowBlur = 36;
-  ctx.fillStyle = WITCH_UI.paper;
+  ctx.fillStyle = CARD_UI.paper;
   ctx.beginPath();
   ctx.roundRect(outerX, outerY, outerW, outerH, radius);
   ctx.fill();
   ctx.restore();
 
   // 仅白边与标签条叠加 3% 细噪点（不覆盖原图区）
-  const pattern = getWitchNoisePattern(ctx);
+  const pattern = getCardOverlayNoisePattern(ctx);
   if (pattern) {
     ctx.save();
     ctx.beginPath();
@@ -1762,8 +1793,8 @@ function drawWitchPaperFrame(ctx, im, imgX, imgY, imgW, imgH, bottomBarText = ''
   if (bottomBarText) {
     const barTop = imgY + imgH + border;
     ctx.save();
-    ctx.font = `600 28px ${WITCH_UI.bodyFont}`;
-    ctx.fillStyle = WITCH_UI.ink;
+    ctx.font = `600 28px ${CARD_UI.bodyFont}`;
+    ctx.fillStyle = CARD_UI.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(bottomBarText), outerX + outerW / 2, barTop + barH / 2, outerW - 40);
@@ -1771,9 +1802,9 @@ function drawWitchPaperFrame(ctx, im, imgX, imgY, imgW, imgH, bottomBarText = ''
   }
 }
 
-function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX = 0) {
+function drawOverlayCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX = 0) {
   const kind = card.kind || 'still';
-  const { start, end } = resolveWitchCardWindow(card, lineDur);
+  const { start, end } = resolveOverlayCardWindow(card, lineDur);
   const elapsed = local - start;
   const remain = end - local;
   if (elapsed < 0 || remain <= 0) return;
@@ -1814,7 +1845,7 @@ function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX 
     ctx.translate(cx + tx, cy + floatY);
     ctx.transform(1, Math.tan((skewDeg * Math.PI) / 180), 0, 1, 0, 0);
     ctx.scale(scaleX, 1);
-    drawWitchPaperFrame(ctx, im, -imgW / 2, -imgH / 2, imgW, imgH);
+    drawCardOverlayPaperFrame(ctx, im, -imgW / 2, -imgH / 2, imgW, imgH);
 
     if (card.label && elapsed >= 0.08) {
       const lElapsed = elapsed - 0.08;
@@ -1824,7 +1855,7 @@ function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX 
       const labelText = String(card.label);
       ctx.save();
       ctx.globalAlpha *= lAlpha;
-      ctx.font = `${WITCH_UI.titleWeight} 150px ${WITCH_UI.titleFont}`;
+      ctx.font = `${CARD_UI.titleWeight} 150px ${CARD_UI.titleFont}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -1834,16 +1865,16 @@ function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX 
       const anchorY = -imgH / 2 + imgH / 6;
       ctx.translate(anchorX, anchorY);
       ctx.scale(lScale, lScale);
-      ctx.shadowColor = WITCH_UI.crimsonGlow;
+      ctx.shadowColor = CARD_UI.crimsonGlow;
       ctx.shadowBlur = 24;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = 0;
       ctx.lineWidth = 12;
-      ctx.strokeStyle = WITCH_UI.ink;
+      ctx.strokeStyle = CARD_UI.ink;
       ctx.strokeText(labelText, 0, 0);
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
-      ctx.fillStyle = WITCH_UI.crimson;
+      ctx.fillStyle = CARD_UI.crimson;
       ctx.fillText(labelText, 0, 0);
       ctx.restore();
     }
@@ -1869,7 +1900,7 @@ function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX 
     ctx.translate(cx + shiftX, cy);
     ctx.rotate(rotRad);
     ctx.scale(scale, scale);
-    drawWitchPaperFrame(ctx, im, -imgW / 2, -imgH / 2, imgW, imgH);
+    drawCardOverlayPaperFrame(ctx, im, -imgW / 2, -imgH / 2, imgW, imgH);
     ctx.restore();
     return;
   }
@@ -1894,12 +1925,12 @@ function drawWitchCard(ctx, card, im, local, lineDur, scene, line, cast, bgPanX 
 
     ctx.save();
     ctx.globalAlpha *= clamp(alpha, 0, 1);
-    drawWitchPaperFrame(ctx, im, outerX + 14, outerY + 14 + dy, imgW, imgH, card.label || '');
+    drawCardOverlayPaperFrame(ctx, im, outerX + 14, outerY + 14 + dy, imgW, imgH, card.label || '');
     ctx.restore();
   }
 }
 
-function drawWitchTrialTitle(ctx, trialTitle, local) {
+function drawCardOverlayTrialTitle(ctx, trialTitle, local) {
   const text = String(trialTitle?.text || '');
   if (!text) return;
   const start = Math.max(0, Number(trialTitle.start ?? 0));
@@ -1932,14 +1963,14 @@ function drawWitchTrialTitle(ctx, trialTitle, local) {
 
   // 上下两条 2 px 金色细线从中心向两侧展开到 1100 px
   if (lineHalfW > 0.5) {
-    ctx.fillStyle = WITCH_UI.gold;
+    ctx.fillStyle = CARD_UI.gold;
     ctx.fillRect(CANVAS_W / 2 - lineHalfW, CANVAS_H / 2 - 148, lineHalfW * 2, 2);
     ctx.fillRect(CANVAS_W / 2 - lineHalfW, CANVAS_H / 2 + 148, lineHalfW * 2, 2);
   }
 
   ctx.translate(CANVAS_W / 2, CANVAS_H / 2);
   ctx.scale(scale, scale);
-  ctx.font = `${WITCH_UI.titleWeight} ${fontSize}px ${WITCH_UI.titleFont}`;
+  ctx.font = `${CARD_UI.titleWeight} ${fontSize}px ${CARD_UI.titleFont}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -1950,17 +1981,17 @@ function drawWitchTrialTitle(ctx, trialTitle, local) {
   const startX = -totalW / 2;
 
   const grad = ctx.createLinearGradient(0, -fontSize * 0.5, 0, fontSize * 0.5);
-  grad.addColorStop(0, isClose ? WITCH_UI.navy : WITCH_UI.crimson);
+  grad.addColorStop(0, isClose ? CARD_UI.navy : CARD_UI.crimson);
   // 底端用深红 / 深蓝而不是近黑的 ink：暗背景上近黑会读不出字形
-  grad.addColorStop(1, isClose ? WITCH_UI.titleDeepClose : WITCH_UI.titleDeep);
+  grad.addColorStop(1, isClose ? CARD_UI.titleDeepClose : CARD_UI.titleDeep);
 
   // Pass 1：外描边 4 px paper + 外发光 30 px
-  ctx.shadowColor = isClose ? WITCH_UI.navyGlow : WITCH_UI.crimsonGlow;
+  ctx.shadowColor = isClose ? CARD_UI.navyGlow : CARD_UI.crimsonGlow;
   ctx.shadowBlur = 30;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
   ctx.lineWidth = 8;
-  ctx.strokeStyle = WITCH_UI.paper;
+  ctx.strokeStyle = CARD_UI.paper;
   let x = startX;
   for (let i = 0; i < chars.length; i++) {
     ctx.strokeText(chars[i], x, 0);
@@ -1982,7 +2013,7 @@ function drawWitchTrialTitle(ctx, trialTitle, local) {
   ctx.restore();
 }
 
-function resolveWitchTestimony(line, local) {
+function resolveCardOverlayTestimony(line, local) {
   const raw = line?.testimony;
   if (!raw) return null;
   const t = typeof raw === 'object' ? raw : {};
@@ -2001,7 +2032,7 @@ function resolveWitchTestimony(line, local) {
   return { hlJa, hlZh, struck, strikeProgress, shakeX };
 }
 
-function splitWitchTestimonyRuns(text, terms) {
+function splitCardOverlayTestimonyRuns(text, terms) {
   const s = String(text ?? '');
   if (!s || !Array.isArray(terms) || !terms.length) return [{ text: s, highlight: false }];
   const sorted = [...terms].filter(Boolean).sort((a, b) => b.length - a.length);
@@ -2033,19 +2064,19 @@ function splitWitchTestimonyRuns(text, terms) {
   return runs;
 }
 
-function drawWitchTestimonyBoxDecor(ctx, x, y, w, h, radius) {
+function drawCardOverlayTestimonyBoxDecor(ctx, x, y, w, h, radius) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, radius);
   ctx.clip();
   ctx.fillStyle = 'rgba(0, 0, 0, 0.10)';
   ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = WITCH_UI.gold;
+  ctx.fillStyle = CARD_UI.gold;
   ctx.fillRect(x, y, 6, h);
   ctx.restore();
 }
 
-function drawWitchTestimonyStrike(ctx, x, y, w, h, progress) {
+function drawCardOverlayTestimonyStrike(ctx, x, y, w, h, progress) {
   if (progress < 0) return;
   const p = easeOutCubic(clamp(progress, 0, 1));
   const cx = x + w / 2;
@@ -2060,10 +2091,10 @@ function drawWitchTestimonyStrike(ctx, x, y, w, h, progress) {
   const curY = y1 + (y2 - y1) * p;
 
   ctx.save();
-  ctx.strokeStyle = WITCH_UI.crimson;
+  ctx.strokeStyle = CARD_UI.crimson;
   ctx.lineWidth = 8;
   ctx.lineCap = 'round';
-  ctx.shadowColor = WITCH_UI.shadow;
+  ctx.shadowColor = CARD_UI.shadow;
   ctx.shadowBlur = 8;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -2072,13 +2103,13 @@ function drawWitchTestimonyStrike(ctx, x, y, w, h, progress) {
   ctx.restore();
 }
 
-function drawWitchTestimonyRow(ctx, text, anchorX, y, align, fontSize, terms, opts = {}) {
-  const runs = splitWitchTestimonyRuns(text, terms);
+function drawCardOverlayTestimonyRow(ctx, text, anchorX, y, align, fontSize, terms, opts = {}) {
+  const runs = splitCardOverlayTestimonyRuns(text, terms);
   const totalW = ctx.measureText(text).width;
   const scaleX = opts.maxWidth && totalW > opts.maxWidth ? opts.maxWidth / totalW : 1;
   const startX = align === 'center' ? anchorX - (totalW * scaleX) / 2 : anchorX;
   const strokeW = Number(opts.strokeWidth || 0);
-  const strokeColor = opts.strokeColor || WITCH_UI.ink;
+  const strokeColor = opts.strokeColor || CARD_UI.ink;
   const fillColor = opts.fillColor || '#FFFFFF';
 
   ctx.save();
@@ -2105,11 +2136,11 @@ function drawWitchTestimonyRow(ctx, text, anchorX, y, align, fontSize, terms, op
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
     ctx.shadowBlur = 0;
-    ctx.fillStyle = run.highlight ? WITCH_UI.gold : fillColor;
+    ctx.fillStyle = run.highlight ? CARD_UI.gold : fillColor;
     ctx.fillText(run.text, cx, 0);
     if (run.highlight && segW > 0) {
       ctx.save();
-      ctx.strokeStyle = WITCH_UI.gold;
+      ctx.strokeStyle = CARD_UI.gold;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(cx, underlineY);
@@ -2121,7 +2152,7 @@ function drawWitchTestimonyRow(ctx, text, anchorX, y, align, fontSize, terms, op
   }
   ctx.restore();
 }
-/* ---- 魔女审判特番模块结束 ---- */
+/* ---- 纸片卡模块结束 ---- */
 function samePhoneSegment(a, b) {
   if (a === b) return true;
   if (!a || !b) return false;
@@ -2170,14 +2201,58 @@ export function timeline(project) {
       scenes.push({scene:si,start,dialogueStart:start,end:at,transitionDuration:0,backgroundPause:0,actorFade:0});
       return;
     }
-    const start=at,backgroundPause=Math.max(0,Math.min(4,Number(scene.backgroundPause||0))),actorFade=Math.max(0,Math.min(1.5,Number(scene.actorFade||0)));const transitionDuration=isNarcissuu?normalizeNarcissuuTransition(scene,project).duration:(scene.transition?.type&&scene.transition.type!=='none'?Math.max(0,Math.min(3,Number(scene.transition.duration??.6))):0);at+=backgroundPause+actorFade+transitionDuration;const dialogueStart=at+Math.max(0,Math.min(5,Number(sceneLines[0]?.preGap||0)));sceneLines.forEach((line,li)=>{at+=Math.max(0,Math.min(5,Number(line.preGap||0)));const duration=Number(line.duration||3);items.push({scene:si,line:li,start:at,end:at+duration,data:line});at+=duration;});scenes.push({scene:si,start,dialogueStart,end:at,transitionDuration,backgroundPause,actorFade});
+    const start=at,backgroundPause=Math.max(0,Math.min(4,Number(scene.backgroundPause||0))),actorFade=Math.max(0,Math.min(1.5,Number(scene.actorFade||0)));const transitionDuration=isNarcissuu?normalizeNarcissuuTransition(scene,project).duration:(scene.transition?.type&&scene.transition.type!=='none'?Math.max(0,Math.min(3,Number(scene.transition.duration??cinemaDurations.get(scene.transition.type)??.6))):0);at+=backgroundPause+actorFade+transitionDuration;const dialogueStart=at+Math.max(0,Math.min(5,Number(sceneLines[0]?.preGap||0)));sceneLines.forEach((line,li)=>{at+=Math.max(0,Math.min(5,Number(line.preGap||0)));const duration=Number(line.duration||3);items.push({scene:si,line:li,start:at,end:at+duration,data:line});at+=duration;});scenes.push({scene:si,start,dialogueStart,end:at,transitionDuration,backgroundPause,actorFade});
   });
   return {items,scenes,total:at};
 }
 
-export function locate(project,time) {
-  const {items,total}=timeline(project);
+export function locate(project,time,{items}=timeline(project)) {
   return items.find(e=>time<e.end)||items.at(-1)||{scene:0,line:0,start:0,end:1,data:{}};
+}
+
+function cgOf(scene,line) {
+  const value=line.cg===undefined?scene.cg:line.cg;
+  return typeof value==='string'?{url:value}:value;
+}
+
+// Derive the entire shot from the timeline, including the silence before its
+// first line. Seeking, previewing a single line and sequential export must agree.
+function cgSpan(project,items,current,time,isNarcissuu) {
+  const idx=items.findIndex(e=>e.scene===current.scene&&e.line===current.line);
+  const at=i=>cgOf(project.scenes[items[i].scene],items[i].data);
+  const url=at(idx).url;
+  let lo=idx,hi=idx;
+  while(lo>0&&at(lo-1)?.url===url)lo--;
+  while(hi+1<items.length&&at(hi+1)?.url===url)hi++;
+  const first=at(lo),last=at(hi);
+  const firstItem=items[lo],end=items[hi].end;
+  // A line CG following a scene transition begins with its preGap. The
+  // transition may be longer than the entire waking/blur effect.
+  const start=firstItem.line===0&&firstItem.data.cg!==undefined
+    ?firstItem.start-clamp(Number(firstItem.data.preGap||0),0,5)
+    :items[lo-1]?.end??0;
+  // A clock cue in a pre-gap occupies wall time, not part of the CG push-in.
+  let held=0,skip=0;
+  for(let i=lo;i<=hi;i++){
+    for(const f of effectList(items[i].data.fx)){
+      if(!f.holdPerformance||!['timestop_in','timestop_out','reading_steiner','time_leap','nixie_meter'].includes(f.type))continue;
+      const from=Math.max(start,items[i].start+f.at);
+      const span=Math.max(0,Math.min(end,items[i].start+f.at+f.dur)-from);
+      held+=span;skip+=clamp(time-from,0,span);
+    }
+  }
+  const elapsed=clamp(time-start-skip,0,end-start-held),progress=elapsed/Math.max(.001,end-start-held);
+  const fadeIn=Math.min(Number(first.fadeIn)||0,items[lo].end-start);
+  const fadeOut=Math.min(Number(last.fadeOut)||0,end-Math.max(start,items[hi-1]?.end??0));
+  const alpha=Math.min(fadeIn>0?elapsed/fadeIn:1,fadeOut>0?(end-time)/fadeOut:1);
+  const lerp=(a,b)=>a+(b-a)*progress;
+  const x0=nm_finite(first.panX0,0),x1=nm_finite(last.panX1,x0);
+  const y0=nm_finite(first.panY0,0),y1=nm_finite(last.panY1,y0);
+  // Reserve enough overscan for both endpoints, even for explicit pan keys.
+  const floor=1+Math.max(Math.abs(x0)/960,Math.abs(x1)/960,Math.abs(y0)/540,Math.abs(y1)/540);
+  const z0=nm_finite(first.z0,1),z1=nm_finite(last.z1,isNarcissuu?z0:z0+.035);
+  return {first,start,end,elapsed,progress,alpha:clamp(alpha,0,1),
+    x:lerp(x0,x1),y:lerp(y0,y1),zoom:lerp(Math.max(floor,z0),Math.max(floor,z1))};
 }
 
 const imageCache=new Map();
@@ -2192,6 +2267,116 @@ export function actorRect(member,sourceWidth,sourceHeight,overscan=null){
   const scale=Number(member.scale||1),h=(overscan?sourceHeight:1080)*scale,w=h*sourceWidth/sourceHeight;
   return {w,h,x:Number(member.x??.5)*1920-w/2,y:Number(member.y||0)*1080-(overscan?.top||0)*scale};
 }
+// A TTS split is still one utterance. Do not bridge speaker changes, edits
+// with explicit pages, or unrelated consecutive lines.
+function sameUtterance(a,b) {
+  const id=String(a?.id||'').match(/^(.*\d-?)([a-z])$/);
+  return !!id && b?.id===id[1]+String.fromCharCode(id[2].charCodeAt(0)+1) &&
+    a.speaker===b.speaker && !a.hideDialogue && !b.hideDialogue;
+}
+
+// Some importers split Chinese by sentence count even when the Japanese
+// recording contains several sentences. Match corresponding stops across the
+// group. Move boundaries only, never edit the stored lines or their wording.
+export function enzaSplitLine(lines,index) {
+  const line=lines[index];
+  let lo=index,hi=index;
+  while(lo>0&&sameUtterance(lines[lo-1],lines[lo]))lo--;
+  while(hi+1<lines.length&&sameUtterance(lines[hi],lines[hi+1]))hi++;
+  if(lo===hi)return line;
+  const group=lines.slice(lo,hi+1);
+  if(group.some(l=>!l.translation||!l.text||l.captionCues?.length))return line;
+  const ja=group.map(l=>l.text).join(''),zh=group.map(l=>l.translation).join('');
+  const stops=(s,re)=>Array.from(s.matchAll(re),m=>m.index+m[0].length);
+  const marks=[
+    [/[。！？!?]+/gu,/[。！？!?：]+/gu],
+    [/…+/gu,/…+/gu],
+    [/[」』]/gu,/[”》」』]/gu],
+    [/、/gu,/[，、]/gu],
+  ].map(([a,b])=>[stops(ja,a),stops(zh,b)]);
+  const cuts=[0];
+  let src=0,old=0;
+  for(const part of group.slice(0,-1)){
+    src+=part.text.length;
+    old+=part.translation.length;
+    const prev=cuts.at(-1);
+    let next=old;
+    for(const [a,b] of marks){
+      const k=a.indexOf(src);
+      if(k>=0&&a.length===b.length){
+        // Commas are weak evidence. Keep an existing clause boundary, and
+        // re-evaluate consumed boundaries against the remaining text below.
+        if(!part.text.endsWith('、')||(old>prev&&zh[old-1]!=='，'))next=b[k];
+        break;
+      }
+    }
+    // A previous correction may have consumed the next original boundary.
+    // Prefer a matching form of address, then a nearby clause boundary.
+    if(!/[，、]/u.test(zh[old-1])&&part.text.endsWith('プロデューサーさん、')&&zh.indexOf('制作人先生',prev)>=0)
+      next=zh.indexOf('制作人先生',prev)+'制作人先生'.length;
+    if(next<=prev){
+      const target=prev+(zh.length-prev)*part.text.length/(ja.length-src+part.text.length);
+      const options=stops(zh,/[，、；]/gu).filter(i=>i>prev&&i<zh.length);
+      next=options.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0];
+    }
+    if(!(next>prev&&next<zh.length)||/[，。！？、；：）》」』”]/u.test(zh[next]))return line;
+    cuts.push(next);
+  }
+  cuts.push(zh.length);
+  const i=index-lo,translation=zh.slice(cuts[i],cuts[i+1]);
+  return translation===line.translation?line:{...line,translation};
+}
+
+// noMidSplit is a single *page*, possibly with two visual rows. Only
+// paginated ENzA uses author cues or automatic page turns. Never let the
+// duration of the reading hold participate in a page-time calculation.
+export function enzaCaptionCues(line,source,rows,full) {
+  const dur=Math.max(.001,Number(line.audioDuration)||Number(line.duration)-Number(line.postGap||0)||3);
+  const single=[{text:source,start:0,end:dur}];
+  if(full)return single;
+  const saved=line.captionCues;
+  const authored=saved?.length>1&&saved.every(c=>c.text)&&saved.map(c=>c.text).join('')===source;
+  if(!authored&&rows.length<=2)return single;
+  const pages=authored?saved.map(c=>c.text):[];
+  if(!authored)for(let i=0;i<rows.length;i+=2)pages.push(rows.slice(i,i+2).join(''));
+  const timing=line.wordTimes?.length?line.wordTimes:line.speechSegments||[];
+  const words=timing.filter(w=>Number.isFinite(w.start)&&w.start>=0&&w.start<dur);
+  const clauseEnds=words.slice(1).filter((w,i)=>/[、。！？…—，!?]$/u.test(words[i].word||words[i].text||''));
+  const breaks=s=>s.match(/[，。！？；：、…—!?]+/gu)||[];
+  const clean=s=>String(s||'').replace(/[\p{P}\p{Z}\s]/gu,'');
+  const spoken=words.map(w=>clean(w.word||w.text)).join('');
+  const starts=[0];
+  let prefix='',japanese='';
+  for(let i=1;i<pages.length;i++){
+    prefix+=pages[i-1];
+    if(authored)japanese+=saved[i-1].sourceJapanese||'';
+    const proposed=authored?Number(saved[i].start):NaN;
+    const valid=proposed>starts.at(-1)&&proposed<dur;
+    const stops=breaks(prefix);
+    const paired=breaks(source).length-Number(/[，。！？；：、…—!?]$/u.test(source))===clauseEnds.length;
+    const clause=paired&&stops.length&&prefix.endsWith(stops.at(-1))?clauseEnds[stops.length-1]:null;
+    const target=clause?.start??(valid?proposed:dur*prefix.length/source.length);
+    let start=target;
+    // Exact Japanese token alignment wins over estimates. When ASR spelling
+    // differs, prefer a genuine breath or a clause onset close to the cue.
+    const anchor=clean(japanese);
+    let best=Infinity,offset=0;
+    for(const [j,w] of words.entries()){
+      const at=offset;
+      offset+=clean(w.word||w.text).length;
+      if(!j||w.start<=starts.at(-1))continue;
+      if(anchor&&spoken.startsWith(anchor)&&at===anchor.length){start=w.start;break;}
+      const prev=words[j-1];
+      const boundary=/[、。！？…—，!?]$/u.test(prev.word||prev.text)||w.start-prev.end>=.18;
+      const cost=Math.abs(w.start-target)+(boundary?0:.35);
+      if(cost<best){best=cost;start=w.start;}
+    }
+    if(start<=starts.at(-1)||start>=dur)return single;
+    starts.push(start);
+  }
+  return pages.map((text,i)=>({text,start:starts[i],end:starts[i+1]??dur}));
+}
+
 // Measure whole substrings so kerning, fallback fonts and mixed scripts count.
 // Among safe partitions minimize row count first, then squared pixel imbalance.
 export function wrapBalancedEnza(ctx,text,maxWidthPx) {
@@ -2200,7 +2385,14 @@ export function wrapBalancedEnza(ctx,text,maxWidthPx) {
   const strongPunc=/[。！？…—」』】》”’!?.]/u;
   const softPunc=/[，、；：,:;]/u;
   const punctuation=/[，。！？、；：…—」』）】》”’％,.!?:;%)\]]/u;
-  const tokens=text.match(/制作人先生|制作人|P酱|283事务所|[a-zA-Z0-9]+|./gsu)||[];
+  const tokens=text.match(/制作人先生|制作人|P酱|283事务所|黛?冬优子[酱桑]?|[a-zA-Z0-9]+|./gsu)||[];
+  const protectedCuts=new Set();
+  // Keep short quoted terms, titles and nested names intact. Long stretches
+  // of quoted dialogue can still wrap at an internal phrase boundary.
+  for(const m of text.matchAll(/《[^》]{1,16}》|「[^」]{1,16}」|『[^』]{1,16}』|“[^”]{1,16}”|‘[^’]{1,16}’/gu)){
+    if(width(m[0])<=maxWidthPx)
+      for(let i=1;i<m[0].length;i++)protectedCuts.add(m.index+i);
+  }
   const words=new Set();
   if(typeof Intl.Segmenter==='function'){
     for(const part of new Intl.Segmenter('zh',{granularity:'word'}).segment(text))words.add(part.index);
@@ -2213,7 +2405,7 @@ export function wrapBalancedEnza(ctx,text,maxWidthPx) {
       for(let k=1;k<token.length;k++)cuts.push(at+k);
     }
     at+=token.length;
-    if(at===text.length||(!punctuation.test(text[at])&&!/[「『（【《“‘(]/u.test(text[at-1])))cuts.push(at);
+    if(at===text.length||(!protectedCuts.has(at)&&!punctuation.test(text[at])&&!/[「『（【《“‘(]/u.test(text[at-1])))cuts.push(at);
   }
   // Greedy longest fitting row gives the minimum count. Cache measured spans
   // for the balancing pass. An indivisible oversized token is fitted at draw time.
@@ -2240,9 +2432,10 @@ export function wrapBalancedEnza(ctx,text,maxWidthPx) {
         const end=cuts[j];
         const prevCh=text[end-1]||'';
         // 强烈优先按语气停顿和句读标点断句，避免硬拆短语；仅在无合适标点时退回词界与均衡宽度
-        const penalty=j===last?0:strongPunc.test(prevCh)?0:softPunc.test(prevCh)?.03:words.has(end)?.42:.75;
-        // 避免末行孤字过短（少于目标宽度 18% 时略加惩罚）
-        const shortPenalty=row===count&&w<target*0.18?0.25:0;
+        const detached=/^(?:的|本人|们|了|着|过|吗|吧|呢|啊)/u.test(text.slice(end));
+        const penalty=j===last?0:detached?1:strongPunc.test(prevCh)?0:softPunc.test(prevCh)?.09:
+          /[「『“《]/u.test(text[end])?.12:words.has(end)?.62:3;
+        const shortPenalty=Array.from(text.slice(cuts[i],end).trim()).length<=3?10:0;
         const cost=path.cost+(w-target)**2+(penalty+shortPenalty)*target**2;
         if(!next.has(j)||next.get(j).cost>cost)
           next.set(j,{cost,rows:[...path.rows,text.slice(cuts[i],end)]});
@@ -2251,6 +2444,40 @@ export function wrapBalancedEnza(ctx,text,maxWidthPx) {
     paths=next;
   }
   return paths.get(last).rows;
+}
+
+export function measureEnzaLayout(ctx,project,line,local=0,stillText=false,scene=null,acrossPages=true) {
+  const style=project.dialogueStyle||{},mode=style.mode||'zh';
+  const showName=style.showSpeakerBadge!==false&&scene?.hideSpeakerBadge!==true&&!line.hideSpeaker&&(line.speaker!=='narrator'||!!line.speakerNameZh);
+  const initialSize=Math.max(30,Math.min(60,Number(style.fontSize||44)));
+  const full=style.noMidSplit===true,left=Number(style.boxLeft??300),W=Number(style.boxWidth??1320);
+  const maxTextW=Math.max(1,W-128);
+  const source=mode==='original'?(line.text||''):(line.translation||line.text||'');
+  ctx.save();
+  ctx.font=`600 ${initialSize}px "Microsoft YaHei","Yu Gothic",sans-serif`;
+  const measured=wrapBalancedEnza(ctx,source,maxTextW);
+  const cues=enzaCaptionCues(line,source,measured,full);
+  const voiceTime=clamp(local,0,cues.at(-1).end);
+  const page=captionAt({...line,translation:source,captionCues:cues},voiceTime,stillText,'zh');
+  const measurePage=text=>{
+    let size=initialSize;
+    ctx.font=`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;
+    let rows=text===source?measured:wrapBalancedEnza(ctx,text,maxTextW);
+    while(rows.length>2&&size>30){
+      size=Math.max(30,Math.round(size*.90));
+      ctx.font=`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;
+      rows=wrapBalancedEnza(ctx,text,maxTextW);
+    }
+    const lh=size*1.36, minH=Number(style.minBoxHeight??176);
+    const bodyH=Math.max(minH,rows.length*lh+(rows.length===1?56:64));
+    const bottom=1080-Number(style.bottomMargin??30),top=bottom-bodyH,tabTop=top-(showName?58:0);
+    return {rows,size,lh,bodyH,bottom,top,tabTop};
+  };
+  const current=measurePage(page);
+  const minTop=acrossPages && cues.length>1
+    ? Math.min(...cues.map(c=>measurePage(c.text).tabTop)) : current.tabTop;
+  ctx.restore();
+  return {...current,showName,full,left,W,maxTextW,cues,safeY:Math.min(820,minTop-24)};
 }
 
 function wrap(ctx,text,maxWidth) {
@@ -2333,6 +2560,55 @@ function visibility(cue){
 function targets(cue,member,line){
   return cue.character ? cue.character===member.character : !visibility(cue)||member.character===line.speaker;
 }
+const crowdId = m => typeof m === 'string' ? m : m.character ?? m.id;
+const crowdSilhouette = m => Boolean(m.silhouette || m.type === 'silhouette' || m.id === 'producer' || crowdId(m) === 'producer');
+
+export function singleActorScene(project, scene) {
+  if (scene.crowdMode === 'normal') return false;
+  if (scene.crowdMode === 'single') return true;
+  if (project.stage?.singleActorWhenCrowded !== true) return false;
+  const ids = new Set();
+  const roster = scene.cast?.length ? scene.cast : (scene.lines || []).map(l => l.speaker);
+  for (const m of roster) {
+    if (m && crowdId(m) && crowdId(m) !== 'narrator' && !crowdSilhouette(m)) ids.add(crowdId(m));
+  }
+  return ids.size > nm_finite(project.stage.crowdThreshold, 5);
+}
+
+// Use the untruncated scene roster, even if the theme or a reaction shot would
+// have dropped the speaker. Only an explicit line snapshot supplies partners.
+export function singleActorCast(scene, line) {
+  const pool = new Map();
+  const merge = item => {
+    const character = crowdId(item);
+    const member = {...pool.get(character), ...(typeof item === 'string' ? {} : item), character};
+    pool.set(character, member);
+    return member;
+  };
+  for (const item of scene.cast || []) merge(item);
+  const active = (line.activeCast || []).map(merge);
+  const allowed = line.privateCast ?? scene.privateCast;
+  const visible = m => !m.hidden && (!allowed || allowed.some(a => crowdId(a) === m.character));
+  const speaker = pool.get(line.speaker) || {character: line.speaker};
+  const silhouettes = active.filter(m => visible(m) && crowdSilhouette(m));
+  let lead;
+  if (crowdSilhouette(speaker)) {
+    if (visible(speaker) && !silhouettes.some(m => m.character === speaker.character)) silhouettes.push(speaker);
+    lead = active.find(m => visible(m) && !crowdSilhouette(m));
+  } else if (line.speaker && line.speaker !== 'narrator' && visible(speaker)) {
+    lead = speaker;
+  }
+  const left = Number(lead?.x ?? .5) < .5;
+  const cast = silhouettes.map((m, i) => {
+    // Additional silhouettes share the outer side, leaving the lead's slot free.
+    const side = .28 * (i + 1) / silhouettes.length;
+    const x = lead ? (left ? 1 - side : side) : (i + 1) / (silhouettes.length + 1);
+    return {...m, x, silhouette: true};
+  });
+  if (lead) cast.push({...lead, x: !silhouettes.length ? .5 : left ? .4 : .6});
+  return cast;
+}
+
 export function stageCast(scene,line,index,npc){
   const privateCast=line.privateCast??scene.privateCast;
   const allowed=privateCast&&new Set(privateCast.map(actor=>actor.character??actor));
@@ -2362,6 +2638,201 @@ export function stageCast(scene,line,index,npc){
   }
   return allowed?cast.filter(actor=>allowed.has(actor.character)):cast;
 }
+// All anchors use absolute timeline time, including the gaps inside a group.
+function itemSpans(project, scene, timingData) {
+  const index = project.scenes.indexOf(scene);
+  const entries = timingData.items.filter(e => e.scene === index);
+  const spans = [];
+  const add = (spec, first, last) => {
+    if (!first || !last || last.line < first.line) return;
+    const start = first.start + (spec.offset ?? spec.start ?? 0);
+    const end = spec.duration == null ? last.end : Math.min(last.end, start + spec.duration);
+    spans.push({spec, start, end, first, last});
+  };
+  for (const spec of scene.itemEvents || []) {
+    const first = entries.find(e => e.data.id === (spec.firstId ?? spec.fromLine));
+    const lastId = spec.lastId ?? spec.toLine ?? first?.data.id;
+    add(spec, first, entries.find(e => e.data.id === lastId));
+  }
+  for (const entry of entries) {
+    const popup = entry.data.itemPopup;
+    if (popup && (popup.mode || project.stage?.itemLayoutVersion === 2 || scene.itemEvents?.length))
+      add(popup, entry, entry);
+  }
+  return spans;
+}
+
+export function itemSafeBottom(ctx, project, scene, first, last) {
+  if (!ctx || project.showDialogue === false || project.dialogueStyle?.box !== 'enza') return 820;
+  let safeY = 820;
+  for (let i=first; i<=last; i++) {
+    const line = project.film_kit?.mode === 'split' ? enzaSplitLine(scene.lines,i) : scene.lines[i];
+    if (!line.hideDialogue) safeY = Math.min(safeY, measureEnzaLayout(ctx,project,line,0,false,scene).safeY);
+  }
+  return safeY;
+}
+
+// Shared with offline preflight. Work in screen space after crowd/shot selection.
+export function itemCast(project, scene, index, catalog = {}) {
+  const line = scene.lines[index];
+  if (line.hideCast ?? scene.hideCast) return [];
+  if (singleActorScene(project,scene)) return singleActorCast(scene,line);
+  const base = stageCast(scene,line,index,catalog.silhouettes?.[line.speaker]);
+  return isLineShot(line.shot) ? resolveShotCast({shot:line.shot},project,scene,line,base,catalog,false,null) : base;
+}
+
+export function splitPlacement(layout, spec, bounds = {w:820,h:1080,y:0}) {
+  const x = clamp(spec.castX ?? .30,.28,.32)*1920;
+  // Reserve the full swept width, including hair and raised hands. Apply
+  // one uniform framing change about the feet, never stretch the sprite.
+  const scale = Math.min(1, 2*Math.min(x-24, layout.left-24-x)/bounds.w);
+  const w = bounds.w*scale, h = bounds.h*scale;
+  return {x, scale, screenRect:{x:x-w/2, y:1080-(1080-bounds.y)*scale, w, h}};
+}
+
+export function resolveItemPlan(project, scene, timingData, time, cast, camera = {}, ui = {}, bounds) {
+  const spans = itemSpans(project,scene,timingData);
+  const active = spans.find(s => time >= s.start && time < s.end);
+  const span = active ?? spans.find(({spec,start,end}) => !spec.hardCut &&
+    spec.mode !== 'cinematic_cg' && time >= start-(spec.mode==='split' ? .35 : .20) &&
+    time < end+(spec.mode==='split' ? .35 : .20));
+  if (!span) return null;
+  const {spec,start,end,first,last} = span;
+  const elapsed = time-start, totalDuration = end-start+(spec.holdEnd ? 1 : 0);
+  const groupId = spec.groupId ?? spec.id ?? first.data.id;
+  const current = locate(project,time,timingData);
+  const safeY = ui.safeY ?? itemSafeBottom(ui.ctx,project,scene,first.line,last.line);
+  const name = spec.speaker || (typeof spec.soloCut === 'string' ? spec.soloCut : null);
+  let mode = spec.mode ?? 'focus', fallbackReason = null;
+  if (mode === 'split') {
+    for (let i=first.line; i<=last.line; i++) {
+      const members = cast && i===current.line ? cast : itemCast(project,scene,i,ui.catalog);
+      const lead = name || scene.lines[i].speaker;
+      if ((members.length !== 1 && !spec.soloCut && !name) ||
+          !members.some(m => crowdId(m) === lead)) {
+        mode = 'focus';
+        fallbackReason = 'ITEM_CAST';
+        break;
+      }
+    }
+  }
+  const split = mode === 'split', move = split ? .35 : .20;
+  const distance = Math.max(0,-elapsed,elapsed-totalDuration);
+  if (!active && distance >= move) return null;
+  const mix = spec.hardCut ? 1 : elapsed < 0
+    ? 1-clamp(-elapsed/move)**3 : (1-clamp(distance/move))**3;
+  const base = {...spec, mode, groupId, elapsed, totalDuration, safeY, fallbackReason,
+    sceneId:scene.id, lineId:current.data.id, t:time, lead:name || current.data.speaker,
+    mix, hideCast:mode!=='split', cgOnly:mode==='cinematic_cg',
+    castAlpha:mode==='focus' ? 1-mix : 1, backdropAlpha:mix, active:!!active};
+  if (!ui.imageSize && !base.cgOnly) return base;
+  return sizeItemPlan(base,ui.imageSize,camera,bounds);
+}
+
+function sizeItemPlan(base,imageSize,camera,bounds) {
+  const {elapsed,totalDuration,safeY} = base;
+  const layout = fitItem(imageSize,base,safeY);
+  const frame = {...base,...sampleItem(layout,elapsed,totalDuration,base.hardCut)};
+  if (base.mode === 'split') {
+    const target = splitPlacement(layout,base,bounds);
+    frame.target = target;
+    frame.castX = (960+(target.x-960-(camera.panX??0))/(camera.zoom??1))/1920;
+    frame.intersectionPx = frame.alpha > 0 ? rectIntersectionArea(target.screenRect,frame.rect) : 0;
+  }
+  return frame;
+}
+
+// The Python gate batches these calls in one DOM-free Node process. A fixed
+// angle and monotone slide mean the extreme corners occur at the two endpoints.
+export function inspectItem(project, {sceneIndex,first,last,spec,imageSize,toast,tag}, ctx, catalog) {
+  const scene=project.scenes[sceneIndex];
+  const safeY=itemSafeBottom(ctx,project,scene,first,last);
+  if(!(safeY>0)) return {unsafe:true};
+  const casts=[];
+  for(let i=first;i<=last;i++){
+    const members=itemCast(project,scene,i,catalog);
+    casts.push(members.filter(m=>{
+      const cue=resolveActorCue(m,scene.lines[i],0);
+      return cue.alpha>0 || resolveActorCue(m,scene.lines[i],scene.lines[i].duration??3).alpha>0;
+    }).map(crowdId));
+  }
+  if(spec.mode==='cinematic_cg')return {casts,safeY};
+  let layout;
+  try{layout=fitItem(imageSize,spec,safeY);}
+  catch{return {unsafe:true,casts};}
+  const frames=[0,1].map(t=>sampleItem(layout,t,4,spec.hardCut));
+  const zones=[];
+  if(toast)zones.push({x:1160,y:35,w:710,h:76});
+  if(tag?.text){
+    ctx.font='600 30px "Microsoft YaHei","Yu Gothic",sans-serif';
+    const glass=tag.style==='clock_glass';
+    zones.push({x:glass?32:26,y:glass?28:24,h:64,
+      w:Math.ceil(ctx.measureText(tag.text).width)+(glass?100:112)});
+  }
+  const unsafe=frames.some(f=>{
+    const xs=f.quad.map(p=>p.x),ys=f.quad.map(p=>p.y);
+    const box={x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+    return f.quad.some(p=>p.x<0 || p.x>1920 || p.y<0 || p.y>safeY) ||
+      zones.some(z=>rectIntersectionArea(box,z)>0);
+  });
+  const split=spec.mode==='split';
+  const actor=split && splitPlacement(layout,spec).screenRect;
+  const overlap=split && frames.some(f=>rectIntersectionArea(actor,f.rect)>0);
+  return {casts,safeY,unsafe,overlap,cx:layout.cx,scale:layout.scale};
+}
+
+// Measure only painted content. A Spine source includes 270px overscan and
+// nearly a full screen of transparent padding. Never fit its canvas as a face.
+const spriteBounds = new WeakMap();
+function normalizedActorBounds(source, engine) {
+  const camera=engine?.renderer?.camera, skeleton=engine?.pose?.skeleton;
+  if (camera?.viewportWidth && camera.viewportHeight && skeleton?.getBounds) {
+    const offset=new window.spine.Vector2(), size=new window.spine.Vector2();
+    skeleton.getBounds(offset,size,[]);
+    return {x:.5+(offset.x-camera.position.x)/camera.viewportWidth,
+      y:.5-(offset.y+size.y-camera.position.y)/camera.viewportHeight,
+      w:size.x/camera.viewportWidth,h:size.y/camera.viewportHeight};
+  }
+  if (spriteBounds.has(source)) return spriteBounds.get(source);
+  const canvas=document.createElement('canvas');
+  const w=canvas.width=source.width, h=canvas.height=source.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(source,0,0);
+  const pixels=ctx.getImageData(0,0,w,h).data;
+  let l=w,t=h,r=0,b=0;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i]){
+    const p=i>>2,x=p%w,y=Math.floor(p/w);
+    l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x+1);b=Math.max(b,y+1);
+  }
+  const box=r>l?{x:l/w,y:t/h,w:(r-l)/w,h:(b-t)/h}:{x:0,y:0,w:1,h:1};
+  spriteBounds.set(source,box);
+  return box;
+}
+
+// The planned framing handles the normal pose. A gesture wider than the
+// envelope must still clear the card after camera, movement and mirror.
+function guardSplitActor(ctx, plan, member, source, rect, engine) {
+  if (!plan?.target || member.character!==plan.lead || !plan.active) return;
+  const matrix=ctx.getTransform?.();
+  if (!matrix?.transformPoint) return;
+  const box=normalizedActorBounds(source,engine);
+  const x=rect.x+(member.flip?1-box.x-box.w:box.x)*rect.w;
+  const y=rect.y+box.y*rect.h;
+  const points=popupQuad({x,y,w:box.w*rect.w,h:box.h*rect.h}).map(p=>matrix.transformPoint(p));
+  const xs=points.map(p=>p.x*1920/ctx.canvas.width), ys=points.map(p=>p.y*1080/ctx.canvas.height);
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
+  const pivot=plan.target.x;
+  const k=Math.min(1,(plan.left-24-pivot)/Math.max(1,r-pivot),(pivot-24)/Math.max(1,pivot-l));
+  if(k<1){
+    ctx.setTransform(ctx.canvas.width/1920,0,0,ctx.canvas.height/1080,0,0);
+    ctx.translate(pivot,1080);ctx.scale(k,k);ctx.translate(-pivot,-1080);
+    ctx.scale(1920/ctx.canvas.width,1080/ctx.canvas.height);
+    ctx.transform(matrix.a,matrix.b,matrix.c,matrix.d,matrix.e,matrix.f);
+  }
+  plan.screenRect={x:pivot+(l-pivot)*k,y:1080+(t-1080)*k,w:(r-l)*k,h:(b-t)*k};
+  plan.intersectionPx=rectIntersectionArea(plan.screenRect,plan.rect);
+}
+
 export function resolveActorCue(member,line,local,options={}){
   const list=value=>Array.isArray(value)?value:value&&typeof value==='object'?[value]:[];
   const allowSilBeat=options.silhouetteBeatMotion!==false;
@@ -2407,6 +2878,74 @@ export function resolveActorCue(member,line,local,options={}){
   result.alpha=Math.max(0,Math.min(1,result.alpha));return result;
 }
 
+export function resolveAutoCastSlide(project,scene,current,local,targetCast,catalog,single,inBlank,cgLoaded){
+  const cfg=project?.stage?.autoCastSlide;
+  if(!cfg||single||inBlank||cgLoaded||!scene||!current||!Array.isArray(targetCast))return null;
+  const opt=typeof cfg==='object'?cfg:{};
+  const enterDur=Math.max(.05,Number(opt.enterDur??.46));
+  const exitDur=Math.max(.05,Number(opt.exitDur??.38));
+  const shiftDur=Math.max(.05,Number(opt.shiftDur??.48));
+  const dist=Math.max(40,Number(opt.distancePx??185));
+  const line=scene.lines?.[current.line];
+  if(!line)return null;
+  const tLocal=Math.max(0,Number(local)||0);
+  const easeOut=t=>{const u=1-Math.max(0,Math.min(1,t));return 1-u*u*u;};
+  const easeIn=t=>{const u=Math.max(0,Math.min(1,t));return u*u*u;};
+  const easeInOut=t=>{const u=Math.max(0,Math.min(1,t));return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;};
+  const manualChars=new Set(cueList(line.actorCues).map(c=>c.character||line.speaker));
+  let prevCast=[];
+  let prevWasStage=false;
+  if(current.line>0){
+    const prevLine=scene.lines[current.line-1];
+    const prevBlank=Boolean(prevLine&&(prevLine.hideCast??scene.hideCast))||Boolean(prevLine?.cg&&prevLine.cg.hideCast!==false);
+    if(prevLine&&!prevBlank){
+      prevWasStage=true;
+      const prevNpc=catalog?.silhouettes?.[prevLine.speaker];
+      const basePrev=stageCast(scene,prevLine,current.line-1,prevNpc);
+      prevCast=isLineShot(prevLine.shot)?resolveShotCast({shot:prevLine.shot},project,scene,prevLine,basePrev,catalog,false,null):basePrev;
+    }
+  }
+  const prevMap=new Map(prevCast.map(m=>[m.character,m]));
+  const curIds=new Set(targetCast.map(m=>m.character));
+  const motionByChar=new Map();
+  for(const m of targetCast){
+    if(manualChars.has(m.character))continue;
+    const prev=prevMap.get(m.character);
+    const curX=Number(m.x??.5);
+    if(!prev){
+      if(tLocal<enterDur){
+        const k=easeOut(tLocal/enterDur);
+        const alpha=Math.max(0,Math.min(1,tLocal/(enterDur*.72)));
+        const side=curX<.48?-1:(curX>.52?1:0);
+        const dScale=prevWasStage?1:.62;
+        const dx=side*dist*dScale*(1-k);
+        const dy=side===0?26*dScale*(1-k):0;
+        motionByChar.set(m.character,{dx,dy,alpha});
+      }
+    }else{
+      const prevX=Number(prev.x??.5);
+      if(Math.abs(prevX-curX)>.012&&tLocal<shiftDur){
+        const k=easeInOut(tLocal/shiftDur);
+        motionByChar.set(m.character,{dx:(prevX-curX)*1920*(1-k),dy:0,alpha:1});
+      }
+    }
+  }
+  const exiting=[];
+  if(prevWasStage&&tLocal>=0&&tLocal<exitDur){
+    const k=easeIn(tLocal/exitDur);
+    const alpha=Math.max(0,Math.min(1,1-k));
+    if(alpha>.004){
+      for(const p of prevCast){
+        if(curIds.has(p.character)||manualChars.has(p.character))continue;
+        const px=Number(p.x??.5);
+        const side=px<=.5?-1:1;
+        exiting.push({...p,_exiting:true,_slideDx:side*dist*k,_slideDy:0,_slideAlpha:alpha});
+      }
+    }
+  }
+  return {motionByChar,exiting};
+}
+
 export function effectList(...values){
   return values.flatMap(v=>Array.isArray(v)?effectList(...v):typeof v==='string'?v.split(/[,，+\s]+/).filter(Boolean).map(type=>({type})):v&&typeof v==='object'?[v]:[]);
 }
@@ -2444,6 +2983,164 @@ export function portraitCrop(actor){
   return {x:Math.max(0,Math.min(canvas.width-size,px-size/2)),y:Math.max(0,Math.min(canvas.height-size,py-size*.45)),size};
 }
 function cover(ctx,im,x=0,y=0,w=1920,h=1080,zoom=1){const r=coverRect(im.width,im.height,x,y,w,h,zoom);ctx.drawImage(im,r.x,r.y,r.w,r.h);}
+
+// Only undefined inherits the scene motion. Explicit null/false stop it.
+export function resolveBgMotion(scene, line = {}) {
+  const m = line.bgMotion === undefined ? scene.bgMotion : line.bgMotion;
+  const num = (key, fallback) => nm_finite(m[key], fallback);
+  switch (m?.type) {
+    case 'train_window':
+    case 'scroll_x': {
+      const train = m.type === 'train_window';
+      const scroll = {
+        type: m.type, direction: m.direction === 1 ? 1 : -1,
+        speedPxPerSec: Math.max(0, num('speedPxPerSec', train ? 240 : 55)),
+      };
+      if (!train) return {...scroll, bobAmpY: num('bobAmpY', 0)};
+      const period = num('railPeriodSec', 2.4);
+      return {
+        ...scroll, windowBgUrl: m.windowBgUrl, frameOverlayUrl: m.frameOverlayUrl,
+        swayHz: num('swayHz', 1.35), swayAmpY: num('swayAmpY', 2.8),
+        railPeriodSec: period > 0 ? period : 2.4, glassGlint: m.glassGlint !== false,
+      };
+    }
+    case 'water_shimmer':
+      return {type: m.type, waterTopRatio: clamp(num('waterTopRatio', .56)), ampPx: num('ampPx', 3.2)};
+    case 'ambient_drift':
+      return {type: m.type, style: ['stage_beams', 'sunbeams'].includes(m.style) ? m.style : 'bokeh'};
+    default: return null;
+  }
+}
+
+function bgMotionUrls({bgMotion: m}) {
+  return m?.type === 'train_window' ? [m.windowBgUrl, m.frameOverlayUrl] : [];
+}
+
+function trainSway(m, t) {
+  const rail = t % m.railPeriodSec;
+  const pulse = rail < .18 ? 2.2 * Math.sin(rail / .18 * Math.PI * 4) * Math.exp(-rail * 20) : 0;
+  return Math.sin(t * 2 * Math.PI * m.swayHz) * m.swayAmpY + pulse;
+}
+
+// Bake the two halves at integer boundaries. A single pattern fill avoids both
+// fractional seams and per-tile blur edges. Keep only the current panorama.
+function drawPanorama(ctx, im, m, t, zoom, pad, panX, cache) {
+  if (cache.image !== im) {
+    const tile = document.createElement('canvas');
+    tile.width = 2 * im.width;
+    tile.height = im.height;
+    const g = tile.getContext('2d');
+    g.drawImage(im, 0, 0);
+    g.translate(tile.width, 0);
+    g.scale(-1, 1);
+    g.drawImage(im, 0, 0);
+    cache.pattern = ctx.createPattern(tile, 'repeat-x');
+    cache.image = im;
+  }
+  const bob = m.bobAmpY || 0;
+  const h = (1080 + 2 * (pad + Math.abs(bob))) * Math.max(1, zoom);
+  const scale = h / im.height;
+  const dx = m.direction * (t * m.speedPxPerSec % (2 * im.width * scale));
+  const y = (1080 - h) / 2 + bob * Math.sin(t * 1.4);
+  ctx.save();
+  ctx.translate(dx, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = cache.pattern;
+  // Compensate the camera translation only at the fill edges, never in tile scale.
+  ctx.fillRect((-dx - pad - panX) / scale, 0, (1920 + 2 * pad) / scale, im.height);
+  ctx.restore();
+}
+
+function drawTrainFrame(ctx, m, frame, t, dy, zoom) {
+  ctx.save();
+  ctx.translate(0, dy);
+  if (m.glassGlint) {
+    const x = 960 + Math.sin(t * .23) * 1380;
+    const light = ctx.createLinearGradient(x - 210, 470, x + 210, 610);
+    light.addColorStop(0, 'rgba(255,255,255,0)');
+    light.addColorStop(.5, 'rgba(255,255,255,0.06)');
+    light.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, -32, 1920, 1144);
+  }
+  if (frame) cover(ctx, frame, 0, 0, 1920, 1080, Math.max(zoom, 1 + (Math.abs(m.swayAmpY) + 2.2) / 540));
+  ctx.restore();
+}
+
+const bgHash = i => {
+  const n = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+
+function drawLightSpots(ctx, t, top, water) {
+  for (let i = 0; i < (water ? 18 : 22); i++) {
+    const seed = i * 5;
+    const phase = bgHash(seed) * Math.PI * 2;
+    const freq = (.6 + bgHash(seed + 1)) * (water ? 2 : .23);
+    const wave = .5 + .5 * Math.sin(t * freq + phase);
+    const x = bgHash(seed + 2) * 1920 + (water ? 0 : 45 * Math.sin(t * .21 + phase));
+    const y = top + bgHash(seed + 3) * (1080 - top) + (water ? 0 : 32 * Math.cos(t * .28 + phase));
+    const r = (water ? 8 : 30) + bgHash(seed + 4) * (water ? 22 : 70);
+    const alpha = water ? .8 * (.35 + .65 * wave) : .06 + .12 * wave;
+    const rgb = i % 2 ? '255,234,246' : '255,218,148';
+    ctx.save();
+    ctx.translate(x, y);
+    if (water) ctx.scale(1, .22);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    glow.addColorStop(0, `rgba(${rgb},${alpha})`);
+    glow.addColorStop(water ? .25 : .68, `rgba(${rgb},${alpha * (water ? .35 : .7)})`);
+    glow.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+}
+
+function drawWater(ctx, im, rect, m, t) {
+  const top = Math.round(1080 * m.waterTopRatio);
+  if (top >= 1080) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, top, 1920, 1080 - top);
+  ctx.clip();
+  // Sample the original cover, never a previously displaced frame or strip.
+  const sy = im.height / rect.h;
+  for (let y = top; y < 1080; y += 4) {
+    const h = Math.min(4, 1080 - y);
+    const dx = Math.sin(y * .09 + t * 2.6) * m.ampPx * (y - top) / (1080 - top);
+    ctx.drawImage(im, 0, (y - rect.y) * sy, im.width, h * sy, rect.x + dx, y, rect.w, h);
+  }
+  drawLightSpots(ctx, t, top, true);
+  ctx.restore();
+}
+
+function drawAmbient(ctx, style, t) {
+  if (style === 'bokeh') return drawLightSpots(ctx, t, 0, false);
+  const sun = style === 'sunbeams';
+  const colors = ['255,148,217', '119,225,255', '150,255,194', '255,239,211'];
+  ctx.save();
+  for (let i = 0; i < (sun ? 3 : 4); i++) {
+    const phase = t * (.39 + i * .035) + i * 2.3;
+    const x = sun ? -180 + i * 310 : 240 + i * 480;
+    const end = sun ? x + 840 : 960 + (960 - x) * .42 + 520 * Math.sin(phase);
+    const radius = sun ? 205 : 295;
+    const alpha = sun ? .085 + .035 * Math.sin(phase) : .12 + .03 * Math.cos(phase);
+    const rgb = sun ? '255,244,211' : colors[i];
+    const light = ctx.createLinearGradient(0, 0, 0, 1080);
+    light.addColorStop(0, `rgba(${rgb},${alpha})`);
+    light.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.moveTo(x - 35, 0);
+    ctx.lineTo(x + 35, 0);
+    ctx.lineTo(end + radius, 1080);
+    ctx.lineTo(end - radius, 1080);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function panel(ctx,x,y,w,h,fill='#172139ee',radius=18){ctx.fillStyle=fill;rounded(ctx,x,y,w,h,radius);ctx.fill();}
 function labelRows(ctx,text,x,y,width,size=30,color='#fff',maxRows=12){ctx.font=`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;ctx.fillStyle=color;wrap(ctx,String(text||''),width).slice(0,maxRows).forEach((row,i)=>ctx.fillText(row,x,y+i*size*1.5));}
 function crimsonStripes(ctx,local,alpha,count){
@@ -2508,6 +3205,10 @@ function drawClockFace(ctx, cx, cy, radius, minutes, detailed, customAngles) {
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  if (customAngles?.ringGlow) {
+    ctx.shadowColor = customAngles.glowColor;
+    ctx.shadowBlur = 9;
+  }
   ctx.stroke();
   if (detailed) {
     for (let i = 0; i < 12; i++) {
@@ -2563,6 +3264,14 @@ function drawEyelids(ctx, p) {
 }
 
 const CLOCK_THEMES = {
+  warm_dawn: {
+    ringGlow: true, center: '#fff8e9', edge: '#edc29b', halo: '#ffe6ac88', ringColor: '#89542c',
+    handColor: '#704223', accentColor: '#b47733', glowColor: '#efb64f99', subtitle: '#774731',
+  },
+  morning_ivory: {
+    ringGlow: true, center: '#fffdf3', edge: '#e9ddca', halo: '#ffe4aa66', ringColor: '#80613e',
+    handColor: '#5e4a37', accentColor: '#ab7837', glowColor: '#e8b14a88', subtitle: '#665541',
+  },
   warm_afternoon: {
     center: '#2b272c', edge: '#1b191e', halo: 'rgba(255, 224, 186, 0.10)',
     ringColor: '#faf5ec', handColor: '#fff9ef', accentColor: '#f2c98a',
@@ -2583,8 +3292,9 @@ const CLOCK_THEMES = {
 export function computeClockWipeState(trans, p) {
   const start = clockMinutes(trans.fromTime, 0);
   const end = clockMinutes(trans.toTime, start);
-  let deltaMin = (end - start + 1440) % 1440;
-  const gentle = trans.gentle === true || trans.maxRevolutions != null || trans.theme != null
+  const reverse = trans.direction === 'ccw';
+  let deltaMin = reverse ? -((start - end + 1440) % 1440) : (end - start + 1440) % 1440;
+  const gentle = reverse || trans.gentle === true || trans.maxRevolutions != null || trans.theme != null
     || trans.holdStart != null || trans.holdEnd != null || trans.dayLabel != null;
   if (!gentle) {
     const eased = smoothstep((p - .15) / .70);
@@ -2600,12 +3310,21 @@ export function computeClockWipeState(trans, p) {
   const holdStart = Number(trans.holdStart ?? .22), holdEnd = Number(trans.holdEnd ?? .24);
   const u = clamp((p - holdStart) / Math.max(.05, 1 - holdStart - holdEnd));
   const eased = u * u * u * (u * (u * 6 - 15) + 10);
-  if (deltaMin === 0 && trans.nextDay) deltaMin = 1440;
+  if (deltaMin === 0 && trans.nextDay) deltaMin = reverse ? -1440 : 1440;
   const displayMinutes = start + deltaMin * eased;
-  const maxRevolutions = Number(trans.maxRevolutions ?? (trans.gentle === true ? 2 : Infinity));
+  const maxRevolutions = Number(trans.maxRevolutions ?? (reverse || trans.gentle === true ? 2 : Infinity));
   let visualMinSpan = deltaMin, visualHourSpan = deltaMin / 60;
   const startHour = (start % 720) / 60;
-  if (deltaMin > maxRevolutions * 60) {
+  if (reverse) {
+    // Drop only complete turns. Both hands must still land on the requested time.
+    const span = period => {
+      const tail = -deltaMin % period;
+      const turns = Math.max(0, Math.floor(maxRevolutions - tail / period));
+      return -Math.min(-deltaMin, turns * period + tail);
+    };
+    visualMinSpan = span(60);
+    visualHourSpan = span(720) / 60;
+  } else if (deltaMin > maxRevolutions * 60) {
     const extraRevs = Math.max(1, Math.round(maxRevolutions));
     visualMinSpan = extraRevs * 60 + ((end % 60 - start % 60 + 60) % 60);
     const endHour = (end % 720) / 60;
@@ -2621,7 +3340,8 @@ export function computeClockWipeState(trans, p) {
 
 function drawClockWipe(ctx, old, trans, p) {
   const state = computeClockWipeState(trans, p);
-  const theme = Object.prototype.hasOwnProperty.call(CLOCK_THEMES, trans.theme) ? CLOCK_THEMES[trans.theme] : null;
+  const key = trans.direction === 'ccw' && trans.theme === 'soft_ivory' ? 'morning_ivory' : trans.theme;
+  const theme = Object.prototype.hasOwnProperty.call(CLOCK_THEMES, key) ? CLOCK_THEMES[key] : null;
   if (p < state.fadeIn && old) ctx.drawImage(old, 0, 0, CANVAS_W, CANVAS_H);
   ctx.save();
   ctx.globalAlpha *= (old ? state.enter : 1) * state.exit;
@@ -2644,7 +3364,7 @@ function drawClockWipe(ctx, old, trans, p) {
   ctx.restore();
   if (state.faceAlpha === 0 || p >= 1) return;
   const minutes = state.displayMinutes;
-  const display = Math.round(minutes) % 1440;
+  const display = (Math.round(minutes) % 1440 + 1440) % 1440;
   const digits = n => String(n).padStart(2, '0');
   ctx.globalAlpha *= state.faceAlpha;
   drawClockFace(ctx, 960, 500, 92, minutes, true, state.gentle
@@ -2775,7 +3495,38 @@ function drawNarrationCard(ctx,card,local,lineDur){
   rows.forEach((r,i)=>{const ch=Array.from(r),d=ch.slice(0,Math.max(0,budget)).join('');budget-=ch.length;ctx.fillText(d,960,y0+i*lh);});
   ctx.restore();
 }
-function drawAtmosphere(ctx,effects,time,local){
+// Fold every line's offset into scene seconds, including pre-gaps. Never infer a
+// freeze anchor from the first rendered frame (exports can begin mid-scene).
+function sceneTimedFx(scene,timingData,timing,sceneTime){
+  const events=[],overlays=[];
+  function collect(fx,offset,scopeEnd){
+    if(!fx)return;
+    for(const f of effectList(fx)){
+      if(f.type==='timestop_in'||f.type==='timestop_frozen'||f.type==='timestop_out')
+        events.push({...f,at:offset+finite(f.at,0)});
+      else if(isSteinsFx(f.type)||isHeistFx(f.type))
+        overlays.push({...f,at:offset+finite(f.at,0),scopeEnd});
+    }
+  }
+  collect(scene.fx,0,timing.end-timing.start);
+  for(const item of timingData.items)if(item.scene===timing.scene)
+    collect(item.data.fx,item.start-timing.start,item.end-timing.start);
+  return {stop:events.length?resolveTimeStop(sceneTime,events):null,overlays};
+}
+
+// WebGL can discard the drawing buffer after presentation. Keep the last
+// rendered pose in a separate canvas only while a freeze is pending/active.
+function savePose(actor){
+  const copy=actor.stopFrame??=document.createElement('canvas');
+  const {width,height}=actor.canvas;
+  if(copy.width!==width||copy.height!==height){copy.width=width;copy.height=height;}
+  const pen=copy.getContext('2d');
+  pen.globalCompositeOperation='copy';
+  pen.drawImage(actor.canvas,0,0);
+  actor.stopPose=actor.engine.pose;
+}
+
+function drawAtmosphere(ctx,effects,time,local,camera,particleTime){
   for(const fx of effects){
     ctx.save();
     if(fx.type==='rain_v2'){drawRainV2(ctx,time,fx);}
@@ -2824,7 +3575,7 @@ function drawAtmosphere(ctx,effects,time,local){
       ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);
     }else if(fx.type==='heart_magic'){
       // 女仆萌萌魔法专属：粉彩柔光光晕 + 脉冲爱心波纹 + 漂浮发光爱心粒子 + 四角星闪
-      const t=Math.max(0,local);
+      const t=particleTime??Math.max(0,local);
       const env=Math.min(1,t/0.45)*Number(fx.strength??1.0);
       const cx=Number(fx.x??960),cy=Number(fx.y??470);
       // 1) 粉桃色柔和魔法暖光晕（边缘柔亮，不遮字幕区）
@@ -2900,7 +3651,7 @@ function drawAtmosphere(ctx,effects,time,local){
       }
     }else if(fx.type==='blush_sparkle'){
       // 害羞心动/温柔高光氛围：暖樱柔光虚化圆斑 + 细腻星点微光
-      const env=Math.min(1,Math.max(0,local)/0.5)*Number(fx.strength??0.85);
+      const env=Math.min(1,(particleTime??Math.max(0,local))/0.5)*Number(fx.strength??0.85);
       const g=ctx.createRadialGradient(960,460,120,960,480,980);
       g.addColorStop(0,`rgba(255,216,228,${0.14*env})`);
       g.addColorStop(0.7,`rgba(255,192,208,${0.08*env})`);
@@ -2937,7 +3688,7 @@ function drawAtmosphere(ctx,effects,time,local){
         }
         ctx.restore();
       }
-    }
+    }else drawParticles(ctx,fx,particleTime??time,camera);
     ctx.restore();
   }
 }
@@ -3000,7 +3751,8 @@ export class Stage {
   async preload(project) {
     for(const scene of project.scenes) {
       await this.preloadSceneAssets(scene);
-      for(const cast of scene.cast||[])if(cast.type!=='silhouette'&&cast.silhouette!==true&&!this.catalog.silhouettes?.[cast.character])await this.actor(cast);
+      if(singleActorScene(project,scene))continue; // Create Spine contexts only as speakers appear.
+      for(const cast of scene.cast||[])if(cast.type!=='silhouette'&&cast.silhouette!==true&&!cast.spriteUrl&&!this.catalog.silhouettes?.[cast.character])await this.actor(cast);
     }
   }
   async ensurePhoneImages(phone,fallbackBg=null){
@@ -3016,8 +3768,11 @@ export class Stage {
     // 出场角色和说话人的头像一起预载；直接跳帧也共用图片缓存。
     const speakers=[...(scene.cast||[]).map(c=>c.character),...(scene.lines||[]).map(l=>l.speaker)];
     const urls=[scene.background,scene.cg,scene.edRoll?.url,scene.edRoll?.illustration,
+      ...bgMotionUrls(scene), ...(scene.lines||[]).flatMap(bgMotionUrls),
+      ...(scene.cast||[]).map(c=>c?.spriteUrl),
       ...(scene.edSequence?.items||[]).map(it=>it?.url),
-      ...(scene.lines||[]).flatMap(l=>[l.background,l.afterBackground,l.cg,l.prop,l.prop?.afterBackground,l.noticeCard?.url,l.card?.url]),
+      ...(scene.itemEvents||[]).filter(it=>it.mode!=='cinematic_cg').map(it=>it.url),
+      ...(scene.lines||[]).flatMap(l=>[l.background,l.afterBackground,l.cg,l.itemPopup?.url,l.prop,l.prop?.afterBackground,l.noticeCard?.url,l.card?.url,l.speakerAvatarUrl,...(l.activeCast||[]).map(c=>c?.spriteUrl)]),
       ...speakers.flatMap(id=>[this.catalog.characters.find(c=>c.id===id)?.avatar,this.catalog.silhouettes?.[id]?.url])];
     await Promise.all([...new Set(urls.map(value=>typeof value==='string'?value:value?.url).filter(Boolean))].map(async url=>{
       try{await image(url);}catch(error){this.onWarning(error.message);}
@@ -3026,7 +3781,7 @@ export class Stage {
     if(phones.length)await Promise.all([...new Set(phones)].map(p=>this.ensurePhoneImages(p)));
   }
   async draw(project,time,{width=1920,height=1080,sceneIndex=null,lineIndex=null,stillText=false,speaking=false}={}) {
-    const timingData=timeline(project),current=sceneIndex===null?locate(project,time):timingData.items.find(e=>e.scene===sceneIndex&&e.line===(lineIndex??0));
+    const timingData=timeline(project),current=sceneIndex===null?locate(project,time,timingData):timingData.items.find(e=>e.scene===sceneIndex&&e.line===(lineIndex??0));
     const scene=project.scenes[current.scene];if(!scene)return;
     if(this.lastScene!==current.scene)await this.preloadSceneAssets(scene);
     const timing=timingData.scenes[current.scene];
@@ -3056,12 +3811,22 @@ export class Stage {
       return current;
     }
     const bg=await requireImage(line.background===undefined?scene.background:line.background,'background');
+    const motion=resolveBgMotion(scene,line);
+    const sceneTime=Math.max(0,time-timing.start);
+    const {stop,overlays}=sceneTimedFx(scene,timingData,timing,sceneTime);
+    if(stop)this.frameState.timeStop=stop;
+    const motionTime=stop?.particleTime??sceneTime;
+    const lockEntry=stop?.frozen?locate(project,timing.start+stop.lockedSince,timingData):null;
+    const panorama=motion?.windowBgUrl?await requireImage(motion.windowBgUrl,'windowBgUrl'):bg;
+    const frame=motion?.frameOverlayUrl?await requireImage(motion.frameOverlayUrl,'frameOverlayUrl'):null;
     const afterUrl=line.afterBackground!==undefined?line.afterBackground:line.prop?.afterBackground;
     const after=afterUrl===undefined?null:await requireImage(afterUrl,'afterBackground');
-    const cgValue=line.cg===undefined?scene.cg:line.cg,cg=typeof cgValue==='string'?{url:cgValue}:cgValue;
+    const cg=cgOf(scene,line);
     const cgImage=cg?await requireImage(cg.url,'cg'):null;
     const sceneChanged=this.lastScene!==null&&this.lastScene!==current.scene;
-    if(sceneChanged&&this.canvas.width){this.previousFrame=document.createElement('canvas');this.previousFrame.width=this.canvas.width;this.previousFrame.height=this.canvas.height;this.previousFrame.getContext('2d').drawImage(this.canvas,0,0);}
+    const sequentialSceneChange=sceneChanged&&this.lastScene===current.scene-1&&this.lastTime!==null&&Math.abs(time-this.lastTime)<=1.0;
+    if(sequentialSceneChange&&this.canvas.width){this.previousFrame=document.createElement('canvas');this.previousFrame.width=this.canvas.width;this.previousFrame.height=this.canvas.height;this.previousFrame.getContext('2d').drawImage(this.canvas,0,0);}
+    else if(sceneChanged){this.previousFrame=null;}
     if(sceneChanged){this.shotDissolveState=null;this.lastShotSegmentKey=null;}
     this.lastScene=current.scene;
     if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height;}
@@ -3071,6 +3836,10 @@ export class Stage {
     const rawEffects=effectList(project.bgFilter,scene.bgFilter,line.bgFilter,scene.fx,line.fx);
     const effects=isNarcissuu?filterNarcissuuEffects(project,scene,line,rawEffects):rawEffects;
     ctx.save();
+    if(stop?.type==='timestop_in'&&!stop.holdingPerformance&&stop.elapsed<.08){
+      const d=12*Math.exp(-14*stop.elapsed);
+      ctx.translate(d*Math.sin(143*stop.elapsed),d*Math.cos(143*stop.elapsed));
+    }
     if(effects.some(f=>f.type==='crimson_impact')){
       const decay=Math.exp(-local*2.4),dx=Math.sin(local*68)*26*decay,dy=Math.cos(local*53)*18*decay,rot=Math.sin(local*41)*.014*Math.exp(-local*2.8);
       ctx.translate(dx,dy);ctx.translate(960,540);ctx.rotate(rot);ctx.translate(-960,-540);
@@ -3079,20 +3848,61 @@ export class Stage {
     }else if(effects.some(f=>f.type==='car_impact')){const f=effects.find(f=>f.type==='car_impact'),t=local-Number(f.at??0);if(t>=0){const d=Math.exp(-t*3.2)*30;ctx.translate(Math.sin(t*71)*d,Math.cos(t*57)*d*.7);ctx.translate(960,540);ctx.scale(1+.04*Math.exp(-t*4),1+.04*Math.exp(-t*4));ctx.translate(-960,-540);}
     }else if(effects.some(f=>f.type==='shake')){const amount=Math.exp(-local*3)*8;ctx.translate(Math.sin(local*45)*amount,Math.sin(local*51)*amount*.6);}
     if(effects.some(f=>f.type==='flashback'))ctx.filter='saturate(.45) sepia(.2)';
-    const shotCam=shotSeg?resolveShotCamera(shotSeg,time,local,isNarcissuu,project,scene,line):null;
-    const camera=shotCam||(isNarcissuu?resolveNarcissuuCamera(project,scene,line,local):resolveCamera(scene,line,time,local,timing));
+    const steinsHold=overlays.find(f=>f.holdPerformance===true&&sceneTime>=f.at-1e-12&&sceneTime<f.at+finite(f.dur,f.type==='time_leap'?2.8:2.4)-1e-12);
+    const cameraTime=stop?.holdingPerformance?time-stop.elapsed:(steinsHold?time-(sceneTime-steinsHold.at):time);
+    const shotCam=shotSeg?resolveShotCamera(shotSeg,cameraTime,local,isNarcissuu,project,scene,line):null;
+    const camera=shotCam||(isNarcissuu?resolveNarcissuuCamera(project,scene,line,local):resolveCamera(scene,line,cameraTime,local,timing));
+    const npc=this.catalog.silhouettes?.[line.speaker];
+    const strictLipSync=project.performancePlugin?.strictLipSync===true;
+    const entranceStart=timing.start+timing.backgroundPause,inPreGap=time<current.start,inBlank=time<entranceStart||(line.hideCast??scene.hideCast)||(cgImage&&cg.hideCast!==false);
+    const single=singleActorScene(project,scene);
+    const baseTargetCast=single?(inBlank?[]:singleActorCast(scene,line)):stageCast(scene,line,current.line,npc);
+    const prePhone=isNarcissuu?resolvePhoneState(scene,timingData,current,timing,time):null;
+    const prePhoneLayout=isNarcissuu&&prePhone?resolveNarcissuuPhoneLayout(project,prePhone.phone,!inBlank&&baseTargetCast.length>0):null;
+    const targetCast=single?baseTargetCast:shotSeg
+      ?resolveShotCast(shotSeg,project,scene,line,baseTargetCast,this.catalog,isNarcissuu,narcCfg,prePhoneLayout)
+      :(isNarcissuu?resolveNarcissuuCast(project,scene,line,current.line,time,timing,baseTargetCast,this.catalog,prePhoneLayout):baseTargetCast);
+    const cast=inBlank?[]:targetCast;
+    const autoSlide=resolveAutoCastSlide(project,scene,current,local,cast,this.catalog,single,inBlank,Boolean(cgImage));
+    const renderCast=autoSlide?.exiting?.length?[...autoSlide.exiting,...cast]:cast;
+    const silentReactionEnabled=isNarcissuu ? project.performancePlugin?.silentLineReaction!==false
+      : project.performancePlugin?.silentLineReaction===true;
+    // PerformanceLink recognizes ellipsis reactions. Normalize the performance
+    // input only; never rewrite dialogue, subtitles or motion-plan entries.
+    const silent=project.dialogueStyle?.box==='enza'&&silentReactionEnabled&&
+      (line.silentLine===true||isSilentEllipsisText(line.translation)||isSilentEllipsisText(line.text));
+    const actingLine=silent?{...line,translation:'……',envelope:[]}:line;
+    if(silent)speaking=false;
+    const v2=project.stage?.itemLayoutVersion===2 || scene.itemEvents?.length>0 || !!line.itemPopup?.mode;
+    const hasItemWindow=v2 || scene.lines.some(l=>l.itemPopup?.mode);
+    const pending=hasItemWindow ? resolveItemPlan(project,scene,timingData,time,cast,camera,{ctx,catalog:this.catalog}) : null;
+    const itemImage=pending&&!pending.cgOnly ? await requireImage(pending.url,'itemEvents') : null;
+    const itemPlan=itemImage ? sizeItemPlan(pending,itemImage,camera) : pending;
+    if(itemPlan) this.frameState.itemPlan=itemPlan;
     const camPivotY=camera.pivotY??480;
     const applyCamera=()=>{ctx.translate(960+camera.panX,camPivotY+camera.panY);ctx.scale(camera.zoom,camera.zoom);ctx.translate(-960,-camPivotY);};
     ctx.save();applyCamera();
+    if(stop?.freezeMix)ctx.filter=timeStopFilter(ctx.filter,stop,'background');
     const bgBlurPx=isNarcissuu?Math.max(0,Number(line.bgBlurPx??scene.bgBlurPx??narcCfg.defaultBgBlurPx??0)):0;
     const narcBgZoom=isNarcissuu?narcCfg.stage.bgZoom:1;
     const effBgZoom=narcBgZoom*(shotCam?shotCam.bgZoomMult:1);
     const bgPanX=shotCam?shotCam.bgPanX:0;
     if(bgPanX)ctx.translate(bgPanX,0);
-    if(bgBlurPx>0){
-      const pad=Math.ceil(bgBlurPx*2);
-      ctx.save();ctx.filter=`blur(${bgBlurPx}px)`;cover(ctx,bg,-pad,-pad,1920+pad*2,1080+pad*2,effBgZoom);ctx.restore();
-    }else cover(ctx,bg,0,0,1920,1080,effBgZoom);
+    const sway=motion?.type==='train_window'?trainSway(motion,motionTime):0;
+    {
+      const pad=bgBlurPx>0?Math.ceil(bgBlurPx*2):0;
+      if(bgBlurPx>0){ctx.save();ctx.filter=timeStopFilter(`blur(${bgBlurPx}px)`,stop,'background');}
+      if(motion?.type==='train_window'||motion?.type==='scroll_x'){
+        drawPanorama(ctx,panorama,motion,motionTime,effBgZoom,pad,bgPanX,this.panoramaCache ??= {});
+      }else cover(ctx,bg,-pad,-pad,1920+pad*2,1080+pad*2,effBgZoom);
+      if(bgBlurPx>0)ctx.restore();
+      if(motion?.type==='train_window')drawTrainFrame(ctx,motion,frame,motionTime,sway,effBgZoom);
+      if(motion?.type==='water_shimmer'){
+        const rect=coverRect(bg.width,bg.height,-pad,-pad,1920+pad*2,1080+pad*2,effBgZoom);
+        drawWater(ctx,bg,rect,motion,motionTime);
+      }
+      if(motion?.type==='ambient_drift')drawAmbient(ctx,motion.style,motionTime);
+    }
     if(after){
       const p=line.prop||{},start=Math.max(0,Number(p.start??.15)),lineDur=Math.max(1.2,Number(line.duration||4)),duration=Number(p.duration??2.8);
       const activeDur=p.persist===true?lineDur-start:Math.min(Math.max(.8,duration),Math.max(.8,lineDur-start-.12));
@@ -3103,24 +3913,39 @@ export class Stage {
       }
     }
     ctx.restore();
+    if(itemPlan?.mode==='focus'){
+      // Snapshot the already composed background, including panorama/afterBackground.
+      ctx.save();ctx.setTransform(width/1920,0,0,height/1080,0,0);
+      drawItemBackdrop(ctx,itemPlan,this.canvas);
+      ctx.restore();
+      itemPlan.backdropDrawn=true;
+    }
     const cgLoaded=Boolean(cgImage);
-    if(cgImage){const elapsed=line.cg===undefined?Math.max(0,time-timing.start):local,duration=line.cg===undefined?timing.end-timing.start:Number(line.duration||3);let cgZoom=isNarcissuu?1:1+.035*Math.min(1,elapsed/Math.max(1,duration));if(Number.isFinite(cg.z0)&&Number.isFinite(cg.z1))cgZoom=cg.z0+(cg.z1-cg.z0)*Math.max(0,Math.min(1,elapsed/Math.max(.1,duration)));/* 2026-12-09：CG 跨多句停留（z0→z1 连续推近）与入场淡入 fadeIn 秒，均为可选字段 */const cgAlpha=Number(cg.fadeIn)>0?Math.max(0,Math.min(1,elapsed/Number(cg.fadeIn))):1;ctx.save();ctx.globalAlpha=cgAlpha;cover(ctx,cgImage,0,0,1920,1080,cgZoom);ctx.restore();}
-    if(shotSeg?.shot?.type==='insert'&&!cgLoaded){
+    // The time stop still drives the scene clock and cast behind the illustration.
+    const keepCgColor=cgLoaded&&project.stage?.preserveCgColor===true;
+    if(cgImage){
+      const span=this.frameState.cg=cgSpan(project,timingData.items,current,time,isNarcissuu);
+      const {first,elapsed,progress,x,y,zoom,alpha}=span;
+      const cgFx=first.fx?.length?await loadCinemaFx():null;
+      ctx.save();ctx.globalAlpha=alpha;
+      if(keepCgColor)ctx.filter='none';
+      else if(stop?.freezeMix)ctx.filter=timeStopFilter(ctx.filter,stop,'background');
+      // Optional CG-to-CG dissolve: hold the preceding still underneath while this one fades in.
+      if(first.xfadeFrom?.url&&alpha<1&&elapsed<(Number(first.fadeIn)||0)){
+        const under=await requireImage(first.xfadeFrom.url,'cg.xfadeFrom');
+        ctx.globalAlpha=1;cover(ctx,under,0,0,1920,1080,Number(first.xfadeFrom.zoom)||1);ctx.globalAlpha=alpha;
+      }
+      if(cgFx)cgFx.drawCinemaCg(ctx,cgImage,first,cover,elapsed,progress,x,y,zoom,stop?.particleTime);
+      else cover(ctx,cgImage,x,y,1920,1080,zoom);
+      ctx.restore();
+    }
+    if(shotSeg?.shot?.type==='insert'&&!cgLoaded&&!itemPlan){
       // insert 镜头显示道具卡时压暗背景，突出前景道具
       ctx.save();ctx.filter='none';ctx.fillStyle='rgba(8, 12, 24, 0.48)';ctx.fillRect(0,0,1920,1080);ctx.restore();
     }
-    const npc=this.catalog.silhouettes?.[line.speaker];
-    const strictLipSync=project.performancePlugin?.strictLipSync===true;
-    const entranceStart=timing.start+timing.backgroundPause,inPreGap=time<current.start,inBlank=time<entranceStart||(line.hideCast??scene.hideCast)||(cgLoaded&&cg.hideCast!==false);
-    const baseTargetCast=stageCast(scene,line,current.line,npc);
-    const prePhone=isNarcissuu?resolvePhoneState(scene,timingData,current,timing,time):null;
-    const prePhoneLayout=isNarcissuu&&prePhone?resolveNarcissuuPhoneLayout(project,prePhone.phone,!inBlank&&baseTargetCast.length>0):null;
-    const targetCast=shotSeg
-      ?resolveShotCast(shotSeg,project,scene,line,baseTargetCast,this.catalog,isNarcissuu,narcCfg,prePhoneLayout)
-      :(isNarcissuu?resolveNarcissuuCast(project,scene,line,current.line,time,timing,baseTargetCast,this.catalog,prePhoneLayout):baseTargetCast);
-    const cast=inBlank?[]:targetCast;
-    const active=new Set(targetCast.map(c=>c.character));
-    if(shotSeg||scene?.lines?.some(l=>isLineShot(l?.shot))){
+    if(!keepCgColor)drawStopWatermark(ctx,stop);
+    const active=new Set(renderCast.map(c=>c.character));
+    if(!single&&(shotSeg||scene?.lines?.some(l=>isLineShot(l?.shot)))){
       // 同场切镜时保留本场角色 Spine 实例，避免反复 dispose/重建造成闪烁或上下文耗尽
       for(const m of (scene.cast||[]))if(m?.character)active.add(m.character);
       for(const l of (scene.lines||[])){
@@ -3129,21 +3954,65 @@ export class Stage {
       }
     }
     for(const [key,a] of this.actors)if(!active.has(key)){a.engine?.dispose();a.canvas.remove();this.actors.delete(key);}
-    if(inBlank)for(const original of targetCast)if(original.type!=='silhouette'&&original.silhouette!==true&&!this.catalog.silhouettes?.[original.character]){const cue=resolveActorCue(original,line,local),member={...original,framing:cue.framing||original.framing,outfit:cue.outfit??original.outfit},actor=await this.actor(member);if(actor.engine?.pose){
-      if(project.dialogueStyle?.theme==='gal_pill'&&member.character===line.speaker){actor.engine.framing=member.framing||'knees';const actorPresets=project.performancePlugin?.actingPresets?await this.performance.loadPresets(member.character,project.performancePlugin.actingPresets):null;this.performance.apply(actor.engine,line,local,{speaker:true,enabled:project.performancePlugin?.enabled!==false,intensity:project.performancePlugin?.intensity??.65,strictLipSync,inPreGap,rawLocal,forcedSpeaking:strictLipSync&&inPreGap?false:speaking,timelineTime:time,sceneId:scene.id,sceneEntries:timingData.items.filter(e=>e.scene===current.scene),actorId:member.character,microEnabled:project.performancePlugin?.microActing===true,motionPolicy:project.performancePlugin?.bodyPolicy,mirror:!!member.flip,listenerPersist:project.performancePlugin?.listenerPersist===true,actingPresets:actorPresets});actor.engine.draw(actor.engine.pose,0);}
+    if(inBlank)for(const original of targetCast)if(!isTimeFrozenActor(stop,original.character)&&original.type!=='silhouette'&&original.silhouette!==true&&!this.catalog.silhouettes?.[original.character]){const cue=resolveActorCue(original,line,local),member={...original,framing:cue.framing||original.framing,outfit:cue.outfit??original.outfit},actor=await this.actor(member);if(actor.engine?.pose){
+      if(project.dialogueStyle?.theme==='gal_pill'&&member.character===line.speaker){actor.engine.framing=member.framing||'knees';const actorPresets=project.performancePlugin?.actingPresets?await this.performance.loadPresets(member.character,project.performancePlugin.actingPresets):null;this.performance.apply(actor.engine,actingLine,local,{speaker:true,enabled:project.performancePlugin?.enabled!==false,intensity:project.performancePlugin?.intensity??.65,strictLipSync,inPreGap,rawLocal,forcedSpeaking:strictLipSync&&inPreGap?false:speaking,timelineTime:time,sceneId:scene.id,sceneEntries:timingData.items.filter(e=>e.scene===current.scene),actorId:member.character,microEnabled:project.performancePlugin?.microActing===true,motionPolicy:project.performancePlugin?.bodyPolicy,mirror:!!member.flip,silentLineReaction:silentReactionEnabled,listenerPersist:project.performancePlugin?.listenerPersist===true,actingPresets:actorPresets});actor.engine.draw(actor.engine.pose,0);}
       else if(actor.lastTime===null)actor.engine.draw(actor.engine.pose,0);
     }}
     ctx.save();applyCamera();
     const transActorAlpha=isNarcissuu&&timing.transitionDuration>0&&time>=timing.start&&time<timing.start+timing.transitionDuration?resolveActorFadeAlpha(narcTrans,time-timing.start):1;
     const actorAlpha=(timing.actorFade&&time<entranceStart+timing.actorFade?Math.max(0,(time-entranceStart)/timing.actorFade):1)*transActorAlpha;
     const drawMember=async(original,dim=false)=>{
-      const cue=resolveActorCue(original,line,local,{silhouetteBeatMotion:isNarcissuu?narcCfg.stage.silhouetteBeatMotion:project.stage?.silhouetteStill!==true}),member={...original,framing:cue.framing||original.framing,outfit:cue.outfit??original.outfit};
+      const frozen=isTimeFrozenActor(stop,original.character);
+      const exempt=stop?.active&&stop.exemptSet.has(original.character);
+      const keepLock=frozen&&!exempt;
+      const cueTime=keepLock?Math.max(0,timing.start+stop.lockedSince-lockEntry.start):local;
+      const cue=resolveActorCue(original,keepLock?lockEntry.data:line,cueTime,{silhouetteBeatMotion:isNarcissuu?narcCfg.stage.silhouetteBeatMotion:project.stage?.silhouetteStill!==true}),member={...original,framing:cue.framing||original.framing,outfit:cue.outfit??original.outfit};
+      if(original._exiting){cue.dx+=Number(original._slideDx||0);cue.dy+=Number(original._slideDy||0);cue.alpha*=Number(original._slideAlpha??1);}
+      else if(autoSlide?.motionByChar?.has(original.character)){const sm=autoSlide.motionByChar.get(original.character);cue.dx+=sm.dx;cue.dy+=sm.dy;cue.alpha*=sm.alpha;}
       if(cue.alpha<=0||actorAlpha<=0)return;
-      if(isNarcissuu)dim=false;
+      if(single)cue.dx=0; // Keep legacy fromX/toX and entrance cues out of the other slot.
+      if(isNarcissuu||exempt)dim=false;
       ctx.save();ctx.globalAlpha*=actorAlpha*cue.alpha;
+      if(exempt)ctx.filter='none';
+      // Do not skip performance.apply or engine.draw while the actor is invisible.
+      if(itemPlan?.mode==='focus')ctx.globalAlpha*=itemPlan.castAlpha;
+      if(itemPlan?.mode==='split'){
+        const {lead,mix,castX,target}=itemPlan;
+        if(member.character!==lead)ctx.globalAlpha*=1-mix;
+        else{
+          const x=member.x??.5;
+          member.x=x+(castX-x)*mix;
+          cue.dx*=1-mix;
+          const k=1+mix*(target.scale/camera.zoom-1);
+          ctx.translate(member.x*1920,1080);ctx.scale(k,k);ctx.translate(-member.x*1920,-1080);
+        }
+      }
+      if(sway&&!frozen)ctx.translate(0,sway);
       const ax=Number(member.x??.5)*1920,rawAy=Number(member.y??0)*1080+1080*Number(member.scale||1)*.9,ay=cue.rot?Math.min(1180,rawAy):rawAy;
       ctx.translate(ax+cue.dx,ay+cue.dy);if(cue.rot)ctx.rotate(cue.rot);ctx.scale(cue.scaleMult,cue.scaleMult);ctx.translate(-ax,-ay);
       if(dim&&!member._otsFg)ctx.filter='brightness(0.56) saturate(0.85)';
+      if(member.spriteUrl){
+        // 自定义全彩透明 PNG 立绘（如玩偶化制作人）：保留原色、随暗化与音包微跳，不走纯黑剪影滤镜
+        const sprite=await image(member.spriteUrl);
+        if(sprite){
+          const r=actorRect(member,sprite.width,sprite.height);
+          const isSpk=member.character===line.speaker;
+          const env=!frozen&&!silent&&isSpk&&!inPreGap&&!member._otsFg?(line.audio?Number(line.envelope?.[Math.floor(local/0.04)]||0):(speaking?0.32:0)):0;
+          ctx.save();
+          if(member._otsFg)ctx.filter=SHOT_OTS_FILTER;
+          if(frozen)ctx.filter=timeStopFilter(ctx.filter,stop,'actor');
+          if(!member.staticSprite && env>0.06){
+            const sx=1+Math.min(0.024,env*0.035),sy=1-Math.min(0.020,env*0.028),hop=-Math.min(10,env*14);
+            const bx=r.x+r.w/2,by=r.y+r.h;
+            ctx.translate(bx,by+hop);ctx.scale(sx,sy);ctx.translate(-bx,-by);
+          }
+          guardSplitActor(ctx,itemPlan,member,sprite,r);
+          if(member.flip){ctx.translate(r.x+r.w,r.y);ctx.scale(-1,1);ctx.drawImage(sprite,0,0,r.w,r.h);}
+          else{ctx.drawImage(sprite,r.x,r.y,r.w,r.h);}
+          ctx.restore();
+        }
+        ctx.restore();return;
+      }
       const silhouette=this.catalog.silhouettes?.[member.character];
       const wantsSilhouette=member.type==='silhouette'||member.silhouette===true||Boolean(silhouette);
       if(wantsSilhouette){
@@ -3165,53 +4034,94 @@ export class Stage {
           }
           ctx.save();
           ctx.filter=member._otsFg?SHOT_OTS_FILTER:(dim?'brightness(0) brightness(0.56) saturate(0.85)':'brightness(0)');
-          if(!member._otsFg&&project.performancePlugin?.stageMotion&&project.stage?.silhouetteStill!==true){const p=presence(line,local,time,{speaking:member.character===line.speaker}),ax=r.x+r.w/2,ay=r.y+r.h*.95;ctx.translate(ax+p.dx,ay+p.dy);ctx.scale(p.scale,p.scale);ctx.translate(-ax,-ay);}
-          if(member.flip){ctx.translate(r.x+r.w,r.y);ctx.scale(-1,1);ctx.drawImage(sprite,0,0,r.w,r.h);if(isNarcissuu)drawSilhouetteAccessories(ctx,{x:0,y:0,w:r.w,h:r.h},member.accessories,member);}
-          else{ctx.drawImage(sprite,r.x,r.y,r.w,r.h);if(isNarcissuu)drawSilhouetteAccessories(ctx,r,member.accessories,member);}
+          if(frozen)ctx.filter=timeStopFilter(ctx.filter,stop,'silhouette');
+          if(!frozen&&!member._otsFg&&project.performancePlugin?.stageMotion&&project.stage?.silhouetteStill!==true){const p=presence(line,local,time,{speaking:!silent&&member.character===line.speaker}),ax=r.x+r.w/2,ay=r.y+r.h*.95;ctx.translate(ax+p.dx,ay+p.dy);ctx.scale(p.scale,p.scale);ctx.translate(-ax,-ay);}
+          guardSplitActor(ctx,itemPlan,member,sprite,r);
+          if(member.flip){ctx.translate(r.x+r.w,r.y);ctx.scale(-1,1);ctx.drawImage(sprite,0,0,r.w,r.h);}
+          else ctx.drawImage(sprite,r.x,r.y,r.w,r.h);
+          if(member.accessories?.length){
+            const fx=member.accessories.some?.(acc=>acc?.kind==='scarf')?await loadCinemaFx():null;
+            const inactive=!isNarcissuu&&member.character!==line.speaker&&
+              (line.dimInactiveActors??scene.dimInactiveActors??project.dimInactiveActors);
+            drawSilhouetteAccessories(ctx,member.flip?{x:0,y:0,w:r.w,h:r.h}:r,member.accessories,
+              dim||inactive?{...member,dim:true}:member,fx);
+          }
           ctx.restore();ctx.restore();return;
         }
         const hasOutfit=member.outfit&&this.catalog.outfits.some(o=>o.id===member.outfit&&o.available);
         if(!isNarcissuu||!hasOutfit){
+          if(frozen)ctx.filter=timeStopFilter(ctx.filter,stop,'silhouette');
           if(member._otsFg){
             ctx.save();ctx.filter=SHOT_OTS_FILTER;drawFallbackSilhouette(ctx,member,Number(member.y??SHOT_OTS_Y),1);ctx.restore();
           }else if(isNarcissuu){
             drawFallbackSilhouette(ctx,member,narcCfg.stage.headTopMarginPct,narcCfg.stage.waistScaleMult);
+          }else if(single){
+            drawFallbackSilhouette(ctx,member);
           }
           ctx.restore();return;
         }
       }
+      const isSpeaker=!member._exiting&&member.character===line.speaker;
       const a=await this.actor(member);
-      const isSpeaker=member.character===line.speaker;
       const emotion=isSpeaker?(line.emotion||'calm'):'calm';
-      const open=!strictLipSync&&isSpeaker&&!inPreGap&&(speaking||(line.audio?Number(line.envelope?.[Math.floor(local/0.04)]||0)>0.06:!stillText&&local<(Number(line.duration||3)-0.4)));
+      const open=!silent&&!strictLipSync&&isSpeaker&&!inPreGap&&(speaking||(line.audio?Number(line.envelope?.[Math.floor(local/0.04)]||0)>0.06:!stillText&&local<(Number(line.duration||3)-0.4)));
       if(a.engine?.pose) {
         const engine=a.engine;
         engine.framing=member.framing||(isNarcissuu?narcCfg.stage.defaultFraming:'knees');
-        const partner=cast.find(c=>c.character===line.speaker);
-        const listenerTarget=!isSpeaker?(partner?(Number(partner.x??.5)>Number(member.x??.5)?'right':'left'):(member._shotLook||null)):null;
-        const actorPresets=project.performancePlugin?.actingPresets?await this.performance.loadPresets(member.character,project.performancePlugin.actingPresets):null;
-        const control=this.performance.apply(engine,line,local,{speaker:isSpeaker,enabled:project.performancePlugin?.enabled!==false,intensity:project.performancePlugin?.intensity??.65,strictLipSync,inPreGap,rawLocal,forcedSpeaking:speaking&&!inPreGap,timelineTime:time,sceneId:scene.id,sceneEntries:timingData.items.filter(e=>e.scene===current.scene),actorId:member.character,microEnabled:project.performancePlugin?.microActing===true,motionPolicy:project.performancePlugin?.bodyPolicy,listenerTarget,mirror:!!member.flip,silentLineReaction:isNarcissuu&&project.performancePlugin?.silentLineReaction!==false,listenerPersist:project.performancePlugin?.listenerPersist===true,actingPresets:actorPresets});
-        this.performanceState=control;
-        const dt=a.lastTime===null?0:time>=a.lastTime?Math.min(.1,time-a.lastTime):0;
+        let control;
+        if(frozen){
+          // Neither direct/seekBody nor state.update may run while locked.
+          if(!a.stopFrame||a.stopPose!==engine.pose){
+            engine.draw(engine.pose,0);
+            savePose(a);
+          }
+          if(isSpeaker)this.performanceState={speaking:false,amplitude:0,frozen:true};
+        }else{
+          const partner=cast.find(c=>c.character===line.speaker);
+          const listenerTarget=!isSpeaker?(partner?(Number(partner.x??.5)>Number(member.x??.5)?'right':'left'):(member._shotLook||null)):null;
+          const actorPresets=project.performancePlugin?.actingPresets?await this.performance.loadPresets(member.character,project.performancePlugin.actingPresets):null;
+          control=this.performance.apply(engine,actingLine,local,{speaker:isSpeaker,enabled:project.performancePlugin?.enabled!==false,intensity:project.performancePlugin?.intensity??.65,strictLipSync,inPreGap,rawLocal,forcedSpeaking:speaking&&!inPreGap,timelineTime:time,sceneId:scene.id,sceneEntries:timingData.items.filter(e=>e.scene===current.scene),actorId:member.character,microEnabled:project.performancePlugin?.microActing===true,motionPolicy:project.performancePlugin?.bodyPolicy,listenerTarget,mirror:!!member.flip,silentLineReaction:silentReactionEnabled,listenerPersist:project.performancePlugin?.listenerPersist===true,actingPresets:actorPresets});
+          this.performanceState=control;
+          const dt=(a.lastTime===null||steinsHold)?0:time>=a.lastTime?Math.min(.1,time-a.lastTime):0;
+          engine.draw(engine.pose,dt);
+          if(Number.isFinite(stop?.nextStop))savePose(a);
+          else if(a.stopFrame){a.stopFrame=null;a.stopPose=null;}
+        }
+        // Advance the wall-clock reference even when the Spine step is zero.
         a.lastTime=time;
-        // Manual stepping uses the same engine and animation tracks as the live preview.
-        engine.draw(engine.pose,dt);
-        const baseRect=actorRect(member,a.canvas.width,a.canvas.height,{top:270});
+        const source=frozen?a.stopFrame:a.canvas;
+        const baseRect=actorRect(member,source.width,source.height,{top:270});
         const rect=member._otsFg?baseRect:(isNarcissuu?resolveNarcissuuActorRect(engine,member,baseRect,narcCfg.stage.headTopMarginPct,narcCfg.stage.waistScaleMult):baseRect);
         const x=rect.x,y=rect.y,w=rect.w,h=rect.h;
         ctx.save();
         if(member._otsFg)ctx.filter=SHOT_OTS_FILTER;
         else if(isNarcissuu&&wantsSilhouette)ctx.filter='brightness(0)';
-        else if(!isNarcissuu&&!dim&&(line.dimInactiveActors??scene.dimInactiveActors??project.dimInactiveActors)&&!isSpeaker)ctx.filter='brightness(0.84)';
-        if(!member._otsFg&&isSpeaker&&project.performancePlugin?.stageMotion){
+        else if(!exempt&&!isNarcissuu&&!dim){
+          const lightingLine=frozen?lockEntry.data:line;
+          if((lightingLine.dimInactiveActors??scene.dimInactiveActors??project.dimInactiveActors)&&member.character!==lightingLine.speaker)
+            ctx.filter='brightness(0.84)';
+        }
+        if(frozen&&!exempt)ctx.filter=timeStopFilter(ctx.filter,stop,wantsSilhouette?'silhouette':'actor');
+        if(!frozen&&!steinsHold&&!member._otsFg&&isSpeaker&&project.performancePlugin?.stageMotion){
          // Whole-sprite move around the actor's lower centre (stage-motion.js).
          const m=stageMotion(line,local,control?.mood||emotion,{strength:Number(project.performancePlugin.stageMotionStrength??1)}),p=presence(line,local,time,{speaking:strictLipSync?!!control?.speaking:!!open,bob:false}),ax=x+w/2,ay=y+h*.9;
          ctx.translate(ax+m.dx+p.dx,ay+m.dy+p.dy);ctx.rotate(m.rot);ctx.scale(m.scale*p.scale,m.scale*p.scale);ctx.translate(-ax,-ay);
         }
-        if(member.flip){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(a.canvas,0,0,w,h);}else ctx.drawImage(a.canvas,x,y,w,h);ctx.restore();
+        guardSplitActor(ctx,itemPlan,member,source,rect,engine);
+        if(member.flip){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(source,0,0,w,h);}else ctx.drawImage(source,x,y,w,h);
+        const tearLv=(frozen?lockEntry.data:line).tears?.[member.character];
+        if(tearLv&&!wantsSilhouette){  // 泪痕：眼球骨骼 → 角色画布像素 → 舞台（同一变换内，跟着位移/翻转走）
+          const cam=engine.renderer?.camera,sk=engine.pose?.skeleton,eyes=['eyeball_L','eyeball_R'].map(n=>sk?.bones?.find(bn=>bn.data?.name===n)).filter(Boolean);
+          if(cam&&eyes.length===2){const vw=cam.viewportWidth,vh=cam.viewportHeight,ox=member.flip?0:x,oy=member.flip?0:y;
+            drawTears(ctx,eyes.map(bn=>({x:ox+(.5+(bn.worldX-cam.position.x)/vw)*w,y:oy+(.5-(bn.worldY-cam.position.y)/vh)*h})),tearLv,time);}
+        }
+        ctx.restore();
       } else if(a.fallback) {
         const r=actorRect(member,a.fallback.width,a.fallback.height);
-        ctx.save();if(member._otsFg)ctx.filter=SHOT_OTS_FILTER;else if(isNarcissuu&&wantsSilhouette)ctx.filter='brightness(0)';ctx.drawImage(a.fallback,r.x,r.y,r.w,r.h);ctx.restore();
+        ctx.save();guardSplitActor(ctx,itemPlan,member,a.fallback,r);
+        if(member._otsFg)ctx.filter=SHOT_OTS_FILTER;else if(isNarcissuu&&wantsSilhouette)ctx.filter='brightness(0)';
+        if(frozen&&!exempt)ctx.filter=timeStopFilter(ctx.filter,stop,wantsSilhouette?'silhouette':'actor');
+        ctx.drawImage(a.fallback,r.x,r.y,r.w,r.h);ctx.restore();
       } else if(member._otsFg) {
         ctx.save();ctx.filter=SHOT_OTS_FILTER;drawFallbackSilhouette(ctx,member,Number(member.y??SHOT_OTS_Y),1);ctx.restore();
       } else if(isNarcissuu&&wantsSilhouette) {
@@ -3221,7 +4131,20 @@ export class Stage {
       }
       ctx.restore();
     };
-    if(isNarcissuu){
+    const atmosphere=()=>{
+      ctx.filter='none';
+      drawAtmosphere(ctx,effects,stop?motionTime:time,local,camera,stop?.particleTime);
+    };
+    if(stop?.active){
+      for(const member of cast)if(!stop.exemptSet.has(member.character))await drawMember(member);
+      ctx.restore();
+      atmosphere();
+      if(!keepCgColor)drawStopVignette(ctx,stop);
+      ctx.save();applyCamera();
+      for(const member of cast)if(stop.exemptSet.has(member.character))await drawMember(member);
+      ctx.restore();
+      drawTimeStop(ctx,stop);
+    }else if(isNarcissuu){
       // Narcissuu 主题（C-01/C-02）：全员 100% 亮度，严禁压暗非说话人与全屏压暗罩
       for(const member of cast)await drawMember(member,false);
       ctx.restore();
@@ -3229,20 +4152,21 @@ export class Stage {
     }else{
       const focused=isMonologue&&!cgLoaded&&!inBlank&&cast.some(m=>m.character===line.speaker);
       if(focused){
-        for(const member of cast.filter(m=>m.character!==line.speaker))await drawMember(member,true);
+        for(const member of renderCast.filter(m=>m._exiting||m.character!==line.speaker))await drawMember(member,true);
         // 暗罩只盖底景与听众；独白者在罩子之后绘制，保留原本亮度。
         ctx.restore();ctx.save();ctx.filter='none';ctx.fillStyle='rgba(7, 11, 24, 0.52)';ctx.fillRect(0,0,1920,1080);
         const speaker=cast.find(m=>m.character===line.speaker),cue=resolveActorCue(speaker,line,local),speakerPixelX=960+camera.panX+(Number(speaker.x??.5)*1920+cue.dx-960)*camera.zoom;
         const g=ctx.createRadialGradient(speakerPixelX,460,160,speakerPixelX,460,980);g.addColorStop(0,'rgba(4,7,16,0.0)');g.addColorStop(1,'rgba(4,7,16,0.48)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);ctx.restore();ctx.save();applyCamera();
         for(const member of cast.filter(m=>m.character===line.speaker))await drawMember(member);
-      }else for(const member of cast)await drawMember(member,isMonologue&&member.character!==line.speaker);
+      }else for(const member of renderCast)await drawMember(member,member._exiting||(isMonologue&&member.character!==line.speaker));
       ctx.restore();
       if(isMonologue&&!focused){
         ctx.save();ctx.filter='none';const g=ctx.createRadialGradient(960,460,160,960,460,1100);g.addColorStop(0,'rgba(6, 10, 22, 0.22)');g.addColorStop(1,'rgba(4, 7, 16, 0.72)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);ctx.restore();
       }
     }
-    ctx.filter='none';drawAtmosphere(ctx,effects,time,local);ctx.restore();
-    if(shotSeg){
+    if(!stop?.active)atmosphere();
+    ctx.restore();
+    if(shotSeg&&!itemPlan?.active){
       // 逐句镜头切换：cut=hard 0 帧硬切；cut=dissolve 0.25 s 纯舞台交叉淡化（不携旧字幕）
       if(!sceneChanged&&!stillText&&sceneIndex===null&&this.lastShotSegmentKey!==null&&this.lastShotSegmentKey!==shotSeg.segmentKey){
         if(shotSeg.entryCut==='dissolve'&&this.shotStageCanvas){
@@ -3277,10 +4201,22 @@ export class Stage {
     }
     const toastEvents=[...timingData.scenes.filter(s=>project.scenes[s.scene].bgmToast).map(s=>({start:s.start+Number(project.scenes[s.scene].bgmToast.offset||0),value:project.scenes[s.scene].bgmToast})),...timingData.items.filter(e=>e.data.bgmToast).map(e=>({start:e.start+Number(e.data.bgmToast.offset||0),value:e.data.bgmToast}))];
     const toastEvent=toastEvents.filter(e=>e.start<=time&&time<e.start+4).sort((a,b)=>b.start-a.start)[0];
-    const cinemaActive=await this.drawCards(scene,line,time,local,timing,toastEvent,project,{cast,bgPanX});
+    // Sample the finished stage before any HUD, place tag or dialogue pixels.
+    if(overlays.length)drawSteinsFx(ctx,sceneTime,overlays,{canvas:this.canvas,placeTag:scene.placeTag});
+    if(overlays.some(f=>isHeistFx(f.type)))await drawHeistFx(ctx,sceneTime,overlays,{canvas:this.canvas,load:url=>requireImage(url,'heist_fx')});
+    // Optional colour drain of the finished stage (line.desat={from,to,dur}); dialogue and cards keep their colour.
+    if(line.desat){
+      const ds=line.desat,k=smoothstep((time-(current.start-Number(line.preGap||0)))/Math.max(.001,Number(ds.dur)||.001));
+      const amount=clamp(Number(ds.from||0)+(Number(ds.to||0)-Number(ds.from||0))*k,0,1);
+      if(amount>0){ctx.save();ctx.filter='none';ctx.globalAlpha=amount;ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(0,0,1920,1080);ctx.restore();}
+    }
+    // Optional phone screen (line.phoneUi); off unless a line declares it. Time runs from the line's pre-gap.
+    if(line.stageTint){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=line.stageTint;ctx.fillRect(0,0,1920,1080);ctx.restore();}  // optional whole-stage multiply (lamp off)
+    if(line.phoneUi){const pre=Number(line.preGap||0);drawPhoneUi(ctx,line.phoneUi,time-(current.start-pre),pre+current.end-current.start);}
+    const cinemaActive=await this.drawCards(scene,line,time,local,timing,toastEvent,project,{cast,bgPanX,itemPlan});
     const activePhone=cinemaActive?null:resolvePhoneState(scene,timingData,current,timing,time);
     if(activePhone){
-      this.frameState={phone:activePhone.phone};
+      this.frameState.phone=activePhone.phone;
       const phoneImages=await this.ensurePhoneImages(activePhone.phone,bg);
       const hasSubtitle=project.showDialogue!==false&&!line.hideDialogue;
       if(isNarcissuu){
@@ -3291,8 +4227,28 @@ export class Stage {
         ctx.save();drawChainPhone(ctx,phoneState,activePhone.elapsed,phoneImages);ctx.restore();
       }
     }
+    if(!cinemaActive&&itemPlan?.active&&!itemPlan.cgOnly){
+      drawPlannedItem(ctx,itemImage,itemPlan);
+    }else if(!v2&&!cinemaActive&&line.itemPopup?.url&&time>=current.start&&time<current.end){
+      const fx=await loadCinemaFx();
+      const itemImage=await requireImage(line.itemPopup.url,'itemPopup');
+      fx.drawItemPopup(ctx,itemImage,line.itemPopup,local,current.end-current.start);
+    }
     // The stage is composed once; exported frames use this exact canvas.
-    if(!cinemaActive&&project.showDialogue!==false&&!line.hideDialogue&&time>=timing.dialogueStart&&time>=current.start) {
+    const enza=!isNarcissuu&&project.dialogueStyle?.theme==='gal_pill'&&project.dialogueStyle?.box==='enza';
+    if(!cinemaActive&&!fxCovers(overlays,sceneTime)&&project.showDialogue!==false&&!line.hideDialogue&&time>=timing.dialogueStart&&enza){
+      // During a short intra-utterance pause hold the preceding page and
+      // nameplate. Do not reveal the incoming line until its audio starts.
+      const prev=scene.lines[current.line-1];
+      const carry=inPreGap&&sameUtterance(prev,line)&&line.preGap<=.6&&current.start-time<=Number(line.preGap)+1e-6;
+      if((!inPreGap||carry)&&!steinsHold){
+        const idx=current.line-(carry?1:0);
+        const caption=project.film_kit?.mode==='split'?enzaSplitLine(scene.lines,idx):scene.lines[idx];
+        const character=this.catalog.characters.find(c=>c.id===caption.speaker);
+        this.drawEnzaCaption(project,caption,character?.color||'#c3b3f8',character,
+          carry?Number(prev.duration):local,carry?false:stillText,scene);
+      }
+    }else if(!cinemaActive&&!fxCovers(overlays,sceneTime)&&project.showDialogue!==false&&!line.hideDialogue&&time>=timing.dialogueStart&&time>=current.start) {
       const character=this.catalog.characters.find(c=>c.id===line.speaker);
       const color=character?.color||'#c3b3f8';
       if(isNarcissuu){
@@ -3312,8 +4268,6 @@ export class Stage {
         }
       }else if(!project.dialogueStyle?.theme){
         this.drawReferenceCaption(project,line,color,character?.nameZh||(line.speaker==='producer'?'制作人':line.speaker==='president'?'天井努':'旁白'),local,stillText);
-      }else if(project.dialogueStyle?.theme==='gal_pill'&&project.dialogueStyle?.box==='enza'){
-        this.drawEnzaCaption(project,line,color,character,local,stillText,scene);
       }else if(project.dialogueStyle?.theme==='gal_pill'){
         await this.drawGalCaption(project,line,color,character,local,stillText,scene);
       }else{
@@ -3338,13 +4292,16 @@ export class Stage {
       ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(1790,1000);ctx.lineTo(1810,1000);ctx.lineTo(1800,1016);ctx.fill();
       }
     }
+    if(project.progressBar&&sceneIndex===null&&!scene.hideProgressBar)drawHeistBar(ctx,project.progressBar,time,timingData.scenes,timingData.total);
     ctx.restore();
     if(project.comparisonLabel){ctx.save();ctx.fillStyle='#151b32dd';ctx.fillRect(18,16,Math.min(width-36,1020*width/1920),54*height/1080);ctx.fillStyle='white';ctx.font=`${Math.round(25*width/1920)}px "Microsoft YaHei",sans-serif`;ctx.fillText(project.comparisonLabel,32*width/1920,50*height/1080);ctx.restore();}
     // 群像场的空镜与转场可并存；旧字幕主题保留原来的触发条件。
-    if (scene.transition?.type === 'eyelid_open' || scene.transition?.type === 'clock_wipe') {
+    if (cinemaDurations.has(scene.transition?.type) ||
+        scene.transition?.type === 'eyelid_open' || scene.transition?.type === 'clock_wipe') {
       if (!stillText && (sceneIndex === null || lineIndex === null || lineIndex === 0)
           && time >= timing.start && time < timing.start + timing.transitionDuration) {
-        this.transition(scene.transition.type, (time - timing.start) / timing.transitionDuration, scene.transition);
+        const paint = this.transition(scene.transition.type, (time - timing.start) / timing.transitionDuration, scene.transition);
+        if (paint) await paint;
       }
     }else if(isNarcissuu){
       if(!cinemaActive&&!stillText&&(sceneIndex===null||lineIndex===null||lineIndex===0)&&timing.transitionDuration>0&&time>=timing.start&&time<timing.start+timing.transitionDuration){
@@ -3575,7 +4532,7 @@ export class Stage {
     ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
     ctx.restore();
   }
-  drawEdSequenceItem(ctx,im,item,elapsed,alpha=1,extras=null,seedOffset=0){
+  drawEdSequenceItem(ctx,im,item,elapsed,alpha=1,extras=null,seedOffset=0,particleTime=elapsed){
     if(!im||!item||alpha<=0)return;
     const dur=Math.max(0.001,Number(item.dur||1));
     const p=clamp((elapsed-Number(item.start||0))/dur,0,1);
@@ -3604,7 +4561,7 @@ export class Stage {
       this.drawEdSequenceFilmstrip(ctx,item,extras.rows,elapsed,alpha);
     }
     if(item.motes&&extras?.motes?.length){
-      this.drawEdSequenceMotes(ctx,item.motes,extras.motes,elapsed,alpha,seedOffset);
+      this.drawEdSequenceMotes(ctx,item.motes,extras.motes,particleTime,alpha,seedOffset);
     }
   }
   drawEdSequenceDust(ctx,elapsed,strength=1){
@@ -3847,6 +4804,8 @@ export class Stage {
     this.edBar=clamp(Number(seq.letterbox||0),0,.2)*CANVAS_H;
     const edDuration=Math.max(0.001,Number(seq.duration||(timing.end-timing.start)||1));
     const elapsed=Math.max(0,time-timing.start);
+    const {stop,overlays}=sceneTimedFx(scene,timingData,timing,elapsed);
+    const particleTime=stop?.particleTime??elapsed;
     const items=Array.isArray(seq.items)?seq.items:[];
     let curIdx=-1;
     for(let i=0;i<items.length;i++){
@@ -3862,23 +4821,23 @@ export class Stage {
         if(prev){
           const prevIm=await requireImage(prev.url,`edSequence.items[${curIdx-1}]`);
           const prevExtras=await this.drawEdSequenceLoadItemAssets(prev,`edSequence.items[${curIdx-1}]`,requireImage);
-          this.drawEdSequenceItem(ctx,prevIm,prev,elapsed,1,prevExtras,curIdx);
+          this.drawEdSequenceItem(ctx,prevIm,prev,elapsed,1,prevExtras,curIdx,particleTime);
         }
         const curIm=await requireImage(cur.url,`edSequence.items[${curIdx}]`);
         const curExtras=await this.drawEdSequenceLoadItemAssets(cur,`edSequence.items[${curIdx}]`,requireImage);
-        this.drawEdSequenceItem(ctx,curIm,cur,elapsed,clamp(localIn/TRANS_DUR,0,1),curExtras,curIdx+1);
+        this.drawEdSequenceItem(ctx,curIm,cur,elapsed,clamp(localIn/TRANS_DUR,0,1),curExtras,curIdx+1,particleTime);
       }else if(inType==='flashwhite'&&localIn>=0&&localIn<TRANS_DUR){
         const half=TRANS_DUR/2;
         if(localIn<half){
           if(prev){
             const prevIm=await requireImage(prev.url,`edSequence.items[${curIdx-1}]`);
             const prevExtras=await this.drawEdSequenceLoadItemAssets(prev,`edSequence.items[${curIdx-1}]`,requireImage);
-            this.drawEdSequenceItem(ctx,prevIm,prev,elapsed,1,prevExtras,curIdx);
+            this.drawEdSequenceItem(ctx,prevIm,prev,elapsed,1,prevExtras,curIdx,particleTime);
           }
         }else{
           const curIm=await requireImage(cur.url,`edSequence.items[${curIdx}]`);
           const curExtras=await this.drawEdSequenceLoadItemAssets(cur,`edSequence.items[${curIdx}]`,requireImage);
-          this.drawEdSequenceItem(ctx,curIm,cur,elapsed,1,curExtras,curIdx+1);
+          this.drawEdSequenceItem(ctx,curIm,cur,elapsed,1,curExtras,curIdx+1,particleTime);
         }
         const whiteAlpha=Math.sin(Math.PI*clamp(localIn/TRANS_DUR,0,1));
         ctx.save();
@@ -3890,22 +4849,27 @@ export class Stage {
         if(show){
           const showIm=await requireImage(show.url,`edSequence.items[${index}]`);
           const showExtras=await this.drawEdSequenceLoadItemAssets(show,`edSequence.items[${index}]`,requireImage);
-          this.drawEdSequenceItem(ctx,showIm,show,elapsed,1,showExtras,index+1);
+          this.drawEdSequenceItem(ctx,showIm,show,elapsed,1,showExtras,index+1,particleTime);
         }
         ctx.fillStyle=`rgba(0, 0, 0, ${localIn<half?localIn/half:1-(localIn-half)/half})`;
         ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
       }else{
         const curIm=await requireImage(cur.url,`edSequence.items[${curIdx}]`);
         const curExtras=await this.drawEdSequenceLoadItemAssets(cur,`edSequence.items[${curIdx}]`,requireImage);
-        this.drawEdSequenceItem(ctx,curIm,cur,elapsed,1,curExtras,curIdx+1);
+        this.drawEdSequenceItem(ctx,curIm,cur,elapsed,1,curExtras,curIdx+1,particleTime);
       }
     }
-    if(seq.particles==='dust')this.drawEdSequenceDust(ctx,elapsed,items[curIdx]?.dust??1);
+    if(seq.particles==='dust')this.drawEdSequenceDust(ctx,particleTime,items[curIdx]?.dust??1);
     if(seq.motes&&Array.isArray(seq.motes.sprites)&&seq.motes.sprites.length){
       const globalSprites=await Promise.all(seq.motes.sprites.map((url,i)=>requireImage(url,`edSequence.motes.sprites[${i}]`)));
-      this.drawEdSequenceMotes(ctx,seq.motes,globalSprites,elapsed,1,707);
+      this.drawEdSequenceMotes(ctx,seq.motes,globalSprites,particleTime,1,707);
     }
     if(seq.staff?.dim)this.drawEdSequenceStaffDim(ctx,seq.staff.dim,elapsed);
+    if(seq.camellia){
+      const {drawCamellia}=await import('./camellia-ed.js');
+      await drawCamellia(ctx,elapsed,seq,requireImage);
+    }
+    if(overlays.length)drawSteinsFx(ctx,elapsed,overlays,{canvas:this.canvas});
     const fadeOut=Number(seq.fadeOut||0);
     if(fadeOut>0&&elapsed>edDuration-fadeOut){ctx.fillStyle=`rgba(0, 0, 0, ${clamp((elapsed-edDuration+fadeOut)/fadeOut)})`;ctx.fillRect(0,0,CANVAS_W,CANVAS_H);}
     const bar=clamp(Number(seq.letterbox||0),0,.2)*CANVAS_H;
@@ -3939,33 +4903,13 @@ export class Stage {
   /** 2026-12-09 页游式对话框（ENZA 风格的原创代码绘制，不使用游戏 UI 贴图）：白色半透明框 + 阶梯名牌 + 星芒 + 点线。 */
   drawEnzaCaption(project,line,color,character,local,stillText,scene=null){
     const ctx=this.ctx,style=project.dialogueStyle||{},mode=style.mode||'zh';
-    const isP=line.speaker==='producer',isMono=line.monologue===true||line.voiceReverb===true;
+    const isP=line.speaker==='producer',isMono=line.monologue===true||line.voiceReverb===true,isYami=line.dialogueTone==='yami';
     const npcName={believer:'信徒',nurse:'护士',anchor:'主播',narrator:'旁白'}[line.speaker];
-    const showName=style.showSpeakerBadge!==false&&scene?.hideSpeakerBadge!==true&&!line.hideSpeaker&&(line.speaker!=='narrator'||!!line.speakerNameZh);
-    const name=(character?.nameZh||line.speakerNameZh||(isP?'制作人':line.speaker==='president'?'天井努':npcName||line.speaker))+(isMono&&line.speaker!=='narrator'?'（心声）':'');
+    const baseName=line.speakerNameZh||character?.nameZh||(isP?'制作人':line.speaker==='president'?'天井努':npcName||line.speaker);
+    const name=baseName+(isMono&&line.speaker!=='narrator'&&!/心声|回忆/.test(baseName)?'（心声）':'');
     const accent=isP?'#7fa8d8':(color||'#c3b3f8');
-    let size=Math.max(30,Math.min(60,Number(style.fontSize||44)));
-    const full=style.noMidSplit===true,left=Number(style.boxLeft??300),W=Number(style.boxWidth??1320);
-    const maxTextW=Math.max(1,W-128);
-    let rows;
-    if(full){
-      const source=mode==='original'?(line.text||''):(line.translation||line.text||'');
-      ctx.save();
-      for(;;){
-        ctx.font=`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;
-        rows=wrapBalancedEnza(ctx,source,maxTextW);
-        if(rows.length<=2||size<=30)break;
-        size=Math.max(30,Math.round(size*.90));
-      }
-      ctx.restore();
-    }else{
-      const source=captionAt(line,local,stillText,mode==='original'?'original':'zh');
-      rows=captionRows(source,style.maxChars||26);
-      if(rows.length>2)size=Math.round(size*.88);
-    }
-    const lh=size*1.36;
-    const minH=Number(style.minBoxHeight??176);
-    const bodyH=Math.max(minH,rows.length*lh+(rows.length===1?56:64)),bottom=1080-Number(style.bottomMargin??30),top=bottom-bodyH,tabH=showName?58:0,tabTop=top-tabH;
+    const {showName,full,left,W,maxTextW,cues,rows,size,lh,bodyH,bottom,top,tabTop}=
+      measureEnzaLayout(ctx,project,line,local,stillText,scene,false);
     ctx.save();
     ctx.font='700 33px "Microsoft YaHei","Yu Gothic",sans-serif';
     const nameW=showName?ctx.measureText(name).width:0,tabR=left+Math.max(330,nameW+118),slope=52,R=18;
@@ -3978,32 +4922,33 @@ export class Stage {
       const y0=showName?tabTop:top;ctx.lineTo(left,y0+R);ctx.quadraticCurveTo(left,y0,left+R,y0);ctx.closePath();};
     const alpha=Number(style.opacity??.9);
     const g=ctx.createLinearGradient(0,tabTop,0,bottom);
-    if(isMono){g.addColorStop(0,`rgba(234,239,255,${alpha*.92})`);g.addColorStop(1,`rgba(214,222,247,${alpha*.9})`);}
+    if(isYami){g.addColorStop(0,`rgba(26,8,13,${alpha})`);g.addColorStop(1,`rgba(10,4,7,${alpha})`);}
+    else if(isMono){g.addColorStop(0,`rgba(234,239,255,${alpha*.92})`);g.addColorStop(1,`rgba(214,222,247,${alpha*.9})`);}
     else if(isP){g.addColorStop(0,`rgba(242,248,255,${alpha})`);g.addColorStop(1,`rgba(222,235,250,${alpha})`);}
     else{g.addColorStop(0,`rgba(255,255,255,${alpha})`);g.addColorStop(1,`rgba(250,245,251,${alpha})`);}
-    const testimony=resolveWitchTestimony(line,local);
+    const testimony=resolveCardOverlayTestimony(line,local);
     if(testimony?.shakeX)ctx.translate(testimony.shakeX,0);
     ctx.save();shape();ctx.shadowColor='rgba(36,28,64,.28)';ctx.shadowBlur=22;ctx.shadowOffsetY=4;ctx.fillStyle=g;ctx.fill();ctx.restore();
     // 左缘一条细色带（角色色；证词模式加深底色 10% 并换为 6 px 金色竖线）
     ctx.save();shape();ctx.clip();
-    if(testimony){ctx.fillStyle='rgba(0,0,0,0.10)';ctx.fillRect(left,tabTop,W,bottom-tabTop);ctx.fillStyle=WITCH_UI.gold;ctx.fillRect(left,tabTop,6,bottom-tabTop);}
+    if(testimony){ctx.fillStyle='rgba(0,0,0,0.10)';ctx.fillRect(left,tabTop,W,bottom-tabTop);ctx.fillStyle=CARD_UI.gold;ctx.fillRect(left,tabTop,6,bottom-tabTop);}
     else{ctx.fillStyle=accent;ctx.globalAlpha=.85;ctx.fillRect(left,tabTop,7,bottom-tabTop);}
     ctx.restore();
-    ctx.save();shape();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=accent+'66';ctx.stroke();ctx.restore();
+    ctx.save();shape();ctx.lineWidth=2;ctx.strokeStyle=isYami?'rgba(190,24,48,.85)':'rgba(255,255,255,.95)';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle=accent+'66';ctx.stroke();ctx.restore();
     const star=(cx,cy,r,fill)=>{ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.32:r;ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}ctx.closePath();ctx.fillStyle=fill;ctx.fill();};
     if(showName){
       star(left+38,tabTop+29,15,accent);star(left+54,tabTop+15,6,accent+'aa');
-      ctx.fillStyle=isMono?'#4b4f7a':'#3a3450';ctx.textBaseline='middle';ctx.fillText(name,left+66,tabTop+31);
+      ctx.fillStyle=isYami?'#f1e6e4':isMono?'#4b4f7a':'#3a3450';ctx.textBaseline='middle';ctx.fillText(name,left+66,tabTop+31);
       ctx.fillStyle=accent;for(let x=left+24;x<tabR+slope-4;x+=10){ctx.beginPath();ctx.arc(x,top+6,1.9,0,Math.PI*2);ctx.fill();}
     }
-    ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;ctx.fillStyle=isMono?'#4a4e78':'#36304a';
-    let budget=!full&&project.typewriter&&!stillText?Math.floor(local*20):Infinity;
+    ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=isYami?`800 ${size}px "Noto Serif SC","SimSun",serif`:`600 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;ctx.fillStyle=isYami?'#f6ebe7':isMono?'#4a4e78':'#36304a';
+    let budget=!full&&project.typewriter&&!stillText&&local<cues.at(-1).end?Math.floor(local*20):Infinity;
     const y0=top+(bodyH-rows.length*lh)/2+lh/2+(showName?4:0);
     const hlTerms=testimony?(mode==='original'?testimony.hlJa:testimony.hlZh):null;
-    rows.forEach((row,i)=>{const chars=Array.from(row),display=chars.slice(0,Math.max(0,budget)).join('');budget-=chars.length;if(testimony&&hlTerms?.length)drawWitchTestimonyRow(ctx,display,left+64,y0+i*lh,'left',size,hlTerms,{fillColor:isMono?'#4a4e78':'#36304a',maxWidth:full?maxTextW:undefined});else if(full)ctx.fillText(display,left+64,y0+i*lh,maxTextW);else ctx.fillText(display,left+64,y0+i*lh);});
+    rows.forEach((row,i)=>{const chars=Array.from(row),display=chars.slice(0,Math.max(0,budget)).join('');budget-=chars.length;if(testimony&&hlTerms?.length)drawCardOverlayTestimonyRow(ctx,display,left+64,y0+i*lh,'left',size,hlTerms,{fillColor:isMono?'#4a4e78':'#36304a',maxWidth:maxTextW});else ctx.fillText(display,left+64,y0+i*lh,maxTextW);});
     // 右下角“下一句”三角，轻微上下浮动
     const bob=stillText?0:Math.sin(local*4.2)*3;ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(left+W-56,bottom-34+bob);ctx.lineTo(left+W-34,bottom-34+bob);ctx.lineTo(left+W-45,bottom-21+bob);ctx.closePath();ctx.fill();
-    if(testimony&&testimony.strikeProgress>=0)drawWitchTestimonyStrike(ctx,left,top,W,bodyH,testimony.strikeProgress);
+    if(testimony&&testimony.strikeProgress>=0)drawCardOverlayTestimonyStrike(ctx,left,top,W,bodyH,testimony.strikeProgress);
     ctx.restore();
   }
   async drawGalCaption(project,line,color,character,local,stillText,scene=null){
@@ -4013,10 +4958,10 @@ export class Stage {
     const source=captionAt(line,local,stillText,mode==='original'?'original':'zh'),rows=captionRows(source,style.maxChars),small=Math.round(size*.54);
     ctx.save();ctx.font=`700 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;
     const jp=mode==='bilingual'?captionRows(captionAt(line,local,stillText,'original'),20):[],w=Math.min(1768,Math.max(420,...rows.map(r=>ctx.measureText(r).width+64),...jp.map(r=>Array.from(r).length*small+64))),h=rows.length*lh+36+jp.length*small*1.35,left=(1920-w)/2,top=1080-Number(style.bottomMargin??24)-h;
-    const testimony=resolveWitchTestimony(line,local);
+    const testimony=resolveCardOverlayTestimony(line,local);
     if(testimony?.shakeX)ctx.translate(testimony.shakeX,0);
     const g=ctx.createLinearGradient(0,top,0,top+h);g.addColorStop(0,captionColor(color,line.speaker));g.addColorStop(1,'#182136');
-    ctx.globalAlpha=boxAlpha;panel(ctx,left,top,w,h,g,22);if(testimony)drawWitchTestimonyBoxDecor(ctx,left,top,w,h,22);ctx.strokeStyle=!showBadge||isMonologue?'#b8d4ff':color;ctx.lineWidth=isMonologue?2.4:2;ctx.stroke();ctx.globalAlpha=1;
+    ctx.globalAlpha=boxAlpha;panel(ctx,left,top,w,h,g,22);if(testimony)drawCardOverlayTestimonyBoxDecor(ctx,left,top,w,h,22);ctx.strokeStyle=!showBadge||isMonologue?'#b8d4ff':color;ctx.lineWidth=isMonologue?2.4:2;ctx.stroke();ctx.globalAlpha=1;
     if(showBadge){
       const x=Math.max(76,left),y=top-82,portrait=76,npcName={believer:'信徒',nurse:'护士',anchor:'主播',narrator:'旁白'}[line.speaker],name=(character?.nameZh||line.speakerNameZh||(line.speaker==='producer'?'制作人':line.speaker==='president'?'天井努':npcName||line.speaker))+(line.monologue&&line.monologue!=='False'&&line.speaker!=='narrator'?'（心声）':''),group=character?.group||(npcName||line.speakerNameZh?'':'283 事务所');/* 2026-11-22 路人名牌中文、无事务所组别 */
       ctx.font='700 24px "Microsoft YaHei","Yu Gothic",sans-serif';const nameWidth=ctx.measureText('✦ '+name).width;
@@ -4024,9 +4969,18 @@ export class Stage {
       ctx.save();panel(ctx,x,y,portrait,portrait,'#24304a',8);ctx.clip();
       const a=this.actors.get(line.speaker);
       let im=null;
-      if(character?.avatar)try{im=await image(character.avatar);}catch(error){this.onWarning(error.message);}
-      if(im)cover(ctx,im,x,y,portrait,portrait);
-      else{
+      if(line.speakerAvatarUrl)try{
+        im=await image(line.speakerAvatarUrl);
+        if(im){
+          const backing=ctx.createLinearGradient(x,y,x+portrait,y+portrait);backing.addColorStop(0,'#2a2240');backing.addColorStop(1,'#3e325c');
+          ctx.fillStyle=backing;ctx.fillRect(x,y,portrait,portrait);
+          const pad=4,box=portrait-pad*2,s=Math.min(box/im.width,box/im.height),dw=im.width*s,dh=im.height*s;
+          ctx.drawImage(im,x+(portrait-dw)/2,y+(portrait-dh)/2,dw,dh);
+        }
+      }catch(error){this.onWarning(error.message);}
+      if(!im&&character?.avatar)try{im=await image(character.avatar);}catch(error){this.onWarning(error.message);}
+      if(im&&!line.speakerAvatarUrl)cover(ctx,im,x,y,portrait,portrait);
+      else if(!im){
         const silhouette=this.catalog.silhouettes?.[line.speaker];
         if(silhouette)try{
           im=await image(silhouette.url);
@@ -4035,7 +4989,7 @@ export class Stage {
           const crop=Math.min(im.width,im.height*.48);ctx.filter='brightness(.45) contrast(.8)';
           ctx.drawImage(im,(im.width-crop)/2,0,crop,crop,x,y,portrait,portrait);
         }catch(error){this.onWarning(error.message);}
-        if(!im&&a?.engine?.pose){const r=portraitCrop(a);ctx.drawImage(a.canvas,r.x,r.y,r.size,r.size,x,y,portrait,portrait);}
+        if(!im&&a?.engine?.pose){const r=portraitCrop(a);ctx.drawImage(a.stopFrame??a.canvas,r.x,r.y,r.size,r.size,x,y,portrait,portrait);}
       }
       ctx.restore();
       // 内缩细边和柔光使静态卡面与深色字幕框分离。
@@ -4048,29 +5002,29 @@ export class Stage {
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,size*.095);ctx.strokeStyle='#17151e';ctx.fillStyle='#fff';ctx.font=`700 ${size}px "Microsoft YaHei","Yu Gothic",sans-serif`;
     let budget=project.typewriter&&!stillText?Math.floor(local*20):Infinity;
     const mainTerms=testimony?(mode==='original'?testimony.hlJa:testimony.hlZh):null;
-    rows.forEach((row,i)=>{const display=Array.from(row).slice(0,Math.max(0,budget)).join('');budget-=Array.from(row).length;const y=top+18+lh*(i+.5);if(testimony&&mainTerms?.length)drawWitchTestimonyRow(ctx,display,960,y,'center',size,mainTerms,{strokeWidth:Math.max(4,size*.095),strokeColor:'#17151e',fillColor:'#fff'});else{ctx.strokeText(display,960,y);ctx.fillText(display,960,y);}});
-    ctx.font=`600 ${small}px "Yu Gothic",sans-serif`;ctx.lineWidth=4;jp.forEach((row,i)=>{const y=top+18+rows.length*lh+small*1.35*(i+.5);if(testimony&&testimony.hlJa.length)drawWitchTestimonyRow(ctx,row,960,y,'center',small,testimony.hlJa,{strokeWidth:4,strokeColor:'#17151e',fillColor:'#fff'});else{ctx.strokeText(row,960,y);ctx.fillText(row,960,y);}});
-    if(testimony&&testimony.strikeProgress>=0)drawWitchTestimonyStrike(ctx,left,top,w,h,testimony.strikeProgress);
+    rows.forEach((row,i)=>{const display=Array.from(row).slice(0,Math.max(0,budget)).join('');budget-=Array.from(row).length;const y=top+18+lh*(i+.5);if(testimony&&mainTerms?.length)drawCardOverlayTestimonyRow(ctx,display,960,y,'center',size,mainTerms,{strokeWidth:Math.max(4,size*.095),strokeColor:'#17151e',fillColor:'#fff'});else{ctx.strokeText(display,960,y);ctx.fillText(display,960,y);}});
+    ctx.font=`600 ${small}px "Yu Gothic",sans-serif`;ctx.lineWidth=4;jp.forEach((row,i)=>{const y=top+18+rows.length*lh+small*1.35*(i+.5);if(testimony&&testimony.hlJa.length)drawCardOverlayTestimonyRow(ctx,row,960,y,'center',small,testimony.hlJa,{strokeWidth:4,strokeColor:'#17151e',fillColor:'#fff'});else{ctx.strokeText(row,960,y);ctx.fillText(row,960,y);}});
+    if(testimony&&testimony.strikeProgress>=0)drawCardOverlayTestimonyStrike(ctx,left,top,w,h,testimony.strikeProgress);
     ctx.restore();
   }
   async drawCards(scene,line,time,local,timing,toastEvent=null,project=null,extra=null){
     const ctx=this.ctx;let cinemaActive=false;ctx.save();ctx.textBaseline='alphabetic';
     const isNarcissuu=isNarcissuuTheme(project),narcCfg=isNarcissuu?resolveNarcissuuConfig(project):null;
-    const witchLineDur=Math.max(0.4,Number(line?.duration||3));
-    const witchDim=computeWitchDimAlpha(line,local,witchLineDur);
-    if(witchDim>0.001){
-      ctx.save();ctx.globalAlpha*=witchDim;ctx.fillStyle=WITCH_UI.dim;ctx.fillRect(0,0,CANVAS_W,CANVAS_H);ctx.restore();
+    const cardLineDur=Math.max(0.4,Number(line?.duration||3));
+    const cardDim=computeCardOverlayDimAlpha(line,local,cardLineDur);
+    if(cardDim>0.001){
+      ctx.save();ctx.globalAlpha*=cardDim;ctx.fillStyle=CARD_UI.dim;ctx.fillRect(0,0,CANVAS_W,CANVAS_H);ctx.restore();
     }
     if(line?.card&&typeof line.card==='object'&&line.card.url){
       try{
         const im=await image(line.card.url);
-        if(im)drawWitchCard(ctx,line.card,im,local,witchLineDur,scene,line,extra?.cast||null,extra?.bgPanX||0);
+        if(im)drawOverlayCard(ctx,line.card,im,local,cardLineDur,scene,line,extra?.cast||null,extra?.bgPanX||0);
       }catch(error){this.onWarning(error.message);}
     }
     if(line?.trialTitle&&typeof line.trialTitle==='object'){
-      drawWitchTrialTitle(ctx,line.trialTitle,local);
+      drawCardOverlayTrialTitle(ctx,line.trialTitle,local);
     }
-    if(line.prop&&(!isNarcissuu||narcCfg.stage.propOverlayEnabled||line.shot?.type==='insert')){
+    if(line.prop&&!extra?.itemPlan?.active&&(!isNarcissuu||narcCfg.stage.propOverlayEnabled||line.shot?.type==='insert')){
       const p=typeof line.prop==='string'?{url:line.prop}:line.prop;
       const start=Math.max(0,Number(p.start??.15)),lineDur=Math.max(1.2,Number(line.duration||4)),duration=Number(p.duration??2.8);
       const activeDur=p.persist===true?lineDur-start:Math.min(Math.max(.8,duration),Math.max(.8,lineDur-start-.12));
@@ -4089,7 +5043,9 @@ export class Stage {
     if(line.coverCard){drawCoverCard(ctx,line.coverCard,local,Number(line.duration||3));cinemaActive=true;}
     if(line.disclaimerCard){drawDisclaimerCard(ctx,line.disclaimerCard,local);cinemaActive=true;}
     if(line.narrationCard){drawNarrationCard(ctx,line.narrationCard,local,Number(line.duration||3));cinemaActive=true;}
-    if(scene.placeTag&&(!isNarcissuu||scene.placeTag.style==='clock_glass'))drawPlaceTag(ctx,scene,timing,time);
+    if(scene.placeTag&&(!isNarcissuu||scene.placeTag.style==='clock_glass')){
+      drawPlaceTag(ctx,scene,timing,time);
+    }
     if(line.noticeCard){const c=typeof line.noticeCard==='string'?{text:line.noticeCard}:line.noticeCard;panel(ctx,310,100,1300,560,'rgba(241,245,252,.96)',22);labelRows(ctx,c.title||'观前提醒',370,175,1180,44,'#30374e',1);if(c.url)try{const im=await image(c.url);ctx.save();rounded(ctx,370,210,400,390,12);ctx.clip();cover(ctx,im,370,210,400,390);ctx.restore();}catch(error){this.onWarning(error.message);}labelRows(ctx,c.text,c.url?810:370,255,c.url?730:1180,32,'#39435e',8);}
     if(line.phoneChat){const p=typeof line.phoneChat==='string'?{messages:[line.phoneChat]}:Array.isArray(line.phoneChat)?{messages:line.phoneChat}:line.phoneChat;panel(ctx,1170,60,650,620,'#eaf0f9f5',28);labelRows(ctx,p.title||'消息',1210,118,570,30,'#35445d',1);let y=160;for(const m of (p.messages||[]).slice(-5)){const msg=typeof m==='string'?{text:m}:m,rows=wrap(ctx,msg.text||'',420),h=Math.min(3,rows.length)*38+36;if(y+h>650)break;const x=msg.side==='right'?1310:1200;panel(ctx,x,y,470,h,msg.side==='right'?'#b8dec9':'#fff',16);labelRows(ctx,(msg.name?msg.name+'：':'')+(msg.text||''),x+18,y+35,434,25,'#2e3b50',3);y+=h+16;}}
     const toast=toastEvent?.value,elapsed=toastEvent?time-toastEvent.start:0;
@@ -4148,26 +5104,34 @@ export class Stage {
   drawReferenceCaption(project,line,color,name,local,stillText){
     const ctx=this.ctx,style=project.dialogueStyle||{},mode=style.mode||'zh',size=Math.max(32,Math.min(100,Number(style.fontSize||64))),lineHeight=size*1.24,paddingX=32,paddingY=18;
     const source=captionAt(line,local,stillText,mode==='original'?'original':'zh');
-    const testimony=resolveWitchTestimony(line,local);
+    const testimony=resolveCardOverlayTestimony(line,local);
     ctx.save();
     if(testimony?.shakeX)ctx.translate(testimony.shakeX,0);
     ctx.font=`700 ${size}px "Microsoft YaHei", "Yu Gothic", sans-serif`;
     const shown=[source],jpShown=[];let measured=ctx.measureText(source).width;
     const smallSize=Math.max(26,Math.round(size*.54));
     const w=Math.min(1768,Math.max(160,measured+paddingX*2)),h=shown.length*lineHeight+jpShown.length*(smallSize*1.3)+paddingY*2,left=(1920-w)/2,top=1080-Number(style.bottomMargin??24)-h;
-    ctx.save();ctx.globalAlpha=Number(style.opacity??.95);ctx.fillStyle=/^#[a-f0-9]{6}$/i.test(style.boxColor||'')?style.boxColor:captionColor(color,line.speaker);rounded(ctx,left,top,w,h,20);ctx.fill();if(testimony)drawWitchTestimonyBoxDecor(ctx,left,top,w,h,20);ctx.restore();
+    ctx.save();ctx.globalAlpha=Number(style.opacity??.95);ctx.fillStyle=/^#[a-f0-9]{6}$/i.test(style.boxColor||'')?style.boxColor:captionColor(color,line.speaker);rounded(ctx,left,top,w,h,20);ctx.fill();if(testimony)drawCardOverlayTestimonyBoxDecor(ctx,left,top,w,h,20);ctx.restore();
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,size*.095);ctx.strokeStyle='#17151e';ctx.fillStyle='#ffffff';ctx.font=`700 ${size}px "Microsoft YaHei", "Yu Gothic", sans-serif`;
     let budget=project.typewriter&&!stillText?Math.floor(local*20):Infinity;
     const hlTerms=testimony?(mode==='original'?testimony.hlJa:testimony.hlZh):null;
-    shown.forEach((row,i)=>{const s=row.slice(0,Math.max(0,budget));budget-=row.length;const y=top+paddingY+lineHeight*(i+.5);if(testimony&&hlTerms?.length)drawWitchTestimonyRow(ctx,s,960,y,'center',size,hlTerms,{strokeWidth:Math.max(4,size*.095),strokeColor:'#17151e',fillColor:'#ffffff'});else{ctx.strokeText(s,960,y);ctx.fillText(s,960,y);}});
+    shown.forEach((row,i)=>{const s=row.slice(0,Math.max(0,budget));budget-=row.length;const y=top+paddingY+lineHeight*(i+.5);if(testimony&&hlTerms?.length)drawCardOverlayTestimonyRow(ctx,s,960,y,'center',size,hlTerms,{strokeWidth:Math.max(4,size*.095),strokeColor:'#17151e',fillColor:'#ffffff'});else{ctx.strokeText(s,960,y);ctx.fillText(s,960,y);}});
     ctx.font=`600 ${smallSize}px "Yu Gothic", sans-serif`;ctx.lineWidth=4;
-    jpShown.forEach((row,i)=>{const y=top+paddingY+shown.length*lineHeight+(smallSize*1.3)*(i+.5);if(testimony&&testimony.hlJa.length)drawWitchTestimonyRow(ctx,row,960,y,'center',smallSize,testimony.hlJa,{strokeWidth:4,strokeColor:'#17151e',fillColor:'#ffffff'});else{ctx.strokeText(row,960,y);ctx.fillText(row,960,y);}});
-    if(testimony&&testimony.strikeProgress>=0)drawWitchTestimonyStrike(ctx,left,top,w,h,testimony.strikeProgress);
+    jpShown.forEach((row,i)=>{const y=top+paddingY+shown.length*lineHeight+(smallSize*1.3)*(i+.5);if(testimony&&testimony.hlJa.length)drawCardOverlayTestimonyRow(ctx,row,960,y,'center',smallSize,testimony.hlJa,{strokeWidth:4,strokeColor:'#17151e',fillColor:'#ffffff'});else{ctx.strokeText(row,960,y);ctx.fillText(row,960,y);}});
+    if(testimony&&testimony.strikeProgress>=0)drawCardOverlayTestimonyStrike(ctx,left,top,w,h,testimony.strikeProgress);
     ctx.restore();
     ctx.textAlign='left';ctx.textBaseline='alphabetic';
   }
   transition(type,progress,options={}){
     const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,p=Math.min(1,progress),old=this.previousFrame;
+    if (cinemaDurations.has(type)) {
+      return loadCinemaFx().then(fx => {
+        ctx.save();
+        ctx.scale(w / CANVAS_W, h / CANVAS_H);
+        fx.drawCinemaTransition(ctx, old, type, p);
+        ctx.restore();
+      });
+    }
     ctx.save();
     if(type==='eyelid_open'||type==='clock_wipe'){
       ctx.scale(w/CANVAS_W,h/CANVAS_H);

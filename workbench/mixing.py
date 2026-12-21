@@ -33,7 +33,7 @@ def effect_scene(scene,entries,duration,output):
     for event in events:
         at, volume, maximum = event['time'] - start, event['volume'], event.get('maxSeconds')
         prepared={'previewUrl':event['url']} if event.get('voiceless') else normalize(event['url'],'se');path=asset_path(prepared['previewUrl']);length=min(probe_audio(path),duration-at,float(maximum) if maximum else duration)
-        inputs+=['-i',str(path)];n=len(labels);filters.append(f'[{n}:a]atrim=duration={length},asetpts=PTS-STARTPTS,volume={volume},afade=t=in:d=0.004,afade=t=out:st={max(0,length-.06)}:d={min(.06,length)},adelay={round(at*1000)}:all=1[f{n}]');labels.append(f'[f{n}]')
+        fi=min(float(event.get('fadeIn',.004)),length/2);fo=min(float(event.get('fadeOut',.06)),length);inputs+=['-i',str(path)];n=len(labels);filters.append(f'[{n}:a]atrim=duration={length},asetpts=PTS-STARTPTS,volume={volume},afade=t=in:d={fi},afade=t=out:st={max(0,length-fo)}:d={fo},adelay={round(at*1000)}:all=1[f{n}]');labels.append(f'[f{n}]')
     filters.append(''.join(labels)+f'amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0,atrim=duration={duration}[out]')
     run(['ffmpeg','-y','-v','error',*inputs,'-filter_complex',';'.join(filters),'-map','[out]','-ar','48000','-ac','2',str(output)],capture_output=True)
 

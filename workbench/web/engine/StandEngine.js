@@ -1,7 +1,7 @@
 // Adapted from eidolon-sc (https://github.com/Sallyn0225/eidolon-sc), frontend/src/components/conversations/stand/StandEngine.ts
 // Copyright (C) ZHOU QIAOFEI and the eidolon-sc contributors.
 // Licensed under the GNU AGPL v3.0 or later; see LICENSE.txt in this folder and THIRD_PARTY_NOTICES.md.
-// Modified 2026-11 for kaibun-director: TypeScript to a browser JavaScript module, wired to the stage timeline.
+// Modified 2026-11: TypeScript to a browser JavaScript module, wired to the stage timeline.
 import { CALM, pickAnimations } from "./standAnimations.js";
 import { FrameGate, MAX_PIXEL_RATIO, pixelRatio } from "./standFrames.js";
 /** 取景的高度，占身体的比例（全身另算，见 `aim`）。 */

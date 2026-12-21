@@ -2,18 +2,16 @@
 from pathlib import Path
 import hashlib
 import io
-import sys
 
 import numpy as np
 import soundfile as sf
 
 import audio_tools
+import breath
 import breathing_rhythm as br
 import core
 import fish_segments
 import music
-
-import breath
 
 AUDIO = core.WORK / "audio"
 WORDS = core.WORK / "fish-v10" / "words"

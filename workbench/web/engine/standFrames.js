@@ -1,7 +1,7 @@
 // Adapted from eidolon-sc (https://github.com/Sallyn0225/eidolon-sc), frontend/src/lib/standFrames.ts
 // Copyright (C) ZHOU QIAOFEI and the eidolon-sc contributors.
 // Licensed under the GNU AGPL v3.0 or later; see LICENSE.txt in this folder and THIRD_PARTY_NOTICES.md.
-// Modified 2026-11 for kaibun-director: TypeScript to a browser JavaScript module, wired to the stage timeline.
+// Modified 2026-11: TypeScript to a browser JavaScript module, wired to the stage timeline.
 // How often and how sharply the stand is drawn (spec「渲染」): measured on a phone, 60 frames
 // a second and a pixel ratio of at most 2 look as good as more and cost less battery.
 /** The most frames a second the stand is drawn, whatever the display's refresh rate. */

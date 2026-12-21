@@ -39,6 +39,7 @@ def resolve_speaker(value):
                             'nurse': ('护士', '看護師', 'nurse'),
                             'anchor': ('电视主播', '主播', 'アナウンサー', 'anchor'),
                             'judge_owl': ('霍霍判官', 'ホーホ判事', 'judge_owl'),
+                            'robin': ('罗宾', 'ロビン', 'robin'),
                             'mob_male': ('路人男', '男路人', '男子路人', '路人甲', 'mob_male'),
                             'mob_female': ('路人女', '女路人', '女子路人', '路人乙', 'mob_female'),
                             'staff_male': ('男工作人员', '工作人员男', '工作人员', '导播', '摄影师', '场务', 'staff_male'),

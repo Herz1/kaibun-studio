@@ -1,4 +1,4 @@
-"""Fish's free model only. Secrets stay in server memory, sourced from eidolon-sc."""
+"""Fish's free model only. Load credentials into server memory only."""
 from __future__ import annotations
 import hashlib
 import os
@@ -30,7 +30,7 @@ def api_key():
     if value:
         return value, 'environment'
     # Read only this credential; do not import the other project's entire environment.
-    for path, label in [(ROOT / '.env', 'studio/.env'), (SOURCE / '.env', 'eidolon-sc/.env')]:
+    for path, label in [(ROOT / '.env', 'workbench/.env'), (SOURCE / '.env', 'external .env')]:
         if not path.is_file():
             continue
         for line in path.read_text('utf-8-sig').splitlines():
@@ -43,7 +43,7 @@ def api_key():
                 continue
             if parts and parts[0]:
                 return parts[0], label
-    raise ValueError('没有找到 Fish Audio Key，请检查 eidolon-sc 的 FISH_AUDIO_API_KEY')
+    raise ValueError('没有找到 Fish Audio Key，请检查环境变量或本地 .env 中的 FISH_AUDIO_API_KEY')
 
 
 def voice_ids():
@@ -99,7 +99,7 @@ def status():
 
 
 def pronunciation_dictionary(character=None):
-    """eidolon-sc 读音表 + 角色口头禅与重音纠错词典（汉字/假名双键匹配）。"""
+    """外部读音表 + 角色口头禅与重音纠错词典（汉字/假名双键匹配）。"""
     try:
         import tomllib
     except ImportError:
@@ -147,7 +147,7 @@ def request_audio(text, character, prosody=None, temperature=None, top_p=None, *
     reference = None if use_refs else voice_ids().get(character)
     if not use_refs and not reference:
         raise ValueError('所选角色没有 Fish 音色映射，请选择其他音色')
-    # Never read FISH_AUDIO_MODEL: that setting may select a paid model in eidolon-sc.
+    # Never read FISH_AUDIO_MODEL: that setting may select a paid model in the external configuration.
     body = {'text': text, 'format': 'wav', 'sample_rate': 44100, 'latency': 'normal',
             'chunk_length': int(chunk_length), 'normalize': bool(normalize), 'language': 'ja'}
     if use_refs:
@@ -184,10 +184,10 @@ def request_audio(text, character, prosody=None, temperature=None, top_p=None, *
         body['pronunciation_dictionary'] = dictionary
     if use_refs:
         import msgpack
-        headers = {'Authorization': 'Bearer ' + key, 'model': FISH_MODEL, 'Content-Type': 'application/msgpack'}
+        headers = {'Authorization': ' '.join(('Bearer', key)), 'model': FISH_MODEL, 'Content-Type': 'application/msgpack'}
         req_kwargs = {'data': msgpack.packb(body)}
     else:
-        headers = {'Authorization': 'Bearer ' + key, 'model': FISH_MODEL, 'Content-Type': 'application/json'}
+        headers = {'Authorization': ' '.join(('Bearer', key)), 'model': FISH_MODEL, 'Content-Type': 'application/json'}
         req_kwargs = {'json': body}
     for attempt in range(3):
         try:

@@ -1,4 +1,4 @@
-# 怪文书制作流程 v5
+# 怪文书制作流程 v5.3 剧场级全流程手册
 
 从一句梗到成片。门槛分两种：**硬门槛**不过就不往下走；**对标指标**用来量，偏离了要说得出理由。
 
@@ -13,6 +13,10 @@
 | 7 | 样片 | 1–2 场 | 人来定 |
 | 8 | 全片 | mp4 | 成片质检通过 |
 | 9 | 片尾和交付 | 拼接版、封面、简介 | 人来定 |
+
+## 开始制作
+
+从[剧场起步包](../templates/film-kit-starter/README.md)复制一份本地工程。下列命令在 `workbench/` 执行。先确认素材来源、授权范围与声音使用许可。初次试装用 `python -B gws.py assets init` 建立本地库，已有外部库的用户请先看[接入说明](../workbench/docs/assets-guide.md)。
 
 ## 台本
 
@@ -55,6 +59,21 @@
 - 「……」不送进语音模型，它会被念成哼声。停顿靠后期的静音。
 - 自检能查错读和漏读，查不出情绪对不对。高光句录三条，人来挑。
 
+录音前跑 `python -B gws.py score --script work/my-film/script.kbs.txt`。按[语气指南](../templates/script-prompts/tts-caption-prompt.md)准备日语 caption。约 44 字以上优先按语义拆录，逐段校对中文。裁掉冗余静音时可从 −30 dB 门限和 0.12 秒尾音余量试起。段间换气全部放在前句 postGap，后句 preGap 为零。普通同人连句另留至少 0.48 秒 preGap，净静音约 1.48–1.68 秒。
+
+## 清单装配与画面
+
+```powershell
+python -B -m film_kit build work/my-film/film.toml --dry-run
+python -B -m film_kit build work/my-film/film.toml --out-id my-film
+python -B gws.py precheck my-film
+```
+
+1. 按台本顺序填 range，用 frames.through 控制站位，用 outfits 或单句 spriteByRole 换装。片头封面和须知独立成场。角色移动用 autoCastSlide。开启 strictLipSync、silentLineReaction 和 ENZA 的 noMidSplit。
+2. 装配器先排呼吸与场间停顿，再拆分长句、排镜头、绑定道具。核实 `-a/-b` 语义、报告里的 manual 和 dropped。更新素材后重新执行 core、舞台、道具与换气检查。不要在检查后补插弹窗。
+3. 依照[道具指南](../templates/cg-and-props/prop-display-guide.md)检查三模式零遮挡。focus 退人读字，split 保留单人反应且与道具交集为零，cinematic_cg 只在 CG 内展示。跨句共用单一时间轴，推镜不能在句界倒退。逐镜核对字幕顶边、手发和曲名提示。
+4. 依照[CG 简报](../templates/cg-and-props/cg-art-brief.template.md)独立挑选两稿，200% 看手脚，底部留 20% 字幕安全区。
+
 ## 导演
 
 - **镜头**：默认是说话人加制作人的双人镜头，压暗不说话的人，场首给一次全景。情绪顶点才推近。
@@ -64,7 +83,26 @@
 
 网页版的「导演」页按这些规则自动排好，每一句都能改。
 
+## 停乐、混音与片尾
+
+常规换曲先淡出 1.2 秒、留白 1 秒、再淡入 0.3 秒。转折前用 `musicMuted=true` 硬停，给干声 4–15 秒再进新曲。静态床音先比人声低约 13.5 dB，关闭侧链或把压缩控制在 1.5 dB 内。实际听辨小声对白、尾音和切口，检查耳机与外放。
+
+在清单顶层给 `edSequence` 指定[片尾 JSON](../templates/film-kit-starter/ed-sequence.example.json)。空台词场使用独立时长，keys 推拉和前景层采用不同速度，lyricBox 与 lyricZh 分开排双语，motes 不遮字。胶片条结束后压暗画面展示 Staff。逐镜核对溶解重叠、最后一帧和乐曲尾音。
+
+## 观众视角六条终审红线
+
+1. 室内不飘雨雪或落叶。窗外雨声、玻璃水痕和室内光影分层处理。
+2. 须知优先用静帧举牌，牌边手指自然，文字避手，清空 cast，关闭额外立绘。
+3. 同场换地点立即换背景或拆场，门口、走廊和室内的切点跟动作一致。
+4. 核对人物到场、离场、私聊和本音切换。卧床、昏迷或未在场的人不能站在画面里。
+5. 情绪逆转前停掉原曲。伤痛、告别等段落不能继续播放轻快配乐。
+6. 逐段听日文、读中文，语义和字幕框一一对应，排除残留假名和句首孤立标点。
+
+重大时空特效另查 `holdPerformance=true`，让画面、立绘和推镜同步冻结，台词字幕暂停，负偏移音效与特效同时开始。抽查每句中点、CG 最大推镜、道具进稳退和每次停乐。样片通过后再渲全片。
+
 ## 验收
+
+运行 `python -B gws.py media-qa outputs/my-film.mp4`，结合实际播放复核。
 
 1. 台本体检没有必改项。
 2. 工程检查没有 error，警告逐条看过。

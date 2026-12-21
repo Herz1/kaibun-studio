@@ -5,7 +5,7 @@
    `reference-sound-analysis.md` 证实自动瞬态检测误检率高达 46.7%–96.7%，宁缺毋滥）；
 2. 剧情篇专属转场提示：大场次切换气泡音锚在标题后静音隙与转场起点，绝不锚新场首句起音；
 3. 28 人合集默认零转场音：严守 N3 §4.2 铁律，除非显式开启 allow_ensemble_finale 且处于末场爆点，否则返回空；
-4. 全部音效必须来自本机 `studio/library/sounds.json` 且本地文件真实存在，绝不发起网络请求。
+4. 全部音效必须来自本机 `library/sounds.json` 且本地文件真实存在，绝不发起网络请求。
 """
 from __future__ import annotations
 

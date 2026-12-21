@@ -14,6 +14,31 @@ from kbs import api
 
 
 class EndpointTest(unittest.TestCase):
+    def test_public_stage_assets(self):
+        with ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as service, \
+                patch.dict(server.CONFIG, port=service.server_port):
+            worker = threading.Thread(target=service.serve_forever, daemon=True)
+            worker.start()
+            try:
+                paths = ['/cinema_fx.js', '/heist_fx.js', '/mirai_fx.js', '/ruby_fx.js',
+                         '/camellia-ed.js', '/narcissuu-theme.js', '/chain/chain-phone.js',
+                         '/assets/ui/emblem-wing.png', '/assets/ui/stage-placeholder.jpg']
+                blocked = ['/assets/ui/README.md', '/assets/ui/%2e%2e/other.png',
+                           '/assets/ui/%5cother.jpg', '/unknown.js', '/media/unknown/other.png']
+                for path in paths + blocked:
+                    with self.subTest(path=path):
+                        conn = http.client.HTTPConnection('127.0.0.1', service.server_port, timeout=5)
+                        try:
+                            conn.request('GET', path)
+                            response = conn.getresponse()
+                            self.assertIn(response.status, (200,) if path in paths else (400, 404))
+                            self.assertTrue(response.read())
+                        finally:
+                            conn.close()
+            finally:
+                service.shutdown()
+                worker.join()
+
     def test_http_lifecycle(self):
         identity = 'zz-http'
         query = '?id=' + identity

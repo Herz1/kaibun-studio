@@ -121,6 +121,11 @@ def expand(project, rec, gaps, report, anchors=None):
             jp = japanese(old["text"], [p["text"] for p in parts])
             zh, manual = chinese(jp, old["translation"])
             proposed = zh
+            if any("translation" in part for part in parts):
+                exact = [part.get("translation") for part in parts]
+                if not all(isinstance(z, str) and z.strip() for z in exact) or "".join(exact) != old["translation"]:
+                    raise ValueError(f"{lid} 分段译文与原稿不一致")
+                zh, manual = exact, True
             if lid in (anchors or {}):
                 anchor = anchors[lid]
                 if len(parts) != 2 or old["translation"].count(anchor) != 1:

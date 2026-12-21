@@ -75,6 +75,21 @@ class AssetsSetupTests(unittest.TestCase):
         self.assertEqual(again["createdDirs"], [])
         self.assertEqual(again["createdFiles"], [])
 
+    def test_bundled_defaults_are_local_and_non_destructive(self):
+        import shutil
+        shutil.copytree(ROOT.parent / "assets", self.base / "assets")
+        lib = self.wb / "library"
+        assets_setup.init_workspace(self.wb)
+        entries = json.loads((lib / "silhouettes.json").read_text("utf-8"))
+        self.assertEqual(set(entries), {"producer", "president", "nurse"})
+        for entry in entries.values():
+            self.assertTrue((lib / entry["url"].removeprefix("/media/library/")).is_file())
+        self.assertEqual(len(list((lib / "acting-presets").glob("*.json"))), 5)
+        target = lib / "acting-presets/mano.json"
+        target.write_text("{}")
+        self.assertEqual(assets_setup.init_workspace(self.wb)["createdFiles"], [])
+        self.assertEqual(target.read_text(), "{}")
+
     def test_resolve_source_accepts_root_studio_and_library(self):
         repo_root = self.base / "repo-wrapper"
         (repo_root / "studio" / "library" / "backgrounds").mkdir(parents=True)

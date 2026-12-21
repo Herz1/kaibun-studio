@@ -455,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_imp = sub.add_parser('import', help='一键导入 .kbs.txt 到 v11 导演台并编译')
     p_imp.add_argument('file', help='轻标记台本路径')
-    p_imp.add_argument('--id', required=True, help='新作品 ID（如 zz-mano-umbrella-v1）')
+    p_imp.add_argument('--id', required=True, help='新作品 ID（如 morning-letter）')
     p_imp.add_argument('--engine', choices=['irodori', 'fish', 'edge'], default='irodori')
     p_imp.add_argument('--preset', choices=['cinema-pure', 'adv-283', 'ensemble-28'],
                        help='覆盖台本预设，未指定时沿用台本或默认 cinema-pure')

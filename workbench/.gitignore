@@ -46,3 +46,8 @@ Thumbs.db
 *.gif
 *.skel
 *.atlas
+!/web/assets/ui/*.png
+!/web/assets/ui/*.jpg
+/voice/cloud-gpu/work/
+/voice/local/work/
+/voice/local/library/

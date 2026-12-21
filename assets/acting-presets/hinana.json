@@ -1,0 +1,168 @@
+{
+  "character": "hinana",
+  "outfit": "stand/1030230010",
+  "presets": {
+    "calm": [
+      {
+        "id": "hinana_calm_1",
+        "body": "wait",
+        "face": "face_wait",
+        "poseGroup": "stand_base",
+        "note": "轻松随性的标准待机"
+      },
+      {
+        "id": "hinana_calm_2",
+        "body": "wait1",
+        "face": "face_wait",
+        "poseGroup": "stand_relaxed",
+        "note": "悠然轻快的另一档站姿"
+      },
+      {
+        "id": "hinana_calm_3",
+        "body": "wait2",
+        "face": "face_smile",
+        "poseGroup": "stand_breezy",
+        "note": "平时也带着淡淡笑意的雏菜式常态"
+      }
+    ],
+    "happy": [
+      {
+        "id": "hinana_happy_1",
+        "body": "smile1",
+        "face": "face_smile",
+        "poseGroup": "smile_breezy",
+        "note": "招牌轻松笑颜"
+      },
+      {
+        "id": "hinana_happy_2",
+        "body": "smile2",
+        "face": "face_smile",
+        "poseGroup": "smile_bright",
+        "note": "更雀跃明快的幸福笑容"
+      },
+      {
+        "id": "hinana_happy_3",
+        "body": "yes",
+        "face": "face_smile",
+        "poseGroup": "agree_happy",
+        "note": "爽快点头赞同，自带欢快感"
+      }
+    ],
+    "shy": [
+      {
+        "id": "hinana_shy_1",
+        "body": "wait3",
+        "face": "face_shy",
+        "poseGroup": "shy_tease",
+        "note": "轻快带点撒娇感的脸红（骨架无 shy 身体，按动画名推测）"
+      },
+      {
+        "id": "hinana_shy_2",
+        "body": "smile1",
+        "face": "face_shy",
+        "poseGroup": "shy_smile",
+        "note": "含笑害羞，贴合雏菜坦率个性"
+      },
+      {
+        "id": "hinana_shy_3",
+        "body": "arm_down_R",
+        "face": "face_shy",
+        "poseGroup": "shy_soft",
+        "note": "稍微收起手势的腼腆反应"
+      }
+    ],
+    "sad": [
+      {
+        "id": "hinana_sad_1",
+        "body": "sad1",
+        "face": "face_sad",
+        "poseGroup": "sad_soft",
+        "note": "难得显露的低落失意"
+      },
+      {
+        "id": "hinana_sad_2",
+        "body": "sad2",
+        "face": "face_sad",
+        "poseGroup": "sad_deep",
+        "note": "较明显的委屈难过"
+      },
+      {
+        "id": "hinana_sad_3",
+        "body": "wait4",
+        "face": "face_close2",
+        "poseGroup": "sad_quiet",
+        "note": "安静闭眼，短暂收敛笑容"
+      }
+    ],
+    "angry": [
+      {
+        "id": "hinana_angry_1",
+        "body": "anger1",
+        "face": "face_anger1",
+        "poseGroup": "anger_pout",
+        "note": "带点任性鼓腮式的小不满"
+      },
+      {
+        "id": "hinana_angry_2",
+        "body": "anger2",
+        "face": "face_anger2",
+        "poseGroup": "anger_firm",
+        "note": "少见的认真较劲态度"
+      },
+      {
+        "id": "hinana_angry_3",
+        "body": "no",
+        "face": "face_anger1",
+        "poseGroup": "reject_breezy",
+        "note": "直率摇头拒绝不喜欢的提议"
+      }
+    ],
+    "thinking": [
+      {
+        "id": "hinana_thinking_1",
+        "body": "wait4",
+        "face": "face_serious",
+        "poseGroup": "think_still",
+        "note": "难得露出认真神色思考（骨架无 think 身体，按动画名推测）"
+      },
+      {
+        "id": "hinana_thinking_2",
+        "body": "wait3",
+        "face": "face_close",
+        "poseGroup": "think_inward",
+        "note": "闭目随性琢磨"
+      },
+      {
+        "id": "hinana_thinking_3",
+        "body": "arm_down_R",
+        "face": "face_wait",
+        "poseGroup": "think_casual",
+        "note": "轻松自然地想事情"
+      }
+    ],
+    "surprised": [
+      {
+        "id": "hinana_surprised_1",
+        "body": "surp1",
+        "face": "blank",
+        "poseGroup": "surp_jolt",
+        "note": "惊讶身体动作并保留其原生表情（骨架无 face_surp，按动画名推测）"
+      },
+      {
+        "id": "hinana_surprised_2",
+        "body": "surp1",
+        "face": "face_serious",
+        "poseGroup": "surp_alert",
+        "note": "意外警觉的诧异反应（骨架无 face_surp，按动画名推测）"
+      }
+    ]
+  },
+  "review": {
+    "by": "claude",
+    "at": "2026-11-28",
+    "method": "看 work/review/presets-<id>.png（0.6 秒帧）",
+    "removed": {
+      "hinana_surprised_3": "wait2 + face_wait 看不出惊讶"
+    }
+  }
+}

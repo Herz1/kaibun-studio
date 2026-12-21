@@ -34,6 +34,7 @@ EXPORT_LOCK = threading.Lock()
 def content_static_path(route):
     """Only these two read-only trees, with resolved path and suffix checks."""
     for prefix, base, suffixes in (
+        ('/assets/ui/', ROOT / 'web/assets/ui', {'.png', '.jpg'}),
         ('/vendor/eventviewer/', WORK / 'vendor/eventviewer',
          {'.html', '.js', '.css', '.json', '.atlas', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ttf', '.woff', '.woff2', '.m4a', '.mp3', '.wav', '.mp4', '.txt', '.md'}),
     ):
@@ -294,6 +295,8 @@ class Handler(BaseHTTPRequestHandler):
             allowed.update({'/theme.css': 'theme.css', '/adv-preview.html': 'adv-preview.html',
                             '/adv-preview.js': 'adv-preview.js', '/adv-adapter.js': 'adv-adapter.js'})
             allowed.update({'/director.html': 'director.html', '/director.js': 'director.js', '/director.css': 'director.css'})  # v11 导演台
+            for module in ('cinema_fx', 'heist_fx', 'mirai_fx', 'ruby_fx', 'camellia-ed', 'narcissuu-theme'):
+                allowed[f'/{module}.js'] = f'{module}.js'
             allowed['/chain/chain-phone.js'] = 'chain/chain-phone.js'  # 2026-11-22 CHAIN 手机（stage.js import）
             if route in allowed:
                 return self.send_file(ROOT / 'web' / allowed[route])

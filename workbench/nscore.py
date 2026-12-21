@@ -1,6 +1,6 @@
 """N 佬（Narcissuu）对标记分卡：从工程 JSON 直接量出节奏、构图、声音指标，对照实测目标。
 
-目标区间取自 text-library/rules/narcissuu-method.md 与 narcissuu-method-detail.md（剧情篇 story / 28 人合集 ensemble28）。
+目标区间见仓库 workflow 手册（剧情篇 story / 28 人合集 ensemble28）。
 只读工程，不改任何文件。动作指标要 node（director_plan.mjs）；语速要 pykakasi（用 irodori venv 跑最全）。
 
     python -B nscore.py <project> [--format story|ensemble28] [--json]
@@ -277,18 +277,27 @@ def score(project, fmt=None, *, motion=True, camera="house"):
 
 
 SCRIPT_KEYS = ("zhCharsMedian", "ellipsisShare", "silentShare", "alternation")
-_KBS = re.compile(r"^([^\s#=/@>*\-][^：:|]{0,24}?)[：:](.+?)\s*\|\|\s*(.+)$")
-_DRAFT = re.compile(r"^\s*(?:[-*]\s*)?\*\*([^*]{1,30}?)\*\*\s*[：:]\s*(.+)$")
+# Bound the name separately. Stage directions can be longer than the dialogue.
+_CUE = r"(?:（[^\n|]*）|\([^\n|]*\))?"
+_KBS = re.compile(r"^([^\s#=/@>*\-][^：:|（(]{0,24}?" + _CUE + r")[：:](.+?)\s*\|\|\s*(.+)$")
+_DRAFT = re.compile(r"^\s*(?:[-*]\s*)?\*\*([^*（(]{1,30}?" + _CUE + r")\*\*\s*[：:]\s*(.+)$")
 _QUOTE = re.compile(r"^\s*>\s*(.+)$")
-_SCENE = re.compile(r"^\s*(?:#{2,3}\s|==\s)")
+_PRODUCTION_HEADING = re.compile(r"^\s*#{1,6}\s*(?:(?:片尾\s*)?ED\s*(?:选曲|制作|工艺)|制作(?:说明|备注|工艺))", re.I)
+_PRODUCTION_LABEL = re.compile(r"^(?:片尾\s*)?(?:ED\s*)?(?:选曲|制作工艺|制作|工艺)(?:说明|备注)?$", re.I)
+_SCENE = re.compile(r"^\s*(?:#{2,3}\s|={2,3}\s)")
 
 
 def parse_script(text):
     """读台本草稿：kbs 轻标记（名（情绪）：日 || 中）或反重力编号稿（**名（情绪）**：日 / > 中）。"""
     rows, scene, pending = [], 0, None
+    production = False
     for raw in text.splitlines():
-        if _SCENE.match(raw):
+        if _SCENE.match(raw) or _PRODUCTION_HEADING.match(raw):
+            production = bool(_PRODUCTION_HEADING.match(raw))
+            pending = None
             scene += 1
+            continue
+        if production:
             continue
         if raw.strip().startswith("//"):
             continue
@@ -299,6 +308,9 @@ def parse_script(text):
             pending = None
             continue
         m = _DRAFT.match(raw)
+        if m and _PRODUCTION_LABEL.fullmatch(m[1].strip()):
+            pending = None
+            continue
         if m and not re.search(r"[【】]|^\d+$", m[1]):
             pending = {"scene": scene, "speaker": re.sub(r"[（(].*", "", m[1]).strip(), "text": m[2].strip(), "translation": ""}
             rows.append(pending)
@@ -306,9 +318,6 @@ def parse_script(text):
         m = _QUOTE.match(raw)
         if m and pending is not None and not pending["translation"]:
             pending["translation"] = m[1].strip()
-    for row in rows:   # 行尾的 [道具:…] 这类导演指令不算字数
-        for key in ("text", "translation"):
-            row[key] = re.sub(r"[\[【](?:道具|手机消息|镜头|景别|留白|音效|停乐|特效|CG)[^\]】]*[\]】]", "", row[key]).strip()
     return rows
 
 

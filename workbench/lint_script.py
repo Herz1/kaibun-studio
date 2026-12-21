@@ -1,4 +1,4 @@
-"""Script linter: checks a bilingual script (.md) against text-library/rules/script-spec.md
+"""Script linter: checks a bilingual script (.md) against the bilingual script conventions
 before any voice is generated. Errors block production; warnings are for the writer.
 
   python -B lint_script.py inputs/<name>/bilingual.md [--json report.json]

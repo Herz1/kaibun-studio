@@ -15,7 +15,7 @@ def build_plan(project):
   if scene['id']=='title-card':base='gal-wa2-komorebi'
   elif not who:base='game-bgm-012' if number==1 else 'gal-mo2-swallow'
   elif who in DEFENSIVE:base='game-bgm-001' if number%2 else 'gal-clannad-tea'
-  elif who in QUIET:base=['gal-shell-lilac','gal-wa2-piano','gal-mahoyo-afternoon'][number%3]
+  elif who in QUIET:base=['gal-shell-lilac','gal-wa2-piano','gal-wa2-komorebi'][number%3]
   else:base='game-bgm-001'
   lines=[l for l in scene['lines'] if l.get('text') and not l.get('lockedAudio')]
   peak=next((l for l in lines if l.get('phase')==1),None)

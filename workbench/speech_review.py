@@ -60,11 +60,44 @@ def transcript_gate(expected,actual,logprob,compression,explicit_vocal=False):
     return {'passed':not reasons,'similarity':round(similarity,3),'threshold':threshold,'reasons':reasons,'edits':edits}
 
 
+def retake_triage(qa):
+    """Keep failed gates intact. Surface ambiguous tails for listening before synthesis."""
+    if qa.get('warning') or qa.get('error') or not isinstance(qa.get('passed'), bool):
+        return 'retry-qa'
+    gate = qa.get('transcriptGate') or {}
+    faults = gate.get('reasons') or []
+    hum = qa.get('unexpectedVocalizations') or []
+    if qa['passed']:
+        return 'keep'
+    if not qa.get('transcript') or not qa.get('wordTimes') or not qa.get('acoustic'):
+        return 'inspect'
+    if qa_hallucination(qa.get('expected',''), qa['transcript']):
+        return 'inspect'
+    if not faults and len(hum) == 1 and hum[0].get('type') == 'trailing-hum':
+        # A compressed ASR word timestamp can end before the last syllables.
+        if (gate.get('similarity') == 1 and hum[0].get('longestSilentGap', 1) < .08
+                and re.search(r'(ございます|ございました|ません|いたします)[。！？]*$',qa['transcript'])):
+            return 'listen-polite-tail'
+    words = qa['wordTimes']
+    if (not hum and faults == ['unwritten-ending-vocal'] and len(words) > 1
+            and gate.get('similarity',0) >= .94 and len(gate.get('edits',[])) == 1):
+        prev, last = words[-2:]
+        if not all(isinstance(w.get(k), (float, int)) for w,k in
+                   ((prev,'end'), (last,'start'), (last,'end'))):
+            return 'inspect'
+        if (re.search(r'(?:なぁ|ねぇ|よぉ|かぁ|ぞぉ|わぁ|だぁ|さぁ)[。！？!?]*$',qa['transcript'])
+                and re.fullmatch(r'[ぁぇぉ][。！？!?]*',last.get('text',''))
+                and 0 <= last['start']-prev['end'] < .06 and 0 < last['end']-last['start'] <= .28):
+            return 'listen-vowel'
+    return 'inspect'
+
+
 def lora_audit(qa, host):
     """Compact result-table form used by lora_film and the mix coordinator."""
     if type(qa.get("passed")) is not bool:
         raise ValueError("missing speech QA decision")
     return {"passed": qa["passed"], "similarity": float(qa.get("similarity") or 0),
+            **({"triage":retake_triage(qa)} if qa.get("warning") or not qa["passed"] else {}),
             "transcript": qa.get("transcript", ""), "qaHost": host,
             "issues": (qa.get("transcriptGate") or {}).get("reasons", [])
                       + [h.get("type") for h in qa.get("unexpectedVocalizations") or []]}

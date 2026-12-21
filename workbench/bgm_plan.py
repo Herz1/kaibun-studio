@@ -18,8 +18,8 @@ OPENING=['comic','daily','cute']   # rotated across branches for variety
 MAX_USES=2;WINDOW=3
 BANNED_LONG_DARK={'ot-8333','ot-7578'}
 ENSEMBLE_PREFERRED={
- 'daily':['game-bgm-001','gal-clannad-tea','gal-mahoyo-afternoon','gal-wa2-komorebi'],
- 'comic':['game-bgm-012','gal-clannad-tea','gal-mahoyo-afternoon'],
+ 'daily':['game-bgm-001','gal-clannad-tea','gal-wa2-komorebi'],
+ 'comic':['game-bgm-012','gal-clannad-tea'],
  'cute':['gal-clannad-tea','game-bgm-001'],
  'sad':['gal-wa2-piano','gal-shell-white-memory','gal-clannad-town','gal-shell-thin-purple','ks-painful-history'],
  'relief':['gal-shell-relief','gal-mo2-rain-clear','gal-clannad-town','ks-comfort'],

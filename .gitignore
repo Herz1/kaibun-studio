@@ -9,7 +9,7 @@ Thumbs.db
 *.key
 *.pem
 
-# 图片、音频和视频不进仓库，README 截图除外
+# 默认忽略媒体，仅放行指定展示文件和原创资源
 *.png
 *.jpg
 *.jpeg
@@ -33,3 +33,9 @@ Thumbs.db
 *.safetensors
 
 !/images/*.jpg
+!/images/*.png
+!/media/demo.mp4
+!/media/demo-poster.jpg
+!/assets/silhouettes/*.png
+!/workbench/web/assets/ui/*.png
+!/workbench/web/assets/ui/*.jpg

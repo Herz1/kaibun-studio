@@ -1,22 +1,32 @@
-# 闪彩怪文书制作台
+# 闪彩怪文书制作台 · Kaibun Studio
 
-写《偶像大师 闪耀色彩》同人「怪文书」短剧的开源制作台：改台本、排演出、听节奏，最后渲染成片。
+写《偶像大师 闪耀色彩》同人「怪文书」短剧与剧场版视频的一站式开源制作台：改台本、做体检、排演出、听节奏、配音装配，一直到 1080p 成片渲染。
 
-### [▶ 打开网页版](https://herz1.github.io/kaibun-studio/)
+### [▶ 打开网页版](https://herz1.github.io/kaibun-studio/) · [🎬 观看 31 秒操作演示](media/demo.mp4) · [📁 制作模板库](templates/README.md) · [🎨 原创素材](assets/README.md)
 
-不用安装、不用登录，台本和素材都只留在你自己的浏览器里。
+不用安装、不用登录，网页版里的台本和素材都只留在你自己的浏览器里。
 
 ![网页版：左边是台本，右边是预览和导演设置，下面是全片时间轴](images/hero.jpg)
 
+---
+
+## 31 秒实机操作演示
+
+> 点击下方预览图观看仓库自带的 [`media/demo.mp4`](media/demo.mp4)（788 KB，完整演示：初稿 0/4 红笔体检 → 点击「一键修」自动拆短句补沉默 → 自动导演与时间轴试听 → 写稿提示词与导出）。
+
+[![观看 Kaibun Studio 31 秒网页版实机演示视频](images/demo-preview.jpg)](media/demo.mp4)
+
 ## 做出来是什么样
 
-同一份示例台本「今晚处理掉冬优子」，在本地工作台里的画面：
+同一份示例台本「今晚处理掉冬优子」，在本地工作台里的渲染画面：
 
 ![四个画面：事务所、走廊两场、黄昏的天台](images/scenes.jpg)
 
-故事是朝日捡到一张便签，上面写着「冬优子，今晚处理掉」。全文在网页版的「打开」菜单里，也在 [`docs/samples/`](docs/samples/panel.kbs.txt)。
+故事是朝日捡到一张便签，上面写着「冬优子，今晚处理掉」。全文在网页版的「打开」菜单里，也在 [`docs/samples/panel.kbs.txt`](docs/samples/panel.kbs.txt)。
 
-## 三步上手
+---
+
+## 网页版三步上手
 
 ### 1. 体检：哪里念不顺，直接标红
 
@@ -24,7 +34,7 @@
 
 ![初稿体检：0/4 达标，每一句下面有红笔批注](images/check.jpg)
 
-点「一键修」，长句会在句号处拆开，中日文一起切；该愣住的地方补一拍沉默。不满意可以撤销。剩下的「……」和换人率要你自己改稿。
+点「一键修」，长句会在句号处拆开，中日文一起切；该愣住的地方补一拍沉默。不满意可以撤销。剩下的「……」和换人率由你按语感微调。
 
 ![一键修之后：句子变短，补上了沉默，2/4 达标](images/fixed.jpg)
 
@@ -40,25 +50,49 @@
 
 还没有台本？在「写稿」页填一句梗，复制提示词，贴给任意 AI，再把结果粘回来体检。网页本身不联网，也不要密钥。
 
-## 本地工作台
+---
 
-[`workbench/`](workbench/README.md) 是完整的本地版：AI 写大纲和台本、逐句配音和自检、分镜、混音、渲染成片。
+## 本地工作台、模板库与原创素材
+
+[`workbench/`](workbench/README.md) 是完整的本地剧场版生产线：AI 写大纲和台本、逐句配音与自检、实时舞台导演、清单装配、混音与 1080p 渲染。
 
 ![本地工作台的导演台：实时舞台、时间轴、插嘴修改和逐句细调](images/director.jpg)
 
-需要 Python、Node.js 和 FFmpeg。立绘、背景、音乐和音色要自己准备，怎么接进来见 [素材指南](workbench/docs/assets-guide.md)。
+### 仓库新增与核心能力一览
 
-从网页版导出「台本（本地工作台用）」，再在 `workbench/` 里导入：
+| 模块 | 位置 | 说明 |
+| --- | --- | --- |
+| **剧场制作模板库** | [`templates/`](templates/README.md) | 开箱即用的 [`film-kit-starter/`](templates/film-kit-starter/README.md)（带注释 `film.toml`、12 句示范双语台本、日语 Caption 与 `edSequence` 站内片尾模板）、写稿/配音/导演提示词、CG 防畸变与道具三模式规范、手机聊天模板 |
+| **原创通用素材** | [`assets/`](assets/README.md) | 原创无版权剪影立绘（制作人/社长/护士）、5 位角色 Spine 动作名预设 JSON、节奏与音乐统计预设，以及 `workbench/web/assets/ui/` 原创晴空棱镜界面图与占位背景 |
+| **配音引擎套件** | [`workbench/voice/`](workbench/voice/README.md) | 支持 **本地 Irodori-TTS v4-Large + LoRA**（6 GB 显存可跑，含去齿音/吸气声压制与热切换）、**云端 Kaggle/Colab GPU 分布式调度**，以及 Fish Audio 备用；改一句只重录该句 |
+| **升级版舞台与特效引擎** | `workbench/web/` | 道具展示三模式零遮挡（`focus` / `split` / `cinematic_cg`）、严格口型 `strictLipSync`、立绘平滑平移 `autoCastSlide`、跨句 CG 推镜、`cinema_fx` / `heist_fx` / `mirai_fx` / `ruby_fx` 特效与站内 `edSequence` 片尾渲染 |
+| **剧场清单装配器** | [`workbench/film_kit/`](workbench/film_kit/README.md) | 通过 `film.toml` 一键完成台本拆段（一段 TTS = 一句一框）、停乐换曲混音、道具门禁与全片工程装配 |
+| **制作流程手册 v5.3** | [`workflow/README.md`](workflow/README.md) | 从选题四问、台本体检门槛到音画多模态终审的完整规范 |
+
+### 快速在本地跑通
+
+需要 Python 3.10+、Node.js 20+ 和 FFmpeg。在 `workbench/` 目录执行：
 
 ```powershell
+# 1. 初始化素材骨架（自动复制仓库自带的原创剪影、演出预设与 UI 占位图）
+python -B gws.py assets init --with-templates
+
+# 2. 若本机已有整理好的素材库，一条命令免复制软链对接（或按需拉取基础包）
+python -B gws.py assets link --from /path/to/your/studio
+# 或从零按需拉取：python -B gws.py assets fetch --all-basic
+
+# 3. 体检台本 / 试跑模板库自带的 12 句起步分镜
+python -B gws.py score --script ../templates/film-kit-starter/script.kbs.txt
+python -B -m film_kit build ../templates/film-kit-starter/film.toml --dry-run --storyboard
+
+# 4. 导入网页版导出的台本并在导演台预览
 python -B gws.py prod import my-story --markup 今晚处理掉冬优子.local.kbs.txt
+python -B server.py --port 7883
 ```
 
-只想在命令行里体检台本：
+详细素材对接与目录规范见 [`workbench/docs/assets-guide.md`](workbench/docs/assets-guide.md)。
 
-```powershell
-python -B nscore.py --script 台本.kbs.txt
-```
+---
 
 ## 台本长这样
 
@@ -71,10 +105,6 @@ python -B nscore.py --script 台本.kbs.txt
 冬優子（惊）: …… || ……
 ```
 
-## 制作流程
-
-[`workflow/`](workflow/README.md) 写了从选题到交付的完整流程，每一步有产出和门槛。网页版和工作台都按它做。
-
 ## 在本地打开网页版
 
 ```powershell
@@ -83,14 +113,14 @@ python -m http.server 8080 -d docs
 
 然后访问 <http://localhost:8080>。没有构建步骤，改 `docs/` 里的文件刷新即可。测试：`node --test test/`（Node.js 20 以上）。
 
-## 素材和截图
+## 素材、演示视频与版权说明
 
-仓库不提供可用的素材：没有立绘、背景、音乐、原声、参考音频、音色模型、音色 ID 或密钥。请只使用你有权使用的素材。
+仓库提供[原创剪影与预设](assets/README.md)、原创 UI 占位图（`workbench/web/assets/ui/`）和[剧场制作模板](templates/README.md)。**不提供任何游戏原始立绘、游戏背景、游戏音乐/音效、原声、参考音频、语音模型权重、音色 ID 或 API 密钥**。请只使用你有权使用的素材。
 
-`images/` 里的截图只用来说明功能。截图中的角色立绘和背景来自《偶像大师 闪耀色彩》，版权归万代南梦宫娱乐，不在本仓库的 AGPL 许可范围内，请不要提取或再分发。
+`images/` 里的截图与 `media/demo.mp4` 仅用来说明功能。截图中出现的角色立绘和背景来自《偶像大师 闪耀色彩》，版权归万代南梦宫娱乐，不在本仓库的 AGPL 许可范围内，请不要提取或再分发。
 
 ## 许可和来源
 
-代码按 [AGPL-3.0-or-later](LICENSE) 发布。立绘渲染部分改自 [eidolon-sc](https://github.com/Sallyn0225/eidolon-sc)，其余来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。节奏指标参考了 B 站 UP 主 Narcissuu 公开作品的实测数字，只有统计结果，不含其素材。
+代码按 [AGPL-3.0-or-later](LICENSE) 发布。立绘渲染部分改自 [eidolon-sc](https://github.com/Sallyn0225/eidolon-sc)，其余来源与同类参考（如 [Kaibun-SC](https://github.com/qwq13243/Kaibun-SC)）见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。节奏指标参考了 B 站 UP 主 Narcissuu 公开作品的实测数字，只有统计结果，不含其素材。
 
-这是非官方的粉丝项目，与万代南梦宫娱乐及《偶像大师》系列权利人无关。角色和名称归各自权利人。
+这是非官方的粉丝开源项目，与万代南梦宫娱乐及《偶像大师》系列权利人无关。角色和名称归各自权利人。

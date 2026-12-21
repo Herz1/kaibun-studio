@@ -101,7 +101,8 @@ class ReviewFindings(unittest.TestCase):
         first.mkdir()
         second.mkdir()
         fish='dotenv-fish-value'
-        (second/'.env').write_text(f'export FISH_AUDIO_API_KEY="{fish}" # comment\n',encoding='utf-8')
+        variable = 'FISH_AUDIO_API_KEY'
+        (second/'.env').write_text(f'export {variable}="{fish}" # comment\n',encoding='utf-8')
         headers=[
             'Authorization: Basic Tk90UmVhbA==',
             'authorization: Token mock-opaque',
@@ -109,7 +110,7 @@ class ReviewFindings(unittest.TestCase):
             "'Proxy-Authorization': 'ApiKey mock-proxy'",
             'Authorization: Digest username="client", response="mock-digest"',
         ]
-        tokens=[fish,'tk-mock-2','environment-secret','sk-'+'X'*20,'AIza'+'A'*33,'unit@example.invalid']
+        tokens=[fish,'tk-mock-2','environment-secret','sk-'+'X'*20,'AIza'+'A'*33,'unit@example.com']
         payload='\n'.join([*headers,*tokens])
         with patch.object(diagnostics,'ROOT',first),patch.object(diagnostics,'SOURCE',second),\
                 patch.dict('os.environ',{'USER_TOKEN_VALUE':'tk-mock-2','EXTRA_SECRET':'environment-secret'},clear=True):

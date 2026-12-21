@@ -1,4 +1,4 @@
-/* Runtime adaptation owned by sc-gws. No vendor file is rewritten. */
+/* Runtime adaptation owned by Kaibun Studio. No vendor file is rewritten. */
 'use strict';
 (() => {
   const origin = new URL(document.baseURI).origin;

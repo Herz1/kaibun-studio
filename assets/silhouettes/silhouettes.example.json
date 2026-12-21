@@ -1,0 +1,38 @@
+{
+  "producer": {
+    "url": "/media/library/silhouettes/producer.png",
+    "width": 1024,
+    "height": 1536,
+    "alphaBounds": [
+      222,
+      7,
+      866,
+      1536
+    ],
+    "name": "制作人"
+  },
+  "president": {
+    "url": "/media/library/silhouettes/president.png",
+    "width": 1024,
+    "height": 1536,
+    "alphaBounds": [
+      176,
+      7,
+      844,
+      1536
+    ],
+    "name": "社长"
+  },
+  "nurse": {
+    "url": "/media/library/silhouettes/nurse.png",
+    "width": 1024,
+    "height": 1536,
+    "alphaBounds": [
+      297,
+      15,
+      726,
+      1531
+    ],
+    "name": "护士"
+  }
+}

@@ -195,7 +195,7 @@ class Downloader:
         if request is None:
             import requests
             self.session = requests.Session()
-            self.session.headers['User-Agent'] = 'SC-GWS-voice-refs/1.0 (serial; interval >= 1.1s)'
+            self.session.headers['User-Agent'] = 'Kaibun-Studio-voice-refs/1.0 (serial; interval >= 1.1s)'
             self.session.mount('https://', requests.adapters.HTTPAdapter(
                 pool_connections=1, pool_maxsize=1, max_retries=0, pool_block=True))
             request = lambda url: self.session.get(url, timeout=(15, 60), allow_redirects=False)

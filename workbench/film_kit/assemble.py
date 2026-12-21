@@ -1,5 +1,6 @@
 """Manifest -> logical lines -> physical lines -> gated studio project."""
 from copy import deepcopy
+import hashlib
 import os
 import re
 import tempfile
@@ -126,7 +127,24 @@ def scenes_from_rows(m, rows, legacy):
             line = dialogue(row, direction, overrides.get(lid, {}))
             default = list(dict.fromkeys([line["speaker"], "producer"])) if not line.get("offscreen") else []
             roles = frame["roles"] if frame else default
-            line["activeCast"] = layout(roles, outfits, direction, legacy)
+            # A line override must reach the renderer's activeCast without changing later lines.
+            local_outfits = line.get("outfits") if not legacy else None
+            line["activeCast"] = layout(roles, {**outfits, **local_outfits} if local_outfits else outfits,
+                                        direction, legacy)
+            # Per-line stills use the same stage slots and validation as Spine.
+            sprites = line.pop("spriteByRole", {})
+            if sprites:
+                if set(sprites) - set(roles):
+                    raise ValueError(f"{lid} 立绘角色不在镜头中")
+                for member in line["activeCast"]:
+                    sprite = sprites.get(member["character"])
+                    if sprite is not None:
+                        if not isinstance(sprite, dict) or not sprite.get("spriteUrl"):
+                            raise ValueError(f"{lid} 缺少静态立绘")
+                        for key in ("spriteUrl", "scale", "x", "y", "flip"):
+                            if key in sprite:
+                                member[key] = sprite[key]
+                        member["staticSprite"] = True
             if frame and frame["through"] in (lid, row.get("num")):
                 frame = next(frames, None)
             lines.append(line)
@@ -173,6 +191,36 @@ def pacing(project, m, facts):
                 last["duration"] = round(last["audioDuration"]+last["postGap"], 3)
 
 
+def reserve_clock_holds(project):
+    """Allocate opt-in clock/worldline transitions before speech, retaining existing breathing gaps."""
+    HOLD_TYPES = ("timestop_in", "timestop_out", "reading_steiner", "time_leap", "nixie_meter",
+                  "heist_date", "heist_choice", "mirai_log")
+    for scene in project["scenes"]:
+        for idx, line in enumerate(scene["lines"]):
+            fx = line.get("fx") or []
+            holds = [f for f in (fx if isinstance(fx, list) else [fx])
+                     if isinstance(f, dict) and f.get("holdPerformance") is True
+                     and f.get("type") in HOLD_TYPES]
+            if not holds:
+                continue
+            if len(holds) != 1:
+                raise ValueError(f"{line['id']} requires a single clock/worldline hold transition")
+            cue = holds[0]
+            seconds = float(cue["dur"])
+            if not 0 < seconds <= 6.5:
+                raise ValueError(f"{line['id']} invalid hold duration: {seconds}")
+            gap = round(float(line.get("preGap", 0)) + seconds, 6)
+            # The player and core both cap preGap at five seconds.
+            if gap > 5:
+                if not idx:
+                    raise ValueError(f"{line['id']} hold transition exceeds the initial 5s gap")
+                prev = scene["lines"][idx-1]
+                prev["postGap"] = round(prev.get("postGap", 0) + gap - 5, 6)
+                prev["duration"] = round(prev["duration"] + gap - 5, 6)
+            line["preGap"] = min(5, gap)
+            cue["at"] = -seconds
+
+
 def bind_cg(project, m, late=False):
     d = m["direction"]
     lines = [l for s in project["scenes"] for l in s["lines"]]
@@ -185,7 +233,7 @@ def bind_cg(project, m, late=False):
         used.update(l["id"] for l in run)
         durations = [l["duration"]+(0 if late else l["preGap"]) for l in run]
         total, cursor = sum(durations), 0.
-        if not late:
+        if not late and not spec.get("keepTiming"):
             run[0]["preGap"] = max(run[0]["preGap"], d.get("cgPre", 1.2))
             last = run[-1]
             if not last.get("silentLine") and d.get("cgPost", .55):
@@ -220,7 +268,7 @@ def shots(project, direction, legacy):
             note = "精准对齐同框角色" if direction.get("layout") == "position" else l.get("actingNotes", "")
             l["shot"] = dict(type={1:"single", 2:"two"}.get(n,"group"), subjects=roles,
                              framing="waist" if n <= 2 else "knees", auto=True, note=note)
-            if l["duration"]+l["preGap"] >= 7.5:
+            if project.get("shotPolicy") != "calm" and l["duration"]+l["preGap"] >= 7.5:
                 l["shot"]["move"] = dict(kind="push", amount=.035)
 
 
@@ -279,6 +327,63 @@ def sounds(project, legacy):
         mixing.effect_events(s, entries, t["start"], t["end"])
 
 
+def bind_items(project, m, splits=()):
+    """Resolve logical anchors once, after pacing, split expansion and shots."""
+    if isinstance(splits, dict):
+        splits = splits.get("splits", [])
+    if not splits and not m.get("items"):
+        return
+    children = {row["id"]: row["ids"] for row in splits}
+    entries = {e["data"]["id"]: e for e in core.timeline(project)[0]}
+    specs = list(m.get("items", []))
+    # A v2 inline override may already have been copied by split.expand.
+    # Collapse those copies only. Old unversioned overrides keep their timing.
+    for parent, ids in children.items():
+        popup = entries[ids[0]]["data"].get("itemPopup")
+        if popup and (popup.get("mode") or project.get("stage", {}).get("itemLayoutVersion") == 2):
+            if any(s["fromLine"] == parent and s.get("url") == popup.get("url") for s in specs):
+                continue
+            specs.append({**popup, "id": popup.get("id", parent), "fromLine": parent, "toLine": parent})
+            for lid in ids:
+                entries[lid]["data"].pop("itemPopup", None)
+    for spec in specs:
+        first = children.get(spec["fromLine"], [spec["fromLine"]])[0]
+        last = children.get(spec["toLine"], [spec["toLine"]])[-1]
+        a, b = entries.get(first), entries.get(last)
+        if not a or not b or a["scene"] != b["scene"] or a["line"] > b["line"]:
+            raise ValueError(f"ITEM_SPAN {first}..{last}")
+        scene = project["scenes"][a["scene"]]
+        event = deepcopy(spec)
+        offset = event.pop("start", 0)
+        event.pop("fromLine")
+        event.pop("toLine")
+        event.update(groupId=event.pop("id"), firstId=first, lastId=last, offset=offset)
+        event.setdefault("duration", round(b["end"]-a["start"]-offset, 9))
+        if event.get("mode") == "focus":
+            event.setdefault("hideCast", True)
+            event.setdefault("bgBlurPx", 14)
+            event.setdefault("dimColor", "rgba(12,14,22,0.42)")
+            event.setdefault("insertReason", event["groupId"])
+        if event.get("mode") == "cinematic_cg":
+            cg = a["data"].get("cg", scene.get("cg"))
+            if isinstance(cg, dict):
+                event.setdefault("url", cg.get("url"))
+        try:
+            path = core.asset_path(event.get("url") or "")
+            event["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"ITEM_SOURCE {first}: {exc}") from exc
+        # A revision can inherit the old popup on each physical line.
+        # Replace only the same asset explicitly rebound by this manifest.
+        for line in scene["lines"][a["line"]:b["line"]+1]:
+            if line.get("itemPopup") and line["itemPopup"].get("url") == event["url"]:
+                line.pop("itemPopup")
+        events = scene.setdefault("itemEvents", [])
+        if m.get("script", {}).get("format") == "revision":
+            events[:] = [old for old in events if old.get("groupId") != event["groupId"]]
+        events.append(event)
+
+
 def gates(project, facts, seams):
     ids = [l["id"] for s in project["scenes"] for l in s["lines"]]
     if len(set(ids)) != len(ids):
@@ -303,7 +408,9 @@ def revision(m, pid, dry, legacy):
     project = core.read_json(m["_dir"]/m["script"]["path"])
     project.update(id=pid, revisionOf=m["revisionOf"])
     project.pop("updatedAt", None)
-    project["dialogueStyle"].update(m["settings"]["dialogueStyle"])
+    project["dialogueStyle"].update(m["settings"].get("dialogueStyle", {}))
+    if "stage" in m["settings"]:
+        project.setdefault("stage", {}).update(m["settings"]["stage"])
     project["scenes"] = [s for s in project["scenes"] if s["id"] != "ed" and not s.get("edSequence")]
     for s in project["scenes"]:
         for l in s["lines"]:
@@ -323,7 +430,9 @@ def revision(m, pid, dry, legacy):
     return project
 
 
-def build(m, pid=None, dry=False, regression=False):
+def build(m, pid=None, dry=False, regression=False, *, storyboard=False):
+    if storyboard and (not dry or regression or m["script"]["format"] == "revision" or m["audio"].get("segments")):
+        raise ValueError("分镜预检仅用于未拆段的新台本，须指定 --dry-run")
     pid = core.safe_id(pid or m["id"])
     legacy = m["longLines"]["mode"] == "join"
     report = dict(id=pid, mode=m["longLines"]["mode"], manual=[], dropped=[], splits=[], qa=[])
@@ -347,7 +456,13 @@ def build(m, pid=None, dry=False, regression=False):
             for line in scene["lines"]:
                 if not line.get("silentLine"):
                     lid = line["id"]
-                    rec.original(line, rows[lid]["speaker"], not legacy and lid in rec.parts)
+                    if storyboard:
+                        # Time estimates are only used for the layout rehearsal.
+                        seconds = max(2.6, len(line["text"]) / 4.62)
+                        line.update(audioDuration=seconds, duration=seconds + line["postGap"])
+                        facts[lid] = dict(wavDuration=seconds, start=0, end=seconds)
+                    else:
+                        rec.original(line, rows[lid]["speaker"], not legacy and lid in rec.parts)
         bind_cg(project, m)
         pacing(project, m, facts)
         if m["direction"].get("cgAfterPacing"):
@@ -358,14 +473,30 @@ def build(m, pid=None, dry=False, regression=False):
         if not legacy:
             from .split import expand
             seams = expand(project, rec, m["longLines"]["gaps"], report, m.get("zhAnchors"))
+        guest_voices = m["audio"].get("fishVoices", {})
+        if guest_voices:
+            from fish_audio import FISH_MODEL
+            for scene in project["scenes"]:
+                for line in scene["lines"]:
+                    voice = guest_voices.get(line["speaker"])
+                    if voice and line.get("audio"):
+                        line.update(audioProvider="fish", voiceProvider="fish",
+                                    audioModel=FISH_MODEL, audioVoiceCharacter=voice)
+        reserve_clock_holds(project)
         sounds(project, legacy)
         shots(project, m["direction"], legacy)
+    if "edSequence" in m:
+        project["scenes"].append(dict(id="ed", name="片尾", cast=[], lines=[],
+                                      edSequence=deepcopy(m["edSequence"])))
+    bind_items(project, m, report["splits"])
     if not regression:
         if m.get("revisionOf"):
             project["revisionOf"] = m["revisionOf"]
         project.pop("pipelineOwner", None)
         project["film_kit"] = dict(generator="film_kit", version=1, id=pid, mode=report["mode"], ed=m.get("ed"))
     report["gates"] = gates(project, facts, seams)
+    if storyboard:
+        report["gates"]["timing"] = "estimated"
     report["seconds"] = round(core.timeline(project)[1], 3)
     report["lines"] = sum(len(s["lines"]) for s in project["scenes"])
     return project, report
@@ -383,6 +514,8 @@ def guard(pid, replace=False):
 
 
 def write_project(project, report, replace=False):
+    if report["gates"].get("timing") == "estimated":
+        raise ValueError("分镜估时不可写入正式工程")
     if report["gates"]["breathing"]:
         raise ValueError(report["gates"]["issues"][:3])
     target = guard(project["id"], replace)

@@ -18,7 +18,7 @@ from core import LIBRARY, SOURCE
 
 # 全员通用：修正与补全高风险人名/称呼 OpenJTalk 音高（同时注册汉字 + 假名键防止被 normalize_reading 架空）
 COMMON_PHONEME_OVERRIDES: list[tuple[str, str]] = [
-    # 黛冬优子、大崎甘奈：头高 ①（2026-12-07 用户听审定，见 text-library/rules/name-accents.md）
+    # 黛冬优子、大崎甘奈：头高 ①
     ('黛冬優子', 'ma0yu1zu0mi0fu1yu0ko0'),
     ('冬優子', 'fu1yu0ko0'),
     ('ふゆこ', 'fu1yu0ko0'),
@@ -116,15 +116,14 @@ CHARACTER_SAMPLING: dict[str, dict] = {
     'producer': {'temperature': 0.55, 'top_p': 0.65, 'normalize': True, 'stripEllipsis': True},
 }
 
-# 经实听核验的本机干净参考包（用于 s2.1-pro-free msgpack references 零样本克隆）
-# 每条为 (相对 studio/library/voices/ 的路径, 精确日语转写)
-VERIFIED_ZERO_SHOT_REFS: dict[str, list[tuple[str, str]]] = {}  # 仓库不带参考音频；本机自己填 (相对路径, 转写)
+# 本地调用方可提供获授权的参考文件和对应转写。公开版不预设参考录音。
+VERIFIED_ZERO_SHOT_REFS: dict[str, list[tuple[str, str]]] = {}
 
 CHARACTER_SAMPLING['producer_v1'] = CHARACTER_SAMPLING['producer']
 
 
 def build_pronunciation_dictionary(character: str | None = None, base_items: list[dict] | None = None) -> list[dict] | None:
-    """合并 eidolon-sc 基础读音表、全员纠错覆盖与当前角色专属口头禅音高字典。"""
+    """合并基础读音表、全员纠错覆盖与当前角色专属口头禅音高字典。"""
     merged: dict[str, str] = {}
     if base_items:
         for item in base_items:

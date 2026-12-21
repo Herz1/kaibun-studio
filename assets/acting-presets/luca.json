@@ -1,0 +1,180 @@
+{
+  "character": "luca",
+  "outfit": "stand/1030260010",
+  "presets": {
+    "calm": [
+      {
+        "id": "luca_calm_1",
+        "body": "wait",
+        "face": "face_wait",
+        "poseGroup": "stand_base",
+        "note": "标准冷淡站姿，默认平静待机"
+      },
+      {
+        "id": "luca_calm_2",
+        "body": "wait2",
+        "face": "face_wait",
+        "poseGroup": "stand_alt",
+        "note": "换重心待机，略带距离感"
+      },
+      {
+        "id": "luca_calm_3",
+        "body": "wait3",
+        "face": "face_serious",
+        "poseGroup": "stand_guarded",
+        "note": "保持防备的沉静姿态，贴合路加日常冷峻感"
+      }
+    ],
+    "happy": [
+      {
+        "id": "luca_happy_1",
+        "body": "smile1",
+        "face": "face_smile1",
+        "poseGroup": "smile_soft",
+        "note": "轻微松弛的淡笑，不浮夸"
+      },
+      {
+        "id": "luca_happy_2",
+        "body": "smile2",
+        "face": "face_smile2",
+        "poseGroup": "smile_open",
+        "note": "稍微敞开一点的笑容，适合片刻释然"
+      },
+      {
+        "id": "luca_happy_3",
+        "body": "wait1",
+        "face": "face_smile1",
+        "poseGroup": "stand_soft",
+        "note": "身体克制仅面部微缓，适合嘴硬心软"
+      }
+    ],
+    "shy": [
+      {
+        "id": "luca_shy_1",
+        "body": "wait4",
+        "face": "face_shy",
+        "poseGroup": "avert_stand",
+        "note": "收敛站姿配脸红，嘴硬别扭（骨架无 shy 身体，按动画名推测）"
+      },
+      {
+        "id": "luca_shy_2",
+        "body": "arm_down_L",
+        "face": "face_left",
+        "poseGroup": "avert_gaze",
+        "note": "单臂垂落并偏目回避，适合被戳中心事"
+      },
+      {
+        "id": "luca_shy_3",
+        "body": "arm_down",
+        "face": "face_shy",
+        "poseGroup": "retract",
+        "note": "双臂垂下收住气势，尴尬无措"
+      }
+    ],
+    "sad": [
+      {
+        "id": "luca_sad_1",
+        "body": "sad1",
+        "face": "face_sad",
+        "poseGroup": "sad_slump",
+        "note": "低落垂肩，无声承受"
+      },
+      {
+        "id": "luca_sad_2",
+        "body": "sad2",
+        "face": "face_close2",
+        "poseGroup": "sad_closed",
+        "note": "沉痛闭目，压抑情绪"
+      },
+      {
+        "id": "luca_sad_3",
+        "body": "arm_down2",
+        "face": "face_sad",
+        "poseGroup": "sad_quiet",
+        "note": "无力垂臂配失落表情，适合低语自嘲"
+      }
+    ],
+    "angry": [
+      {
+        "id": "luca_angry_1",
+        "body": "anger1",
+        "face": "face_anger1",
+        "poseGroup": "anger_sharp",
+        "note": "尖锐冷斥，压迫感起势"
+      },
+      {
+        "id": "luca_angry_2",
+        "body": "anger2",
+        "face": "face_anger2",
+        "poseGroup": "anger_burst",
+        "note": "情绪爆发的强硬抗拒"
+      },
+      {
+        "id": "luca_angry_3",
+        "body": "anger3",
+        "face": "face_anger1",
+        "poseGroup": "anger_glare",
+        "note": "压低声线的冷怒瞪视"
+      },
+      {
+        "id": "luca_angry_4",
+        "body": "no",
+        "face": "face_anger2",
+        "poseGroup": "reject_gesture",
+        "note": "明确摇头回绝，适合抗拒靠近类台词"
+      }
+    ],
+    "thinking": [
+      {
+        "id": "luca_thinking_1",
+        "body": "wait4",
+        "face": "face_serious",
+        "poseGroup": "think_still",
+        "note": "沉思静立面色凝重（骨架无 think 身体，按动画名推测）"
+      },
+      {
+        "id": "luca_thinking_2",
+        "body": "arm_down_R",
+        "face": "face_right",
+        "poseGroup": "think_aside",
+        "note": "偏目思索，似在权衡或回忆"
+      },
+      {
+        "id": "luca_thinking_3",
+        "body": "wait3",
+        "face": "face_close",
+        "poseGroup": "think_inward",
+        "note": "闭目内省，独自消化思绪"
+      }
+    ],
+    "surprised": [
+      {
+        "id": "luca_surprised_1",
+        "body": "surp1",
+        "face": "face_surp",
+        "poseGroup": "surp_jolt",
+        "note": "措手不及的惊愕反应"
+      },
+      {
+        "id": "luca_surprised_2",
+        "body": "surp2",
+        "face": "face_surp",
+        "poseGroup": "surp_step",
+        "note": "较大幅度的受惊后撤姿态"
+      },
+      {
+        "id": "luca_surprised_3",
+        "body": "wait2",
+        "face": "face_surp",
+        "poseGroup": "surp_freeze",
+        "note": "身体僵住仅睁眼愣神，适合被意外温柔击中"
+      }
+    ]
+  },
+  "review": {
+    "by": "claude",
+    "at": "2026-11-28",
+    "method": "看 work/review/presets-<id>.png（0.6 秒帧）",
+    "removed": {}
+  }
+}

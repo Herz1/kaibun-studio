@@ -768,7 +768,9 @@ def check_line_outfit_actions(line, outfit_id, anim_info):
 
 def actor_animations(scene, speaker, outfits=None):
     member = next((c for c in scene.get("cast", []) if c.get("character", c.get("idol")) == speaker), None)
-    if member is None or member.get("type") == "silhouette":
+    # Stage.draw renders spriteUrl directly, without a Spine outfit. Keep
+    # these actors in the shot so check() can report the actual item warnings.
+    if member is None or member.get("type") == "silhouette" or member.get("spriteUrl"):
         return {"outfit": None, "body": [], "face": [], "all": []}
     if not core.CONFIG['eidolon_root'] and member.get("outfit") == core.UNMOUNTED_OUTFIT:
         return {"outfit": None, "body": [], "face": [], "all": []}
@@ -1325,14 +1327,17 @@ def check(project, by="check", *, stage_state=False, background_map=None, max_vi
             check_emotions(p, finding)
             stage_issues = []
             legacy = core.CONFIG.get("legacy_projects", {})
-            if (stage_state or p.get("strictStageState") or project in legacy.get("reviewStageState", ())
+            stage_check = (stage_state or p.get("strictStageState") or project in legacy.get("reviewStageState", ())
                     or any("activeCast" in scene or any("activeCast" in line for line in scene["lines"])
-                           for scene in p["scenes"])):
-                from stage_state_validator import project_issues
-                stage_issues = project_issues(p, background_map=background_map, max_visible=max_visible)
+                           for scene in p["scenes"]))
+            if stage_check or any("itemEvents" in s or any(l.get("itemPopup") for l in s["lines"]) for s in p["scenes"]):
+                from stage_state_validator import project_issues, validate_item_events
+                stage_issues = (project_issues(p, background_map=background_map, max_visible=max_visible,
+                                               include_warnings=True) if stage_check else validate_item_events(p))
                 indices = {scene["id"]: index for index, scene in enumerate(p["scenes"])}
                 for issue in stage_issues:
-                    finding(issue["code"], issue["message"], "error", issue.get("line_id"), indices[issue["scene_id"]])
+                    severity = "warn" if issue.get("severity") == "warning" else "error"
+                    finding(issue["code"], issue["message"], severity, issue.get("line_id"), indices[issue["scene_id"]])
             if _stamp(_path(project)) != stamp:
                 if attempt == 0:
                     continue
@@ -1343,7 +1348,7 @@ def check(project, by="check", *, stage_state=False, background_map=None, max_vi
                 core.atomic_json(path, {"checkedAt": at, "items": kept + items})
                 _record(project, "check", by, after={"findings": len(items)})
             return {"findings": kept + items, "stats": _stats(view["lines"], kept + items),
-                    "stageStateErrors": len(stage_issues)}
+                    "stageStateErrors": sum(i.get("severity") != "warning" for i in stage_issues)}
 
 
 def _precheck_item(item):

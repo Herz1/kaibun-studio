@@ -12,10 +12,13 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--out-id")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--storyboard", action="store_true", help="配合 --dry-run 在录音前估算分镜时长")
     parser.add_argument("--replace", action="store_true")
     parser.add_argument("--mode", choices=["join", "split"])
     parser.add_argument("--regress", action="store_true", help="按 join 重建历史版本，仅写 work/film_kit/regress")
     args = parser.parse_args()
+    if args.storyboard and not args.dry_run:
+        parser.error("--storyboard 需要 --dry-run")
     m = manifest.load(args.manifest)
     if args.mode:
         m["longLines"]["mode"] = args.mode
@@ -30,7 +33,7 @@ def main():
         folder /= "regress"
     elif not args.dry_run:
         assemble.guard(pid, args.replace)
-    project, report = assemble.build(m, pid, args.dry_run, args.regress)
+    project, report = assemble.build(m, pid, args.dry_run, args.regress, storyboard=args.storyboard)
     before = sum(len(s["lines"]) for s in project["scenes"])-sum(len(r["ids"])-1 for r in report["splits"])
     print(f"{pid} {report['mode']} {before} → {report['lines']} 句，{report['seconds']} s，"
           f"拆分 {len(report['splits'])}，需人工核对 {len(report['manual'])}，丢弃演出 {len(report['dropped'])}")

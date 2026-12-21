@@ -1,0 +1,231 @@
+{
+  "common": {
+    "stylePreset": "narcissuu",
+    "video": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "dialogueStyle": {
+      "theme": "narcissuu",
+      "mode": "zh",
+      "showSpeakerBadge": false,
+      "showSpeaker": false,
+      "fitContent": true,
+      "borderRadiusPx": 12,
+      "fontSize": 54,
+      "fontWeight": 700,
+      "strokeWidthPx": 4.8,
+      "strokeColor": "#000000",
+      "widthTransitionSec": 0,
+      "clearOnLongPause": true,
+      "clearPauseMinSec": 1.2,
+      "clearPauseTailSec": 0.35,
+      "clearDuringActorFade": true,
+      "maxLines": 2,
+      "pageMaxChars": 30,
+      "maxChars": 25
+    },
+    "scene": {
+      "dimInactiveActors": false,
+      "chapterCard": null,
+      "bgmVolume": 0.21,
+      "musicDrops": []
+    },
+    "stage": {
+      "defaultFraming": "waist",
+      "headTopMarginPct": 0.06,
+      "propOverlayEnabled": false
+    },
+    "monologue": {
+      "fullScreenDimOpacity": 0
+    },
+    "line": {
+      "voiceReverb": false,
+      "voiceFilter": "none"
+    },
+    "performancePlugin": {
+      "enabled": true,
+      "microActing": true,
+      "bodyPolicy": "caption-cued",
+      "silentLineReaction": true
+    },
+    "speechPhrasing": {
+      "mergeShortBelowChars": 5,
+      "irodoriMode": "whole",
+      "postGapDefault": {
+        "period": 0.82,
+        "qm": 0.95,
+        "ellipsis": 1.15
+      }
+    },
+    "audio": {
+      "voiceTargetLufs": -20.5,
+      "musicBedOffsetDb": -13.5,
+      "crossfade": 0,
+      "bgmTransition": {
+        "fadeOut": 1.2,
+        "gap": 1,
+        "fadeIn": 0.3
+      },
+      "ducking": false,
+      "ratio": 1.35,
+      "threshold": 0.1,
+      "attackMs": 40,
+      "releaseMs": 900,
+      "musicPresenceDb": -1.8,
+      "seVolume": 0.28,
+      "ed": {
+        "mode": "l_cut",
+        "preLapSec": 20,
+        "targetLufs": -18
+      }
+    },
+    "ttsProvider": "irodori",
+    "ttsModel": "Irodori-TTS-v4-Large-Quantized",
+    "typewriter": false,
+    "showDialogue": true,
+    "continuousMusic": true
+  },
+  "formats": {
+    "ensemble28": {
+      "format": "ensemble28",
+      "dialogueStyle": {
+        "minWidthPct": 0.07,
+        "maxWidthPct": 0.88,
+        "bottomMarginPct": 0.022,
+        "bgAlpha": 0.8,
+        "producerColor": "#3A3F47",
+        "monologueColor": null,
+        "neutralColor": "#3A3F47"
+      },
+      "scene": {
+        "bgBlurPx": 0,
+        "transition": "actor_fade",
+        "locationBadge": null
+      },
+      "stage": {
+        "maxActors": 1,
+        "producerSilhouette": false,
+        "intraSceneCutTargetPerMin": 0,
+        "phoneUiModes": [],
+        "mangaFxEnabled": false
+      },
+      "monologue": {
+        "vignetteEnabled": false,
+        "vignetteFadeSec": 0
+      },
+      "performancePlugin": {
+        "targetActionsPerMin": [
+          10,
+          13
+        ],
+        "actionRate": 11.32,
+        "midPageFraction": 0.23,
+        "syncWithCaptionRatio": 0.656,
+        "captionLimit": 26,
+        "listenerReactionDelaySec": null
+      },
+      "opening": {
+        "titleNarration": false
+      },
+      "speechPhrasing": {
+        "targetMoraPerSec": 4.2,
+        "postGapDefault": {
+          "silentP": 2.2
+        }
+      },
+      "audio": {
+        "bgmChangeTargetPerMin": [
+          0.55,
+          0.75
+        ],
+        "bgmMaxUses": {
+          "sc": 4,
+          "galgame": 2
+        },
+        "ambienceOffsetDb": null,
+        "transitionSeEnabled": false
+      }
+    },
+    "story": {
+      "format": "story",
+      "dialogueStyle": {
+        "pillColorMode": "character",
+        "minWidthPct": 0.12,
+        "maxWidthPct": 0.86,
+        "bottomMarginPct": 0.017,
+        "bgAlpha": 0.84,
+        "producerColor": "#253664",
+        "monologueColor": "#333244",
+        "neutralColor": "#545158"
+      },
+      "scene": {
+        "bgBlurPx": 0,
+        "transition": "rainbow_wipe",
+        "locationBadge": {
+          "x": 0.02,
+          "y": 0.02,
+          "dur": 3
+        }
+      },
+      "stage": {
+        "shotMode": "speaker",
+        "maxActors": 6,
+        "producerSilhouette": true,
+        "intraSceneCutTargetPerMin": 3.2,
+        "phoneUiModes": [
+          "phone_side",
+          "phone_focus"
+        ],
+        "mangaFxEnabled": true,
+        "monologueHoldShot": true,
+        "groupCoverage": true,
+        "documentCloseupCg": true,
+        "shiftCutBeforeBridgeMonologue": true
+      },
+      "monologue": {
+        "vignetteEnabled": true,
+        "vignetteFadeSec": 0.35
+      },
+      "performancePlugin": {
+        "targetActionsPerMin": [
+          8,
+          10.5
+        ],
+        "actionRate": 8.27,
+        "midPageFraction": 0.36,
+        "syncWithCaptionRatio": 0.62,
+        "captionLimit": 24,
+        "listenerReactionDelaySec": 0.35,
+        "refinedActingSignals": true
+      },
+      "opening": {
+        "titleNarration": true,
+        "coverCg": true
+      },
+      "speechPhrasing": {
+        "targetMoraPerSec": 4.65,
+        "postGapDefault": {
+          "silentLine": 1.8
+        }
+      },
+      "audio": {
+        "bgmChangeTargetPerMin": [
+          0.65,
+          0.85
+        ],
+        "bgmMaxUses": {
+          "sc": 5,
+          "galgame": 2
+        },
+        "ambienceOffsetDb": -5,
+        "transitionSeEnabled": true
+      }
+    }
+  },
+  "changelog": [
+    "2026-11-24 Claude: ensemble28 bgBlurPx 3→0（原片背景清晰，见 blind-test/ROUNDS.md 第 3 轮）",
+    "C6: Irodori 整句合成。剧情篇默认说话人镜头，药丸底色按角色分配。"
+  ]
+}

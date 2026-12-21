@@ -111,7 +111,7 @@ class Providers(unittest.TestCase):
         model.write(self.folder/'storyboard.json',board)
         key = 'test-key-never-stored'
         with patch.dict(os.environ,OPENAI_API_KEY=key,OPENAI_MODEL='demo'):
-            errors = [http.ResponseError(503,key+' timeout a@b.invalid') for _ in range(2)]
+            errors = [http.ResponseError(503,key+' timeout a@example.com') for _ in range(2)]
             with patch.object(http,'post',side_effect=errors) as post,patch.object(retry,'wait') as wait, \
                  self.assertRaises(runtime.budget.Exhausted):
                 runtime.complete_provider(self.folder,'openai-compat','outline','prompt',{},'key')
@@ -124,7 +124,7 @@ class Providers(unittest.TestCase):
         for path in [*logs,self.folder/'events.jsonl']:
             saved = path.read_text('utf-8')
             self.assertNotIn(key,saved)
-            self.assertNotIn('a@b.invalid',saved)
+            self.assertNotIn('a@example.com',saved)
             self.assertIn('[redacted]',saved)
 
     def test_provider_echo_of_key_never_enters_cache(self):

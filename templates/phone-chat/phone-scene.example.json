@@ -1,0 +1,19 @@
+{
+  "id": "phone-inbox",
+  "name": "收件箱",
+  "background": "/media/library/shared/starter/stage-placeholder.jpg",
+  "cast": [],
+  "phone": {
+    "mode": "chat", "lang": "zh", "theme": "light",
+    "owner": "producer", "thread": "受付", "threadZh": "前台",
+    "avatars": {"producer": null, "staff_female": null},
+    "messages": [
+      {"from":"staff_female","name":"受付","nameZh":"前台","text":"忘れ物です。","textZh":"有人落下了东西。","appearAt":0.65,"side":"in"},
+      {"from":"staff_female","name":"受付","nameZh":"前台","text":"青い封筒。","textZh":"一个蓝信封。","appearAt":2.1,"side":"in"},
+      {"from":"producer","text":"宛先は？","textZh":"写给谁的？","appearAt":4.2,"side":"out"},
+      {"from":"staff_female","name":"受付","nameZh":"前台","text":"明日の私へ。","textZh":"写给明天的我。","appearAt":6.3,"side":"in"}
+    ],
+    "composer": {"cursor":true,"from":7.1,"until":9.2}
+  },
+  "lines": [{"id":"inbox-01","speaker":"producer","text":"……","translation":"……","duration":9.5,"silentLine":true,"hideDialogue":true,"hideCast":true}]
+}

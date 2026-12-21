@@ -122,7 +122,7 @@ class Downloader:
         if request is None:
             import requests
             self.session = requests.Session()
-            self.session.headers['User-Agent'] = 'SC-GWS-local-canon/1.0 (serial; 1 request/second)'
+            self.session.headers['User-Agent'] = 'Kaibun-Studio-local-canon/1.0 (serial; 1 request/second)'
             request = lambda url: self.session.get(url, timeout=(15, 60), allow_redirects=False)
         self.request = request
 
@@ -285,7 +285,7 @@ def search(value, query='', limit=3, similar=False):
 
 def export(value, output=None):
     c = character(value)
-    # -o is retained for the requested workflow, but cannot write text-library.
+    # -o is retained for the requested workflow, but cannot write library.
     target = core.OUTPUTS / 'export/canon' / (c['id'] + '.md')
     downloaded, rows = _cached_rows(c)
     if not downloaded:
@@ -305,4 +305,4 @@ def export(value, output=None):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('\n'.join(lines), 'utf8')
     return {'file': str(target), 'lines': len(rows), 'requestedOutput': output,
-            'message': '只导出到 outputs/export/canon；未写 text-library。'}
+            'message': '只导出到 outputs/export/canon；未写 library。'}

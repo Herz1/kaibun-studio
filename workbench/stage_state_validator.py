@@ -139,13 +139,14 @@ class Roles:
             raise ValueError(f"无法识别角色 {value!r}")
         return role
 
-    def members(self, value):
+    def members(self, value, *, allow_id=False):
         if not isinstance(value, list):
             raise ValueError("cast / activeCast / hidden 必须为数组")
         members = {}
         for entry in value:
             data = entry if isinstance(entry, dict) else {"character": entry}
-            role = self.require(data.get("character", data.get("idol")))
+            identity = data.get("character", data.get("idol"))
+            role = self.require(data["id"] if allow_id and identity is None and "id" in data else identity)
             if role == "narrator" or role in members:
                 raise ValueError(f"在场名单含旁白或重复角色 {role}")
             if "hidden" in data and not isinstance(data["hidden"], bool):
@@ -757,14 +758,47 @@ def is_bedridden(data):
             or bool(re.search(r"制作人.{0,12}(?:卧床|病床上)|制作人住院卧床", str(data.get("stagingNotes", "")))))
 
 
-def named_cast(data, roles):
-    return next((roles.members(data[key]) for key in CAST_KEYS if key in data), None)
+def named_cast(data, roles, allow_id=False):
+    return next((roles.members(data[key], allow_id=allow_id) for key in CAST_KEYS if key in data), None)
 
 
 def hidden_by_cg(scene, line, backgrounds):
     value = line.get("cg", scene.get("cg"))
     cg = value if isinstance(value, dict) else {"url": value}
     return bool(cg.get("url") and cg.get("hideCast") is not False and backgrounds.installed(cg["url"]))
+
+
+def crowd_silhouette(role, member):
+    return (role == "producer" or member.get("id") == "producer"
+            or member.get("silhouette") or member.get("type") == "silhouette")
+
+
+def single_actor_scene(project, scene, roster):
+    if scene.data.get("crowdMode") == "single":
+        return True
+    cast = roster or {b.data.get("speaker"): {} for b in scene.beats}
+    count = sum(1 for r, m in cast.items() if r and r != "narrator" and not crowd_silhouette(r, m))
+    threshold = obj(project.get("stage")).get("crowdThreshold")
+    return count > (alpha(threshold, 5) if threshold is not None else 5)
+
+
+def single_actor_members(roster, active, speaker, allowed):
+    # Mirror singleActorCast: only this line's explicit snapshot can add listeners.
+    pool = dict(roster or {})
+    for role, member in active.items():
+        pool[role] = {**pool.get(role, {}), **member}
+    if allowed is not None:
+        active = {r: m for r, m in active.items() if r in allowed}
+    speaker_member = pool.get(speaker, {"character": speaker})
+    keep = {r: pool[r] for r in active if not pool[r].get("hidden") and crowd_silhouette(r, pool[r])}
+    if speaker != "narrator" and (allowed is None or speaker in allowed) and not speaker_member.get("hidden"):
+        keep[speaker] = speaker_member
+    if crowd_silhouette(speaker, speaker_member):
+        for r in active:
+            if not pool[r].get("hidden") and not crowd_silhouette(r, pool[r]):
+                keep[r] = pool[r]
+                break
+    return keep
 
 
 def frame_limit(scene, line, global_limit, ceiling=4):
@@ -864,8 +898,11 @@ class Validator:
         if "background" in data and scene_bg is None:
             scene_bg = ""
         scene_kind = self.background(scene, intent, scene_bg) if scene.beats or "edSequence" not in data else None
-        active_cast = named_cast(data, roles)
-        render_cast = roles.members(data["cast"]) if self.compiled and "cast" in data else None
+        self.crowd_enabled = self.compiled and data.get("crowdMode") != "normal" and (
+            data.get("crowdMode") == "single" or obj(self.project.get("stage")).get("singleActorWhenCrowded") is True)
+        active_cast = named_cast(data, roles, self.crowd_enabled)
+        render_cast = roles.members(data["cast"], allow_id=self.crowd_enabled) if self.compiled and "cast" in data else None
+        self.single_actor = self.crowd_enabled and single_actor_scene(self.project, scene, render_cast)
         legacy = active_cast is None and not self.compiled
         windows = iter(legacy_windows(scene, roles)) if legacy else None
         if not data.get("continuation"):
@@ -897,11 +934,11 @@ class Validator:
         data, line = scene.data, beat.data
         roles = self.roles
         speaker = roles.require(line.get("speaker", "narrator"))
-        line_cast = named_cast(line, roles)
+        line_cast = named_cast(line, roles, self.crowd_enabled)
         if self.project.get("strictStageState") and "activeCast" not in line:
             self.issue("ERR_ACTIVE_CAST_UNDECLARED", scene, "严格工程的每一句均须提供 activeCast 快照", beat)
         snapshot = line_cast if line_cast is not None else self.planned
-        if snapshot is None:
+        if snapshot is None and not self.single_actor:
             self.issue("ERR_ACTIVE_CAST_UNDECLARED", scene, "须显式声明在场角色（允许空数组）", beat)
         source = reference if reference and reference.data["speaker"] == speaker else beat
         narrated_exits, cut, offscreen, arrival = legacy_intent(source)
@@ -944,16 +981,23 @@ class Validator:
         if auto_npc:
             visible = renderer_visible({speaker: {"character": speaker}}, line, roles)
 
-        unmasked = visible
         by_cg = hidden_by_cg(data, line, self.backgrounds)
         cg = line.get("cg", data.get("cg"))
         full_cover = line.get("hideCast", data.get("hideCast")) is True
+        single = self.single_actor and not by_cg and not full_cover
+        if single:
+            active = line_cast if "activeCast" in line else {}
+            private = line.get("privateCast", data.get("privateCast"))
+            allowed = roles.members(private) if private is not None else None
+            current_cast = single_actor_members(render_cast, active, speaker, allowed)
+            visible = renderer_visible(current_cast, line, roles)
+        unmasked = visible
         visible = set() if by_cg or full_cover else visible
         explicit_contract = line_cast is not None or "activeCast" in data
         compare_cast = (render_cast is not None and explicit_contract) or (auto_npc and snapshot is not None)
-        if compare_cast and not by_cg and not full_cover:
+        if (compare_cast or single) and not by_cg and not full_cover:
             expected = {r for r, member in current_cast.items() if member.get("hidden") is not True}
-            expected = (expected if "activeCast" in line else expected | shown) - self.departed
+            expected = (expected if single or "activeCast" in line else expected | shown) - self.departed
             if visible != expected:
                 self.issue("ERR_ACTIVE_CAST_RENDER_MISMATCH", scene, "逐句声明与现有渲染器可见角色不同", beat,
                            expected=sorted(expected), visible=sorted(visible))
@@ -962,7 +1006,7 @@ class Validator:
             visible -= remote
         members = current_cast
         on_stage = visible
-        if self.compiled and ("addressee" in line or senders):
+        if self.compiled and not single and ("addressee" in line or senders):
             members = self.frame_members(scene, beat, render_cast, auto_npc)
             on_stage = set() if by_cg or full_cover else renderer_visible(members, line, roles)
             allowed = line.get("privateCast", data.get("privateCast"))
@@ -1033,9 +1077,11 @@ class Validator:
                 self.issue("ERR_BEDRIDDEN_STANDING_MODEL", scene, "卧床制作人的站立模型未隐藏或由显式 hideCast CG 接管",
                            beat, actors=["producer"])
         limit = frame_limit(data, line, self.max_visible,self.ceiling)
-        if len(visible) > limit:
-            self.issue("ERR_STAGE_OVERCROWDED", scene, f"同屏 {len(visible)} 人，超过上限 {limit}", beat,
-                       visible=sorted(visible), limit=limit)
+        # Producer silhouettes have their own slots outside the single-actor limit.
+        counted = {r for r in visible if not crowd_silhouette(r, current_cast[r])} if single else visible
+        if len(counted) > limit:
+            self.issue("ERR_STAGE_OVERCROWDED", scene, f"同屏 {len(counted)} 人，超过上限 {limit}", beat,
+                       visible=sorted(counted), limit=limit)
         self.departed.update(exits)
 
     def check_addressee(self, scene, beat, speaker, visible, members, gaze):
@@ -1092,8 +1138,279 @@ class Validator:
         return self.issues
 
 
+def item_field_errors(item):
+    """Shared type and policy checks for TOML and already compiled projects."""
+    mode = item.get("mode")
+    split = mode == "split"
+    if mode not in ("focus", "split", "cinematic_cg"):
+        yield "ITEM_CAST", "mode"
+    if item.get("kind", "object") not in ("object", "text", "phone"):
+        yield "ITEM_READ", "kind"
+    if mode == "cinematic_cg":
+        if not isinstance(item.get("cgCode"), str) or not item["cgCode"].strip():
+            yield "ITEM_CONFLICT", "cgCode"
+    elif not isinstance(item.get("url"), str) or not item["url"].startswith("/media/"):
+        yield "ITEM_SOURCE", "url"
+    for k in ("tilt", "mustKeepReaction", "showCaption", "hardCut", "hideCast"):
+        if k in item and not isinstance(item[k], bool):
+            yield "ITEM_MOTION", k
+    for k in ("speaker", "dimColor", "caption"):
+        if k in item and not isinstance(item[k], str):
+            yield "ITEM_CAST" if k == "speaker" else "ITEM_READ", k
+    if "soloCut" in item and not isinstance(item["soloCut"], (bool, str)):
+        yield "ITEM_CAST", "soloCut"
+    for k, lo, hi, code in (
+        ("start", 0, math.inf, "ITEM_SPAN"), ("offset", 0, math.inf, "ITEM_SPAN"),
+        ("duration", 0, math.inf, "ITEM_SPAN"), ("castX", .28, .32, "ITEM_CAST"),
+        ("cx", 0, 1920, "ITEM_SAFE"), ("bgBlurPx", 0, math.inf, "ITEM_SAFE"),
+        ("maxW", 820 if split else 1120, 920 if split else 1420, "ITEM_SAFE"),
+        ("heightFrac", .68 if split else .74, .76 if split else .82, "ITEM_SAFE"),
+        ("readChars", 0, math.inf, "ITEM_READ"), ("textPx", 0, math.inf, "ITEM_READ"),
+        ("smallTextPx", 0, math.inf, "ITEM_READ"),
+    ):
+        if k in item:
+            v = item[k]
+            if type(v) not in (float, int) or not math.isfinite(v) or not lo <= v <= hi or (k == "duration" and not v):
+                yield code, k
+    if mode == "focus" and (item.get("hideCast", True) is not True or item.get("mustKeepReaction")):
+        yield "ITEM_CAST", "hideCast"
+    if split and item.get("hideCast"):
+        yield "ITEM_CAST", "hideCast"
+    if mode != "focus" and item.get("position") == "center":
+        yield "ITEM_OVERLAP", "position"
+    if item.get("kind") in ("text", "phone") and (item.get("tilt") or item.get("fx") or item.get("shake")):
+        yield "ITEM_MOTION", "tilt/fx"
+
+
+def _inspect_items(project, jobs):
+    """Keep the renderer authoritative for shot selection, ENZA wraps and geometry."""
+    import subprocess
+    from PIL import ImageFont
+
+    # Only send layout inputs. No audio, production metadata or executable input.
+    def select(data, keys):
+        return {k: data[k] for k in keys.split() if k in data}
+
+    data = select(project, "stage dialogueStyle showDialogue film_kit")
+    data["scenes"] = []
+    needed = {job["sceneIndex"] for job in jobs}
+    glyphs = set()
+    for i, scene in enumerate(project["scenes"]):
+        if i not in needed:
+            data["scenes"].append({"lines": []})
+            continue
+        s = select(scene, "cast privateCast hideCast hideSpeakerBadge crowdMode npcMode")
+        s["lines"] = []
+        for line in scene["lines"]:
+            row = select(line, "id speaker activeCast privateCast hideCast shot actorCues hideSpeaker "
+                               "speakerNameZh hideDialogue text translation captionCues duration audioDuration postGap")
+            glyphs.update((row.get("translation") or "") + (row.get("text") or ""))
+            s["lines"].append(row)
+        data["scenes"].append(s)
+    # The browser measures complete strings. Preflight uses font advances at
+    # design size, conservatively counting one em if this font isn't installed.
+    try:
+        font = ImageFont.truetype("msyhbd.ttc", 2048)
+        widths = {c: font.getlength(c)/2048 for c in glyphs if ord(c) < 0x3000}
+    except OSError:
+        widths = {}
+    program = """
+import {readFileSync} from 'node:fs';
+import {inspectItem} from './web/stage.js';
+const {project,jobs,widths,silhouettes}=JSON.parse(readFileSync(0,'utf8'));
+const ctx={save(){},restore(){},measureText(s){
+  const em=Number(this.font.match(/([0-9.]+)px/)[1]);
+  return {width:[...s].reduce((w,c)=>w+(widths[c]??1)*em,0)};
+}};
+process.stdout.write(JSON.stringify(jobs.map(job=>inspectItem(project,job,ctx,{silhouettes}))));
+"""
+    payload = dict(project=data, jobs=jobs, widths=widths,
+                   silhouettes=dict.fromkeys(read_json(STUDIO/"library/silhouettes.json", default={}), True))
+    result = subprocess.run(["node", "--input-type=module", "-e", program], cwd=STUDIO,
+                            input=json.dumps(payload, allow_nan=False), text=True, encoding="utf8",
+                            capture_output=True, timeout=30)
+    if result.returncode:
+        raise ValueError("道具布局检查失败 " + result.stderr[:500])
+    return json.loads(result.stdout)
+
+
+def _item_image(url, digest=None):
+    from PIL import Image
+    from core import asset_path
+    if not isinstance(url, str) or not url.startswith("/media/"):
+        raise ValueError("非法素材路径")
+    path = asset_path(url)
+    with Image.open(path) as image:
+        width, height = image.size
+        image.verify()
+    if width <= 0 or height <= 0 or (digest and hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+        raise ValueError("图片为空或已被替换")
+    return dict(width=width, height=height)
+
+
+def validate_item_events(project, timeline_data=None):
+    """Legacy popups are advisory. Only opted-in v2 layouts can block export."""
+    from core import timeline
+    issues, jobs, groups = [], [], set()
+    scenes = project.get("scenes", [])
+    def opted_in(scene, popup):
+        return (scene.get("itemEvents") or obj(project.get("stage")).get("itemLayoutVersion") == 2
+                or obj(popup).get("mode"))
+
+    v2 = False
+    for scene in scenes:
+        if "itemEvents" in scene:
+            v2 = True
+        for line in scene.get("lines", []):
+            if line.get("itemPopup"):
+                if opted_in(scene, line["itemPopup"]):
+                    v2 = True
+                else:
+                    issues.append(dict(code="ITEM_OVERLAP", severity="warning", scene_id=scene["id"],
+                                       line_id=line["id"], message="旧版道具可能遮挡角色或 CG，建议升级到 v2 focus / split"))
+    if not v2:
+        return issues
+    entries = timeline_data if timeline_data is not None else timeline(project)
+    if isinstance(entries, tuple):
+        entries = entries[0]
+    if isinstance(entries, dict):
+        entries = entries["items"]
+    by_id = {e["data"]["id"]: e for e in entries}
+    # Derive UI windows from the supplied clock, including a toast carried
+    # from the preceding line. Scene tags start after the transition.
+    from core import scene_times
+    timings = {s["scene"]: s for s in scene_times(project)}
+    toasts = [e["start"] + obj(e["data"]["bgmToast"]).get("offset", 0)
+              for e in entries if e["data"].get("bgmToast")]
+    toasts.extend(timings[i]["start"] + obj(s["bgmToast"]).get("offset", 0)
+                  for i, s in enumerate(scenes) if s.get("bgmToast") and i in timings)
+
+    def report(code, message, severity="error"):
+        issues.append(dict(code=code, message=message, severity=severity, scene_id=scene["id"], line_id=lid))
+
+    for si, scene in enumerate(scenes):
+        lines = scene["lines"]
+        events = scene.get("itemEvents", [])
+        lid = lines[0]["id"] if lines else None
+        if not isinstance(events, list):
+            report("ITEM_SPAN", "itemEvents 须为数组")
+            continue
+        pending = []
+        for item in events:
+            if not isinstance(item, dict):
+                report("ITEM_SPAN", "itemEvents 元素须为对象")
+                continue
+            pending.append((item, item.get("firstId", item.get("fromLine")), item.get("lastId", item.get("toLine"))))
+        for line in lines:
+            popup = line.get("itemPopup")
+            if popup and opted_in(scene, popup):
+                pending.append((obj(popup), line["id"], line["id"]))
+
+        intervals = []
+        for spec, lid, last_id in pending:
+            if not isinstance(lid, str) or not isinstance(last_id, str):
+                lid = None
+                report("ITEM_SPAN", "缺少起止行")
+                continue
+            a, b = by_id.get(lid), by_id.get(last_id)
+            group = spec.get("groupId", spec.get("id", lid))
+            if not a or not b or a["scene"] != si or b["scene"] != si or a["line"] > b["line"]:
+                report("ITEM_SPAN", f"无效或跨场的锚点 {lid}..{last_id}")
+                continue
+            if not isinstance(group, str) or not group.strip() or group in groups:
+                report("ITEM_SPAN", f"道具组缺失或重复 {group}")
+                continue
+            groups.add(group)
+            errors = list(item_field_errors(spec))
+            for code, field in errors:
+                report(code, f"{group} 道具配置错误 {field}")
+            if errors:
+                continue
+            start = a["start"] + spec.get("offset", spec.get("start", 0))
+            duration = spec.get("duration", b["end"]-start)
+            end = start + duration
+            if duration <= 0 or start >= a["end"] or end > b["end"]+1e-6 or end <= b["start"]:
+                report("ITEM_SPAN", f"{group} 时间越界或未覆盖末行")
+                continue
+            if any(start < y-1e-6 and end > x+1e-6 for x, y in intervals):
+                report("ITEM_CONFLICT", f"{group} 与另一道具同时展示")
+            intervals.append((start, end))
+            mode = spec["mode"]
+            cinematic = mode == "cinematic_cg"
+            url = spec.get("url")
+            for line in lines[a["line"]:b["line"]+1]:
+                cg = line.get("cg", scene.get("cg"))
+                if cinematic:
+                    if not url:
+                        url = obj(cg).get("url")
+                    if not cg or obj(cg).get("code") != spec["cgCode"] or obj(cg).get("url") != url or obj(cg).get("hideCast") is not True:
+                        report("ITEM_CONFLICT", f"{line['id']} 缺少同组 hideCast CG")
+                elif cg:
+                    report("ITEM_CONFLICT", f"{line['id']} 已有 CG")
+                if any(line.get(k, scene.get(k)) for k in ("phone", "phoneChat", "coverCard", "noticeCard",
+                                                           "disclaimerCard", "narrationCard", "card", "prop")):
+                    report("ITEM_CONFLICT", f"{line['id']} 已有手机或剧情卡")
+                if line.get("chapterCard") and start < by_id[line["id"]]["start"] + obj(line["chapterCard"]).get("duration", 2.4):
+                    report("ITEM_CONFLICT", f"{line['id']} 章节卡尚未退场")
+            timing = timings[si]
+            if scene.get("chapterCard") and start < timing["start"] + obj(scene["chapterCard"]).get("duration", 2.4):
+                report("ITEM_CONFLICT", "场景章节卡尚未退场")
+            tag = scene.get("placeTag")
+            if isinstance(tag, str):
+                tag = {"text": tag}
+            tag_start = timing["start"] + timing["transitionDuration"] + obj(tag).get("delay", .35)
+            if end <= tag_start or start >= tag_start + obj(tag).get("hold", 4.2) + .5:
+                tag = None
+            if spec.get("kind") in ("text", "phone") and not cinematic:
+                stable = duration - (0 if spec.get("hardCut") else .42 if mode == "split" else .44)
+                if stable+1e-6 < max(2.5, spec.get("readChars", 0)/8):
+                    report("ITEM_READ", f"{group} 稳定阅读时间不足")
+            try:
+                size = _item_image(url, spec.get("sha256"))
+            except (ValueError, OSError, SyntaxError) as exc:
+                report("ITEM_SOURCE", f"{group} 素材损坏或缺失 {exc}")
+                continue
+            jobs.append(dict(sceneIndex=si, first=a["line"], last=b["line"], spec=spec, imageSize=size,
+                             start=start, end=end, tag=tag, toast=any(t < end and t+4 > start for t in toasts)))
+
+    if not jobs:
+        return issues
+    for job, result in zip(jobs, _inspect_items(project, jobs), strict=True):
+        scene = scenes[job["sceneIndex"]]
+        first, last, spec = job["first"], job["last"], job["spec"]
+        lid = scene["lines"][first]["id"]
+        if result.get("unsafe"):
+            report("ITEM_SAFE", "道具越出画面、侵入 ENZA 安全带或与时钟、曲名提示相交")
+        if result.get("overlap") or (spec["mode"] == "split" and spec.get("cx", 1320) < result.get("cx", 0)-1e-6):
+            report("ITEM_OVERLAP", "分栏道具侵入左侧角色区")
+        if spec["mode"] == "split" and spec.get("cx", 1320) > result.get("cx", 1920)+1e-6:
+            report("ITEM_SAFE", "分栏道具入场越出画面")
+        for k, minimum in (("textPx", 28), ("smallTextPx", 24)):
+            if k in spec and spec[k]*result.get("scale", 1) < minimum:
+                report("ITEM_READ", f"{k} 缩放后字高不足 {minimum}px")
+        for index, cast in enumerate(result.get("casts", []), first):
+            line = scene["lines"][index]
+            lid = line["id"]
+            speaker = line.get("speaker")
+            if spec["mode"] == "split":
+                solo = spec.get("soloCut")
+                lead = spec.get("speaker") or (solo if isinstance(solo, str) else speaker)
+                if (len(cast) != 1 and not (solo or spec.get("speaker"))) or lead not in cast or (
+                        speaker and speaker != "narrator" and lead != speaker and not line.get("offscreen")):
+                    report("ITEM_CAST", "split 须为单人镜头，或显式选定在场主讲人")
+            elif spec["mode"] == "focus":
+                # Only the covered interval is an insert. The underlying shot
+                # must still contain its speaker before and after the event.
+                entry = by_id[lid]
+                start, end = job["start"], job["end"]
+                if (start > entry["start"]+1e-6 or end < entry["end"]-1e-6) and (
+                        speaker and speaker != "narrator" and speaker not in cast and not line.get("offscreen")):
+                    report("ITEM_CAST", "focus 区间外说话人未在画内")
+    return issues
+
+
 def project_issues(project, *, background_map=None, max_visible=None, backgrounds=None,
-                   roles=None, reference=None):
+                   roles=None, reference=None, include_warnings=False):
     from core import CONFIG, contained
     if max_visible is None:
         max_visible=project.get('stage',{}).get('maxActors',6) if project.get('stylePreset')=='narcissuu' and project.get('format')=='story' else 4
@@ -1108,11 +1425,16 @@ def project_issues(project, *, background_map=None, max_visible=None, background
     resolver = backgrounds or Backgrounds(STUDIO / "library/backgrounds.json", STUDIO,
                                           {**project.get("backgroundMap", {}), **(background_map or {})},
                                           project.get("id"))
-    return Validator(roles or Roles(), resolver, compiled=True, max_visible=max_visible,
-                     project=project, reference=reference).run(parse_project(project))
+    issues = Validator(roles or Roles(), resolver, compiled=True, max_visible=max_visible,
+                       project=project, reference=reference).run(parse_project(project))
+    # stage_gate.enforce treats every returned record as a blocker.
+    issues.extend(i for i in validate_item_events(project)
+                  if include_warnings or i.get("severity") != "warning")
+    return issues
 
 
 def require_clean(issues):
+    issues = [i for i in issues if i.get("severity") != "warning"]
     if issues:
         raise ValueError("\n".join(
             f"{i.get('source_line', '?')} {i['scene_id']} {i.get('line_id', '')} {i['code']} {i['message']}"
@@ -1150,7 +1472,7 @@ def audit(path, roles, args, reference):
         validator = Validator(roles, backgrounds, compiled=result["format"] == "json",
                               max_visible=args.max_visible, project=project, reference=reference)
         result.update(scene_count=len(scenes), line_count=sum(len(scene.beats) for scene in scenes),
-                      issues=validator.run(scenes))
+                      issues=validator.run(scenes) + validate_item_events(project))
     except (OSError, ValueError, TypeError, KeyError) as error:
         issue = {"code": "ERR_INVALID_INPUT", "message": str(error)}
         if getattr(error, "source_line", None) is not None:
@@ -1185,7 +1507,9 @@ def main(argv=None):
             where = getattr(error, "source_line", None)
             parser.error(f"{args.reference_script}{f':{where}' if where else ''}: {error}")
     results = [audit(path, roles, args, reference) for path in args.inputs]
-    status = 1 if any(result["issues"] for result in results) else 0
+    def failed(result):
+        return any(i.get("severity") != "warning" for i in result["issues"])
+    status = int(any(failed(result) for result in results))
     report = {"exit_code": status, "reference_script": str(args.reference_script) if args.reference_script else None,
               "results": results}
     if args.output:
@@ -1194,7 +1518,7 @@ def main(argv=None):
         for issue in result["issues"]:
             where = ":".join(str(issue[key]) for key in ("source_line", "scene_id", "line_id") if key in issue)
             print(f"{result['path']}{':' + where if where else ''} {issue['code']} {issue['message']}")
-        print(f"{result['path']} {'FAIL' if result['issues'] else 'PASS'} {len(result['issues'])} 项")
+        print(f"{result['path']} {'FAIL' if failed(result) else 'PASS'} {len(result['issues'])} 项")
     return status
 
 

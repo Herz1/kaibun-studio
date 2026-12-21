@@ -1,0 +1,13 @@
+{
+  "s01-l001": {"voice":"fuyuko_omote", "caption":"明るく甘い声で、笑顔を保ち軽やかに話す。", "cfgCaption":1.7},
+  "s01-l002": {"voice":"producer-nlow", "caption":"低く落ち着いた声で、淡々とゆっくり伝える。", "cfgCaption":1.4},
+  "s01-l003": {"voice":"fuyuko_honne", "caption":"少し低い地声で、ためらいながら短く切る。", "cfgCaption":1.7},
+  "s01-l005": {"voice":"fuyuko_honne", "caption":"張りのある地声で、悔しさを込めて一気に言う。", "cfgCaption":1.9},
+  "s01-l006": {"voice":"producer-nlow", "caption":"低い声で、戸惑いながら少し早口で問い返す。", "cfgCaption":1.6},
+  "s01-l007": {"voice":"fuyuko_honne", "caption":"落ち着いた地声で、焦れたように短く促す。", "cfgCaption":1.7},
+  "s01-l008": {"voice":"fuyuko_honne", "caption":"息を抑えた地声で、照れながらゆっくり話す。", "cfgCaption":1.6},
+  "s02-l009": {"voice":"producer-nlow", "caption":"穏やかな低い声で、少し戸惑いゆっくり聞く。", "cfgCaption":1.4},
+  "s02-l010": {"voice":"producer-nlow", "caption":"低い自然な声で、不思議そうに語尾を上げる。", "cfgCaption":1.4},
+  "s02-l011": {"voice":"fuyuko_honne", "caption":"柔らかい地声で、照れながら短く声をかける。", "cfgCaption":1.5},
+  "s02-l012": {"voice":"fuyuko_honne", "caption":"温かい地声で、間を置いて静かに問いかける。", "cfgCaption":1.7}
+}

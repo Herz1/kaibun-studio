@@ -1,0 +1,105 @@
+# 复制整目录后修改 id。台本、片尾 JSON 和录音表路径相对于本文件。
+id = "morning-letter"
+edSequence = "ed-sequence.example.json"
+script = { format = "kbs", path = "script.kbs.txt" }
+speakers = { "制作人" = "producer", "冬优子" = "fuyuko" }
+# 录音完成后启用。表中每句的 file 填 work/audio 下的文件名，沉默行跳过。
+# audio = { sources = [{path = "takes.json"}], segments = "segments.json" }
+longLines = { mode = "split", gaps = {"。"=0.92, "、"=0.56, "……"=0.62, "！？"=1.16} }
+direction = { silhouettes = ["producer"], cgAfterPacing = true, zoom = 0.06 }
+backgrounds = { room = "/media/library/shared/starter/stage-placeholder.jpg" }
+cgUrls = { dawn = "/media/library/shared/starter/hero-sky.jpg" }
+
+# 导出画幅与帧率。混音先关闭侧链，靠床音本身的电平让出对白。
+[settings]
+title = "还没寄出的早安"
+width = 1920
+height = 1080
+fps = 30
+continuousMusic = true
+dimInactiveActors = true
+shotPolicy = "calm"
+mixSettings = { ducking = false, musicPresenceDb = -4.0 }
+dialogueStyle = { theme = "gal_pill", box = "enza", mode = "zh", noMidSplit = true, showSpeakerBadge = true }
+performancePlugin = { enabled = true, strictLipSync = true, silentLineReaction = true }
+stage = { itemLayoutVersion = 2, autoCastSlide = { shiftDur = 0.35 } }
+
+# 片头双卡。文字可换成已取得授权的静帧，避免叠第二层人物。
+[cover]
+id = "op-cover"
+background = "/media/library/shared/starter/hero-sky-dark.jpg"
+cast = []
+line = { id = "cover", speaker = "narrator", text = "", duration = 3.0, silentLine = true, hideCast = true, hideDialogue = true, coverCard = {title = "还没寄出的早安", highlight = "早安"} }
+
+[notice]
+id = "op-notice"
+background = "/media/library/shared/starter/hero-sky.jpg"
+cast = []
+line = { id = "notice", speaker = "narrator", text = "", duration = 4.0, silentLine = true, hideCast = true, hideDialogue = true, noticeCard = {title = "观前须知", text = "同人虚构故事。示例使用原创占位图。"} }
+
+# 第 1 场。全片连续编号，through 含末句。衣装号是格式示例，按自己的授权库替换。
+[[scenes]]
+id = "s01"
+name = "收工前"
+range = [1,8]
+background = "room"
+transition = {type = "fade", duration = 1.4}
+frames = [{through = 4, roles = ["fuyuko", "producer"]}, {through = 5, roles = ["fuyuko"]}, {through = 8, roles = ["fuyuko", "producer"]}]
+outfits = {fuyuko = "stand/0000000001"}
+overrides = [{id = "s01-l001", emotion = "happy"}, {id = "s01-l005", emotion = "angry"}]
+# 换成 library/sounds.json 中的真实 id 后再启用配乐与音效。
+# bgmId = "room-theme"
+# soundCues = [{lineId = "s01-l003", soundId = "paper", offset = 0.1, maxSeconds = 1.0}]
+musicCues = [{lineId = "s01-l005", musicMuted = true, fadeOut = 0.08}]
+
+[[scenes]]
+id = "s02"
+name = "翌日"
+range = [9,12]
+background = "room"
+transition = {type = "clock_wipe", duration = 2.6, gentle = true, maxRevolutions = 2.2}
+chapterCard = {title = "翌日", subtitle = "六点整", duration = 2.4}
+firstPreGap = 2.6
+lastPostGap = 2.0
+frames = [{through = 12, roles = ["fuyuko", "producer"]}]
+outfits = {fuyuko = "stand_costume/0000000002"}
+# bgmId = "morning-theme"
+
+# 物证特写。角色退场，同一张图在沉默行期间不重播。
+[[items]]
+id = "letter"
+fromLine = "s01-l003"
+toLine = "s01-l004"
+mode = "focus"
+kind = "object"
+url = "/media/library/shared/starter/empty-feather.png"
+hideCast = true
+tilt = false
+maxW = 1320
+heightFrac = 0.78
+
+# 保留单人实时反应。人物左移，邮票放右侧。
+[[items]]
+id = "stamp"
+fromLine = "s01-l005"
+toLine = "s01-l005"
+mode = "split"
+speaker = "fuyuko"
+url = "/media/library/shared/starter/emblem-wing.png"
+castX = 0.30
+cx = 1320
+maxW = 880
+heightFrac = 0.74
+
+# CG 与道具共用 code 和范围，只画一次。
+[[cg]]
+code = "dawn"
+start = "s02-l011"
+end = "s02-l012"
+
+[[items]]
+id = "window"
+fromLine = "s02-l011"
+toLine = "s02-l012"
+mode = "cinematic_cg"
+cgCode = "dawn"

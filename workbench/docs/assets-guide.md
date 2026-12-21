@@ -1,6 +1,6 @@
 # 本地工作台素材对接与补全指南
 
-本仓库坚持**零素材、零凭据**原则：不分发任何游戏立绘、背景、BGM/音效、原声、参考音频、音色模型、音色 ID 或 API Key。
+本仓库坚持**零游戏原素材、零凭据**原则：不分发任何游戏立绘、背景、BGM/音效、原声、参考音频、音色模型、音色 ID 或 API Key。
 所有本地素材与私人路径配置统一放在已被 `.gitignore` 忽略的位置（`workbench/library/`、`workbench/work/`、`config.local.json`、`voices.local.json`），仅在你自己的电脑上生效。
 
 下面的命令均在 `workbench/` 目录下运行。
@@ -29,23 +29,23 @@ python -B gws.py assets status --json
 
 ## 二、已有本机素材库：一键软链对接（推荐）
 
-如果你本机已经有一套整理好的本地素材库（例如原工作工程的 `studio/library/`、以及本机 `eidolon-sc` 和 `EventViewer`），**不需要复制上万个文件**，直接用一条命令建立目录联接（Windows 自动使用免管理员权限的 NTFS Junction；macOS/Linux 使用符号链接）：
+如果你本机已经有一套整理好的本地素材库（例如原工作工程的 `library/`、以及本机 `外部运行库` 和 `EventViewer`），**不需要复制上万个文件**，直接用一条命令建立目录联接（Windows 自动使用免管理员权限的 NTFS Junction；macOS/Linux 使用符号链接）：
 
 ```powershell
 # 先预览计划，不修改磁盘
-python -B gws.py assets link --from /path/to/your/studio --dry-run
+python -B gws.py assets link --from ../my-assets --dry-run
 
-# 正式对接素材库，并写入本机 eidolon-sc 与 Playwright 路径到 config.local.json
+# 正式对接素材库，并写入本机 外部运行库 与 Playwright 路径到 config.local.json
 python -B gws.py assets link `
-  --from /path/to/your/studio `
-  --eidolon /path/to/eidolon-sc `
-  --playwright /path/to/playwright/index.mjs `
-  --browser-cache /path/to/playwright-browsers
+  --from ../my-assets `
+  --eidolon ../runtime `
+  --playwright ../playwright/index.mjs `
+  --browser-cache ../playwright-browsers
 ```
 
 说明：
-- `--from` 支持直接传原工程根目录（含 `studio/library`）、`studio/` 目录（含 `library`）或直接传 `library/` 目录；
-- 若源 `studio/work/vendor/eventviewer/main.html` 存在，会自动联接到 `workbench/work/vendor/eventviewer`（不想联接可加 `--no-eventviewer`）；
+- `--from` 支持直接传包含 `library` 的目录或直接传 `library/` 目录；
+- 若源 `work/vendor/eventviewer/main.html` 存在，会自动联接到 `workbench/work/vendor/eventviewer`（不想联接可加 `--no-eventviewer`）；
 - 脚本把整个 `workbench/library` 设为单一联接点，保证 `core.contained()` 路径归属安全检查全部通过；
 - 安全保护：若 `workbench/library` 已是非空实体目录，脚本会直接拒绝覆盖，避免误删你的素材；
 - `config.local.json` 只写非敏感路径，绝不复制或写入任何 `.env`、API Key 或音色 ID。
@@ -62,7 +62,7 @@ python -B gws.py assets unlink
 
 ## 三、从零准备：初始化目录并按需拉取
 
-如果本机还没有素材库，先初始化标准目录骨架和本地配置模板：
+如果本机还没有素材库，初始化会安装三张剪影、五份演出预设和剧场占位图，保留已有文件。`--with-templates` 另建本地配置。若计划链接已有库，请先完成链接，避免先创建非空实体目录。
 
 ```powershell
 python -B gws.py assets init --with-templates
@@ -100,7 +100,7 @@ python -B gws.py assets fetch --references mano --seconds 35
 ```
 
 此外，如果你需要本机渲染真实 Spine 骨骼动画或游戏 ADV 预览：
-1. **Spine 3.6 WebGL Runtime**：按 Esoteric Software 的 Spine Runtimes License 自行准备 `spine-webgl.js`（如本机 `eidolon-sc/frontend/public/vendor/spine-3.6/spine-webgl.js`），并在 `config.local.json` 中设置 `eidolon_root`。
+1. **Spine 3.6 WebGL Runtime**：按 Esoteric Software 的 Spine Runtimes License 自行准备 `spine-webgl.js`（如本机 `外部运行库/frontend/public/vendor/spine-3.6/spine-webgl.js`），并在 `config.local.json` 中设置 `eidolon_root`。
 2. **EventViewer（可选）**：仅限本机自用，将本地副本放到 `workbench/work/vendor/eventviewer/`（含 `main.html`）。
 3. **Fish Audio 音色映射（可选）**：在 `workbench/voices.local.json` 中填入你有权使用的 32 位十六进制音色 ID，并通过环境变量 `FISH_AUDIO_API_KEY` 提供密钥；详细模板见 `voices.local.example.json`。
 4. **本地 Irodori-TTS（可选）**：自行部署本地 Irodori 服务后，在 `config.local.json` 设置 `irodori_url` 与 `"voice_engine": "irodori"`。

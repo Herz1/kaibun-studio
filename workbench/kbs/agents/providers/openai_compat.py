@@ -27,7 +27,7 @@ def invoke(stage,prompt,schema,*,shaped):
     else:
         prompt = structured.plain_prompt(prompt,schema)
     body['messages'].append({'role':'user','content':prompt})
-    data = http.post(endpoint(),body,{'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']})
+    data = http.post(endpoint(),body,{'Authorization':' '.join(('Bearer', os.environ['OPENAI_API_KEY']))})
     try:
         raw = data['choices'][0]['message']['content']
     except (TypeError,IndexError,KeyError):

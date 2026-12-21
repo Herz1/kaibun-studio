@@ -1,0 +1,41 @@
+{
+  "duration": 18, "letterbox": 0.055, "lyricZh": "bottom",
+  "items": [
+    {
+      "start": 0, "dur": 7, "in": "cut", "tone": "color",
+      "url": "/media/library/shared/starter/hero-sky-dark.jpg",
+      "move": {"kind": "keys", "scale": [104, 113], "pos": [[960, 540], [932, 524]], "ease": "inOutSine"},
+      "layers": [{
+        "url": "/media/library/shared/starter/empty-feather.png", "opacity": 0.42, "blend": "screen",
+        "move": {"kind": "keys", "scale": [46, 59], "pos": [[1260, 580], [1090, 440]], "ease": "outCubic"}
+      }],
+      "lyricBox": {"x": 960, "y": 886, "align": "center", "size": 42, "color": "#ffffff"}
+    },
+    {
+      "start": 6.5, "dur": 5.5, "in": "dissolve", "inDur": 0.5, "tone": "mono",
+      "url": "/media/library/shared/starter/stage-placeholder.jpg",
+      "kind": "filmstrip", "move": {"kind": "static", "amount": 0},
+      "rows": [
+        {"url": "/media/library/shared/starter/hero-sky.jpg", "y": 315, "scale": 35, "fromX": 200, "toX": 1190},
+        {"url": "/media/library/shared/starter/hero-sky-dark.jpg", "y": 666, "scale": 35, "fromX": 1680, "toX": 630}
+      ],
+      "lyricBox": {"x": 960, "y": 886, "align": "center", "size": 42}
+    },
+    {
+      "start": 12, "dur": 6, "in": "fadeblack", "inDur": 0.6, "tone": "color",
+      "url": "/media/library/shared/starter/hero-sky.jpg",
+      "move": {"kind": "keys", "scale": [114, 100], "ease": "inOutSine"}
+    }
+  ],
+  "titleCard": {"start": 0.5, "end": 4, "title": "还没寄出的早安"},
+  "lyrics": [
+    {"start": 4.1, "end": 6.4, "ja": "封を切る前に", "zh": "拆开信封之前"},
+    {"start": 7, "end": 11.5, "ja": "朝が窓を叩いた", "zh": "清晨先敲响了窗"}
+  ],
+  "motes": {"sprites": ["/media/library/shared/starter/emblem-wing.png"], "count": 24, "size": [5, 16]},
+  "staff": {
+    "start": 12.4, "end": 17.9, "style": "center",
+    "dim": {"from": 12, "to": 0.65, "color": "#101624", "fadeIn": 0.8},
+    "lines": [{"text": "制作　示例剧组", "y": 482, "size": 48}, {"text": "感谢观看", "y": 596, "size": 36}]
+  }
+}

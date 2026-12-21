@@ -1,0 +1,169 @@
+{
+  "character": "mano",
+  "outfit": "stand/1030010010",
+  "presets": {
+    "calm": [
+      {
+        "id": "mano_calm_1",
+        "body": "wait",
+        "face": "face_wait",
+        "poseGroup": "stand_base",
+        "note": "标准柔和站姿，日常平和对白"
+      },
+      {
+        "id": "mano_calm_2",
+        "body": "wait1",
+        "face": "face_wait",
+        "poseGroup": "stand_soft",
+        "note": "轻柔换姿，自然倾听与回应"
+      },
+      {
+        "id": "mano_calm_3",
+        "body": "wait2",
+        "face": "face_wait",
+        "poseGroup": "stand_alt",
+        "note": "舒展放松的另一档待机"
+      }
+    ],
+    "happy": [
+      {
+        "id": "mano_happy_1",
+        "body": "smile1",
+        "face": "face_smile",
+        "poseGroup": "smile_gentle",
+        "note": "标志性温柔微笑，日常暖心回应"
+      },
+      {
+        "id": "mano_happy_2",
+        "body": "smile2",
+        "face": "face_smile2",
+        "poseGroup": "smile_bright",
+        "note": "眉眼弯弯的明亮喜悦"
+      },
+      {
+        "id": "mano_happy_3",
+        "body": "smile3",
+        "face": "face_smile3",
+        "poseGroup": "smile_radiant",
+        "note": "满怀期待与幸福的灿烂笑颜"
+      }
+    ],
+    "shy": [
+      {
+        "id": "mano_shy_1",
+        "body": "shy1",
+        "face": "face_shy",
+        "poseGroup": "shy_soft",
+        "note": "柔声害羞、不好意思地缩肩"
+      },
+      {
+        "id": "mano_shy_2",
+        "body": "shy2",
+        "face": "face_shy",
+        "poseGroup": "shy_fluster",
+        "note": "更明显的腼腆慌张"
+      },
+      {
+        "id": "mano_shy_3",
+        "body": "wait4",
+        "face": "face_shy",
+        "poseGroup": "shy_quiet",
+        "note": "轻微害羞但不大幅度摆手"
+      }
+    ],
+    "sad": [
+      {
+        "id": "mano_sad_1",
+        "body": "sad1",
+        "face": "face_sad",
+        "poseGroup": "sad_gentle",
+        "note": "担忧难过，温柔垂肩"
+      },
+      {
+        "id": "mano_sad_2",
+        "body": "sad2",
+        "face": "face_sad",
+        "poseGroup": "sad_deep",
+        "note": "较深失落，情绪低沉"
+      },
+      {
+        "id": "mano_sad_3",
+        "body": "arm_down",
+        "face": "face_close2",
+        "poseGroup": "sad_closed",
+        "note": "垂手闭目，默默难受"
+      }
+    ],
+    "angry": [
+      {
+        "id": "mano_angry_1",
+        "body": "anger1",
+        "face": "face_anger",
+        "poseGroup": "anger_firm",
+        "note": "鼓起勇气的认真抗议"
+      },
+      {
+        "id": "mano_angry_2",
+        "body": "anger2",
+        "face": "face_anger2",
+        "poseGroup": "anger_strong",
+        "note": "立场坚定的较强恼怒"
+      },
+      {
+        "id": "mano_angry_3",
+        "body": "no",
+        "face": "face_anger",
+        "poseGroup": "reject_firm",
+        "note": "认真摇头否定，阻止不妥做法"
+      }
+    ],
+    "thinking": [
+      {
+        "id": "mano_thinking_1",
+        "body": "think",
+        "face": "face_wait",
+        "poseGroup": "think_pose",
+        "note": "扶颌思索（骨架无 face_serious，配 face_wait，待联系表定稿）"
+      },
+      {
+        "id": "mano_thinking_2",
+        "body": "wait3",
+        "face": "face_close",
+        "poseGroup": "think_inward",
+        "note": "闭目仔细回想"
+      },
+      {
+        "id": "mano_thinking_3",
+        "body": "wait4",
+        "face": "face_wait",
+        "poseGroup": "think_still",
+        "note": "安静驻足琢磨"
+      }
+    ],
+    "surprised": [
+      {
+        "id": "mano_surprised_1",
+        "body": "surp1",
+        "face": "face_surp",
+        "poseGroup": "surp_jolt",
+        "note": "轻巧吃惊反应"
+      },
+      {
+        "id": "mano_surprised_2",
+        "body": "surp2",
+        "face": "face_surp",
+        "poseGroup": "surp_wide",
+        "note": "较大幅度惊呼反应"
+      }
+    ]
+  },
+  "review": {
+    "by": "claude",
+    "at": "2026-11-28",
+    "method": "看 work/review/presets-<id>.png（0.6 秒帧）",
+    "removed": {
+      "mano_happy_4": "hello 是打招呼动作，只适合问候句，不放进开心轮换",
+      "mano_surprised_3": "A/B 预览片里 arm_down_surp 读成双手垂下的平静站姿，惊讶感比默认还弱"
+    }
+  }
+}
