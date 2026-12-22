@@ -111,7 +111,7 @@ python -B server.py --port 7883
 python -m http.server 8080 -d docs
 ```
 
-然后访问 <http://localhost:8080>。没有构建步骤，改 `docs/` 里的文件刷新即可。测试：`node --test test/`（Node.js 20 以上）。
+然后访问 <http://localhost:8080>。没有构建步骤，改 `docs/` 里的文件刷新即可。测试：`node --test test/studio.test.mjs`（Node.js 20 以上）。
 
 ## 素材、演示视频与版权说明
 

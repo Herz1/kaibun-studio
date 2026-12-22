@@ -1,0 +1,14 @@
+# KBS project locks, image fixtures and mocked HTTP services
+filelock
+Pillow>=10,<12
+requests>=2.31,<3
+
+# Caption segmentation and Japanese readings
+jieba
+pykakasi
+
+# Synthetic recordings, segment analysis and film manifests
+librosa
+numpy
+soundfile
+tomli>=2,<3; python_version < '3.11'
