@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from core import CONFIG, LIBRARY, MOUNTS, OUTPUTS, PROJECTS, ROOT, SOURCE, WORK, asset_path, atomic_json, catalog, characters, compile_script, contained, media_url, probe_audio, read_json, resolve_ffmpeg, run, safe_id, save_project, subtitle, timeline, validate_project
+import asset_imports
 import review
 from speech_runtime import interpreter
 
@@ -264,12 +265,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(JOBS.get(query.get('id')) or read_json(WORK / 'jobs' / (safe_id(query.get('id')) + '.json'), {'status': 'missing'}))
             if route == '/api/character':
                 char = safe_id(query.get('id'))
-                extra = next((c for c in read_json(LIBRARY / 'public_voices.json', []) if c['id'] == char), None)
-                if extra: return self.send_json({'facts': extra['nameZh']+'\n\n'+extra['selectionReason']+'\n\n公开音色：'+extra['title']+'\n'+extra['sourceUrl'], 'references': read_json(LIBRARY/'voices'/char/'manifest.json',[])})
-                if char not in {c['id'] for c in characters()}: raise ValueError('找不到角色')
-                refs = read_json(LIBRARY / 'voices' / char / 'manifest.json', [])
-                sheet = SOURCE / 'characters/facts' / (char + '.md')
-                return self.send_json({'facts': sheet.read_text('utf-8')[:24000] if sheet.exists() else '', 'references': refs})
+                extra = next((c for c in read_json(LIBRARY / 'public_voices.json', [])
+                              if isinstance(c, dict) and c.get('id') == char), None)
+                if extra:
+                    facts = (f"{extra.get('nameZh', char)}\n\n{extra.get('selectionReason', '')}\n\n"
+                             f"公开音色：{extra.get('title', '')}\n{extra.get('sourceUrl', '')}")
+                else:
+                    if char not in {c['id'] for c in characters()}: raise ValueError('找不到角色')
+                    sheet = SOURCE / 'characters/facts' / (char + '.md')
+                    facts = sheet.read_text('utf-8')[:24000] if sheet.exists() else ''
+                return self.send_json({'facts': facts, 'references': asset_imports.synced_voice_references(char)})
             if route == '/api/status':
                 from fish_audio import status as fish_status
                 import importlib.util
@@ -501,11 +506,25 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError('同步类型无效')
                 return self.send_json(start_job('同步素材', sync))
             if route == '/api/import':
-                import asset_imports
                 raw = base64.b64decode(body['data'], validate=True)
                 item = asset_imports.import_bytes(raw, body['name'], body.get('kind'),
                     tags=body.get('tags'), character=body.get('character'), category=body.get('category'))
                 return self.send_json(item)
+            if route in ('/api/voice-ref/delete', '/api/voice-ref/move', '/api/voice-ref/clear', '/api/import/delete'):
+                with ASSET_LOCK:
+                    if route == '/api/import/delete':
+                        result = asset_imports.delete_import(body['id'])
+                    elif route == '/api/voice-ref/move':
+                        result = asset_imports.reassign_voice_import(body['id'], body['character'])
+                    elif route == '/api/voice-ref/clear':
+                        result = asset_imports.clear_voice_references(body['character'], body.get('scope', 'imported'))
+                    elif body.get('kind', 'imported') == 'imported':
+                        result = asset_imports.delete_import(body['id'], voice_only=True)
+                    elif body.get('kind') == 'synced':
+                        result = asset_imports.delete_synced_voice_reference(body['character'], body['file'])
+                    else:
+                        raise ValueError('参考音频类型无效')
+                return self.send_json(result)
             if route == '/api/frame':
                 raw = base64.b64decode(body['data'], validate=True)
                 if not raw.startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('截图格式无效')

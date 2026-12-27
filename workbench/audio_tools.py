@@ -68,10 +68,10 @@ def audio_route(line, provider='edge', voice=None, default_voice=None):
     style = ''
     if provider == 'irodori':
         folder = LIBRARY / 'voices' / character['id']
-        refs = sorted(folder.glob('*.wav'))
         profile = read_json(LIBRARY / 'voice_profiles.json', {}).get(character['id'], {})
-        if profile.get('files'):
-            refs = [LIBRARY / 'voices' / f for f in profile['files'] if (LIBRARY / 'voices' / f).is_file()]
+        profile_refs = [LIBRARY / 'voices' / f for f in profile.get('files') or []
+                        if (LIBRARY / 'voices' / f).is_file()]
+        refs = profile_refs or sorted(folder.glob('*.wav'))
         if line.get('memoryDelivery') and line.get('speechReferences'):
             refs=[Path(item['path']).resolve() for item in line['speechReferences']]
             if any(not p.is_relative_to(LIBRARY.resolve()) or p.suffix.lower()!='.wav' or not p.is_file() for p in refs):

@@ -19,8 +19,58 @@ const wardrobePicker=new WardrobePicker($('#outfit-select'),item=>{if(!item)retu
 let undo=[],savedRevision=0,revision=0;
 const scene=()=>project.scenes[si],line=()=>scene().lines[li],cast=()=>scene().cast[castIndex];
 const char=id=>catalog.characters.find(c=>c.id===id);
-const voiceCharacters=()=>[...catalog.characters,...catalog.extraVoices||[]];
+const voiceCharacters=()=>{
+  const seen=new Map();
+  for(const c of catalog.characters||[])seen.set(c.id,c);
+  for(const extra of catalog.extraVoices||[]){
+    if(!extra?.id)continue;
+    if(seen.has(extra.id))seen.set(extra.id,{...extra,...seen.get(extra.id)});
+    else seen.set(extra.id,extra);
+  }
+  return [...seen.values()];
+};
 const voiceChar=id=>voiceCharacters().find(c=>c.id===id);
+const AVATAR_BADGE_LABELS={mano:'真乃',hiori:'灯织',meguru:'巡',kogane:'恋钟',mamimi:'摩美',sakuya:'咲耶',yuika:'结华',kiriko:'雾子',kaho:'果穗',chiyoko:'智代',juri:'树里',rinze:'凛世',natsuha:'夏叶',amana:'甘奈',tenka:'甜花',chiyuki:'千雪',asahi:'朝日',fuyuko:'冬优',mei:'爱依',toru:'透',madoka:'圆香',koito:'小糸',hinana:'雏菜',nichika:'日花',mikoto:'美琴',luca:'路加',hana:'羽那',haruki:'阳希',hazuki:'叶月',producer:'闪P',president:'社长',nami:'奈美'};
+const isMaleVoice=c=>!!c&&(c.gender==='male'||['producer','president'].includes(c.personType)||['producer','president'].includes(c.id));
+function avatarBadge(c,sizeClass=''){
+  if(c?.avatar)return `<img src="${escape(c.avatar)}" alt="">`;
+  const label=AVATAR_BADGE_LABELS[c?.id]||String(c?.nameZh||c?.name||'?').slice(0,2);
+  const color=/^#[0-9a-f]{6}$/i.test(c?.color||'')?c.color:(isMaleVoice(c)?'#4a8fe0':'#8fa3bf');
+  return `<span class="voice-avatar-badge ${isMaleVoice(c)?'is-male':''} ${sizeClass}" style="--avatar-accent:${escape(color)}">${escape(label)}</span>`;
+}
+function voiceRefSummaryText(c){
+  const count=catalog?.references?.[c.id]||0;
+  const isExtra=(catalog?.extraVoices||[]).some(v=>v.id===c.id);
+  const group=c.group||(isMaleVoice(c)?'283 事务所':isExtra?'公开音色':'283 事务所');
+  if(isExtra&&!count)return `公开音色 · Fish／Irodori`;
+  return `${count} 段参考 · ${group}`;
+}
+let voiceRenderSeq=0;
+function armInlineConfirm(button,confirmText,onConfirm){
+  if(button.dataset.confirmArmed==='1'){
+    clearTimeout(Number(button.dataset.confirmTimer||0));
+    delete button.dataset.confirmArmed;
+    button.classList.remove('is-armed');
+    if(button.dataset.origText)button.textContent=button.dataset.origText;
+    return onConfirm();
+  }
+  button.dataset.origText=button.textContent;
+  button.dataset.confirmArmed='1';
+  button.textContent=confirmText;
+  button.classList.add('is-armed');
+  const timer=setTimeout(()=>{
+    delete button.dataset.confirmArmed;
+    button.classList.remove('is-armed');
+    if(button.dataset.origText)button.textContent=button.dataset.origText;
+  },4000);
+  button.dataset.confirmTimer=String(timer);
+  return Promise.resolve();
+}
+function releaseCardAudio(container){
+  container?.querySelectorAll('audio').forEach(player=>{
+    try{player.pause();player.removeAttribute('src');player.load();}catch{}
+  });
+}
 const speakerName=id=>voiceChar(id)?.nameZh||(id==='producer'?'制作人':id==='president'?'天井努':id==='narrator'?'旁白':id);
 const emotions=[['calm','平静'],['happy','开心'],['shy','害羞'],['surprised','惊讶'],['sad','难过'],['angry','生气'],['thinking','思考']];
 const providerName=id=>({fish:'Fish S2.1 Pro Free',irodori:'Irodori 角色音色',edge:'通用日语预听',voicevox:'VOICEVOX 四国めたん',import:'导入音频'}[id]||id);
@@ -113,7 +163,7 @@ function renderDesk(){
   const background=catalog.backgrounds.find(b=>b.url===scene().background);
   $('#background-preview').style.backgroundImage=scene().background?`url("${scene().background}")`:'';
   $('#background-name').textContent=background?.name||'未选择背景';
-  $('#cast-list').innerHTML=scene().cast.map((c,i)=>`<div class="cast-row ${i===castIndex?'active':''}" data-cast="${i}"><img src="${escape(char(c.character)?.avatar||catalog.silhouettes[c.character]?.url||'')}" alt=""><span>${escape(speakerName(c.character))}</span><button data-remove-cast="${i}" title="移除此角色">×</button></div>`).join('')||'<p class="hint">本场没有出场角色，可使用旁白。</p>';
+  $('#cast-list').innerHTML=scene().cast.map((c,i)=>{const info=char(c.character);const sil=catalog.silhouettes[c.character];const avatar=info?.avatar||sil?.url;return `<div class="cast-row ${i===castIndex?'active':''}" data-cast="${i}">${avatar?`<img src="${escape(avatar)}" alt="">`:avatarBadge(info||{id:c.character,nameZh:speakerName(c.character)},'mini')}<span>${escape(speakerName(c.character))}</span><button data-remove-cast="${i}" title="移除此角色">×</button></div>`;}).join('')||'<p class="hint">本场没有出场角色，可使用旁白。</p>';
   renderCastControls();renderAnimations();
   $('#emotion-grid').innerHTML=emotions.map(([id,name])=>`<button class="${(line()?.emotion||'calm')===id?'active':''}" data-emotion="${id}">${name}</button>`).join('');
   $('#bgm-select').innerHTML=soundOptions('bgm',scene().bgm);$('#se-select').innerHTML=soundOptions('se',scene().se);$('#bgm-volume').value=scene().bgmVolume??.25;
@@ -194,11 +244,11 @@ function renderAssets(){
   });
   const totalPages=Math.max(1,Math.ceil(items.length/30));assetPage=Math.min(assetPage,totalPages-1);
   $('#asset-grid').innerHTML=items.slice(assetPage*30,assetPage*30+30).map(item=>{
-    if(assetTab==='backgrounds')return `<article class="asset-card"><img class="asset-card-image" loading="lazy" src="${escape(item.url)}" alt="${escape(item.nameZh||item.name)}"><div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${escape(item.tags?.join(' · ')||item.origin)}</small><div class="card-actions"><a href="${escape(item.sourceUrl||item.url)}" target="_blank" rel="noreferrer">来源 ↗</a><button class="text-button" data-label-asset="${escape(item.id)}">标注</button><button class="primary" data-use-bg="${escape(item.id)}">用于本场</button></div></div></article>`;
+    if(assetTab==='backgrounds')return `<article class="asset-card"><img class="asset-card-image" loading="lazy" src="${escape(item.url)}" alt="${escape(item.nameZh||item.name)}"><div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${escape(item.tags?.join(' · ')||item.origin)}</small><div class="card-actions"><a href="${escape(item.sourceUrl||item.url)}" target="_blank" rel="noreferrer">来源 ↗</a><button class="text-button" data-label-asset="${escape(item.id)}">标注</button>${item.origin==='import'?`<button class="text-danger asset-delete-btn" data-delete-import="${escape(item.id)}" data-delete-name="${escape(item.nameZh||item.name)}">删除</button>`:''}<button class="primary" data-use-bg="${escape(item.id)}">用于本场</button></div></div></article>`;
     if(assetTab==='outfits')return `<article class="asset-card outfit">${item.thumbnail?`<img loading="lazy" class="asset-card-image" src="${escape(item.thumbnail)}" alt="${escape(item.nameZh||item.name)}">`:`<div class="asset-card-image asset-card-placeholder">${item.available?'✦':'↓'}</div>`}<div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${escape(item.type)} · ${item.category==='stand_costume'?'演出服':'私服'} · ${item.available?'本地可用':item.sourceUnavailable?'源站暂缺':'未下载'}</small><div class="card-actions"><span class="hint">${escape(item.id)}</span><button class="${item.available?'primary':'secondary'}" data-use-outfit="${escape(item.replacementId||item.id)}" ${item.sourceUnavailable&&!item.replacementId?'disabled':''}>${item.available?'用于本场':item.replacementId?'使用现行版':item.sourceUnavailable?'源站暂缺':'下载衣装'}</button></div></div></article>`;
     if(item.downloadCandidate)return `<article class="asset-card"><div class="asset-card-body"><b>${escape(item.name)}</b><small>${escape(item.work||item.artist||'候选音源')} · ${escape(item.tags?.join(' · ')||'')}</small><p class="hint">${item.downloadable?'按需下载单曲 · MP3 128 kbps':'候选目录，待核验下载源或导入本地音源'}</p><div class="card-actions"><a href="${escape(item.sourceUrl)}" target="_blank" rel="noreferrer">来源 ↗</a><button class="primary" data-download-sound="${item.id}" ${item.downloadable?'':'disabled'}>${item.downloadable?'下载并用于本场':'需绑定本地音源'}</button></div></div></article>`;
     if(item.referenceVideos)return `<article class="asset-card"><div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${escape(item.work||'Narcissuu 简介配乐记录')} · ${item.available?'已绑定本地音源':'待导入音源'}</small><div class="card-actions"><a href="${escape(item.referenceVideos[0].url)}" target="_blank" rel="noreferrer">视频出处 ↗</a><button class="secondary" data-bind-reference="${item.id}">导入 / 绑定</button>${item.available?`<button class="primary" data-use-reference="${item.id}">用于本场</button>`:''}</div></div></article>`;
-    return `<article class="asset-card"><div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${soundCategory(item)} · ${escape(item.tags?.join(' · ')||'')}${item.silent?' · 静音占位，不参与自动配乐':item.jingle?' · 短提示音':''}</small>${item.available!==false?`<audio controls preload="none" src="${escape(item.previewUrl||item.url)}" ${item.kind==='bgm'?'data-calibrated-bgm':''}></audio>`:''}<div class="card-actions">${item.sourceUrl?`<a href="${escape(item.sourceUrl)}" target="_blank" rel="noreferrer">来源 ↗</a>`:''}<button class="text-button" data-label-asset="${escape(item.id)}">标注名称 / 氛围</button><button class="primary" data-use-sound="${escape(item.id)}" ${item.available===false?'disabled':''}>用于本场</button></div></div></article>`;
+    return `<article class="asset-card"><div class="asset-card-body"><b>${escape(item.nameZh||item.name)}</b>${sharedAssetBadge(item)}<small>${soundCategory(item)} · ${escape(item.tags?.join(' · ')||'')}${item.silent?' · 静音占位，不参与自动配乐':item.jingle?' · 短提示音':''}</small>${item.available!==false?`<audio controls preload="none" src="${escape(item.previewUrl||item.url)}" ${item.kind==='bgm'?'data-calibrated-bgm':''}></audio>`:''}<div class="card-actions">${item.sourceUrl?`<a href="${escape(item.sourceUrl)}" target="_blank" rel="noreferrer">来源 ↗</a>`:''}<button class="text-button" data-label-asset="${escape(item.id)}">标注名称 / 氛围</button>${item.origin==='import'?`<button class="text-danger asset-delete-btn" data-delete-import="${escape(item.id)}" data-delete-name="${escape(item.nameZh||item.name)}">删除</button>`:''}<button class="primary" data-use-sound="${escape(item.id)}" ${item.available===false?'disabled':''}>用于本场</button></div></div></article>`;
   }).join('')||'<div class="empty-state">还没有符合条件的素材。<br>可以调整筛选，或导入你准备好的图片与声音。</div>';
   $('#asset-pagination').innerHTML=totalPages>1?Array.from({length:totalPages},(_,i)=>`<button data-page="${i}" class="${i===assetPage?'active':''}">${i+1}</button>`).join(''):'';
   $$('[data-calibrated-bgm]').forEach(player=>player.volume=.25);
@@ -246,16 +296,34 @@ async function importFile(file,kind,character,extra={}){
 }
 
 async function renderVoices(){
-  $('#voice-list').innerHTML=voiceCharacters().map(c=>`<button data-voice="${c.id}" class="voice-person ${c.id===voiceCharacter?'active':''}">${c.avatar?`<img src="${escape(c.avatar)}" alt="">`:'<span class="male-voice-avatar">男</span>'}<span><strong>${escape(c.nameZh)}</strong><small>${c.avatar?(catalog.references[c.id]||0)+' 段参考 · '+escape(c.group):'公开合成男声 · Fish／Irodori'}</small></span></button>`).join('');
-  const c=voiceChar(voiceCharacter);$('#voice-name').textContent=c?.nameZh+' · 角色音色';$('#voice-description').textContent=c?.intro||c?.selectionReason||'';
-  const hasMemory=catalog.characters.some(x=>x.id===voiceCharacter)||['producer','president'].includes(voiceCharacter);
-  showResource('#character-memory-link',hasMemory&&studioResources.memory,'#'+encodeURIComponent(voiceCharacter));
-  const data=await api('/api/character?id='+voiceCharacter);
+  const seq=++voiceRenderSeq;
+  const activeId=voiceCharacter;
+  const allChars=voiceCharacters();
+  $('#voice-list').innerHTML=allChars.map(c=>`<button data-voice="${escape(c.id)}" class="voice-person ${c.id===activeId?'active':''}">${avatarBadge(c)}<span><strong>${escape(c.nameZh)}</strong><small>${escape(voiceRefSummaryText(c))}</small></span></button>`).join('');
+  const c=voiceChar(activeId);
+  const displayName=c?.nameZh||activeId;
+  $('#voice-name').textContent=displayName+' · 角色音色';
+  $('#voice-description').textContent=c?.intro||c?.selectionReason||'';
+  const importLabel=$('#import-ref-label');
+  if(importLabel)importLabel.textContent=`＋ 导入参考音频到「${displayName}」`;
+  const hasMemory=catalog.characters.some(x=>x.id===activeId)||['producer','president'].includes(activeId);
+  showResource('#character-memory-link',hasMemory&&studioResources.memory,'#'+encodeURIComponent(activeId));
+  const [data,status]=await Promise.all([api('/api/character?id='+encodeURIComponent(activeId)),api('/api/status')]);
+  if(seq!==voiceRenderSeq)return;
   const refItems=data.references||[];
-  $('#voice-ref-list').innerHTML=refItems.map(r=>`<div class="ref-row"><p>${escape(r.text)} <small>${Number(r.seconds).toFixed(1)}s</small></p><audio controls preload="none" src="/media/library/voices/${voiceCharacter}/${escape(r.file)}"></audio><a href="${escape(r.sourceUrl)}" target="_blank" rel="noreferrer">剧情来源 ↗</a></div>`).join('')||'<p class="hint">导入同一角色的原声参考，或点击上方获取。预听音色无需参考音频。</p>';
-  const imported=catalog.sounds.filter(s=>s.kind==='voice'&&s.character===voiceCharacter);
-  $('#voice-ref-list').innerHTML+=imported.map(r=>`<div class="ref-row"><p>${escape(r.name)} · 手动导入</p><audio controls preload="none" src="${escape(r.url)}"></audio></div>`).join('');
-  const status=await api('/api/status');$('#irodori-status').textContent=status.irodori.ready?'本机服务在线':'Irodori 尚未启动';$('#irodori-detail').textContent=`服务 ${status.irodoriUrl} · 请启动配置的 Irodori 服务。${status.irodori.ready?'当前服务可连接。':''}`;
+  const imported=catalog.sounds.filter(s=>s.kind==='voice'&&s.character===activeId);
+  const totalCount=refItems.length+imported.length;
+  const totalSeconds=[...refItems,...imported].reduce((sum,item)=>sum+(Number(item.seconds)||0),0);
+  const moveOptions='<option value="">移至其他角色…</option>'+allChars.filter(x=>x.id!==activeId).map(x=>`<option value="${escape(x.id)}">${escape(x.nameZh)}</option>`).join('');
+  const summaryHtml=totalCount?`<div class="voice-ref-summary"><span>当前共 <strong>${totalCount}</strong> 段参考音频${totalSeconds>0?`（累计约 ${totalSeconds.toFixed(1)} 秒）`:''}</span>${imported.length?`<button type="button" class="ref-clear-btn" data-clear-refs="imported">清空手动导入 (${imported.length})</button>`:''}</div>`:'';
+  const syncedHtml=refItems.map(r=>`<div class="ref-card"><div class="ref-card-head"><div class="ref-meta"><p class="ref-title">${escape(r.text||r.file)}</p><div class="ref-tags"><span class="ref-tag">游戏原声</span>${Number(r.seconds)>0?`<span class="ref-duration">${Number(r.seconds).toFixed(1)}s</span>`:''}${r.sourceUrl?`<a class="ref-source" href="${escape(r.sourceUrl)}" target="_blank" rel="noreferrer">剧情来源 ↗</a>`:''}</div></div><div class="ref-actions"><button type="button" class="ref-delete-btn" data-delete-ref-kind="synced" data-delete-ref-file="${escape(r.file)}" data-delete-ref-name="${escape(r.text||r.file)}">删除</button></div></div><audio controls preload="none" src="/media/library/voices/${encodeURIComponent(activeId)}/${encodeURIComponent(r.file)}"></audio></div>`).join('');
+  const importedHtml=imported.map(r=>`<div class="ref-card is-imported"><div class="ref-card-head"><div class="ref-meta"><p class="ref-title">${escape(r.name)}</p><div class="ref-tags"><span class="ref-tag is-import">手动导入</span>${Number(r.seconds)>0?`<span class="ref-duration">${Number(r.seconds).toFixed(1)}s</span>`:''}</div></div><div class="ref-actions"><select class="ref-move-select" data-move-ref="${escape(r.id)}" data-move-name="${escape(r.name)}" aria-label="将此参考音频移至其他角色">${moveOptions}</select><button type="button" class="ref-delete-btn" data-delete-ref-kind="imported" data-delete-ref-id="${escape(r.id)}" data-delete-ref-name="${escape(r.name)}">删除</button></div></div><audio controls preload="none" src="${escape(r.url)}"></audio></div>`).join('');
+  $('#voice-ref-list').innerHTML=totalCount?(summaryHtml+syncedHtml+importedHtml):'<p class="hint voice-ref-empty">当前角色还没有参考音频。可点击上方「导入参考音频」添加干净人声，或获取游戏原声参考；通用预听音色无需参考音频。</p>';
+  const pill=$('#irodori-status');
+  pill.textContent=status.irodori.ready?'本机服务在线':'Irodori 尚未启动';
+  pill.classList.toggle('is-online',!!status.irodori.ready);
+  pill.classList.toggle('is-offline',!status.irodori.ready);
+  $('#irodori-detail').textContent=status.irodori.ready?`服务 ${status.irodoriUrl} · 当前服务已连接，可直接试听与生成角色配音。`:`服务 ${status.irodoriUrl} · 尚未检测到服务，请先启动本地 Irodori 服务后再试听或生成。`;
   $('#fish-status').textContent=status.fish.configured?`已连接现有 Key · ${status.fish.mappedVoices} 人映射 · ${status.fish.model}`:'尚未找到 Fish Key';
 }
 async function testVoice(engine){const request=await api('/api/speech',{line:{speaker:voiceCharacter,text:$('#voice-test-text').value},provider:engine});await watchJob(request.jobId,async result=>{$('#voice-test-audio').src=result.audio;$('#voice-test-audio').hidden=false;await $('#voice-test-audio').play();});}
@@ -346,7 +414,7 @@ $('#mode-cards').onclick=()=>{$('#cards-mode').hidden=false;$('#script-mode').hi
 $('#compile-script').onclick=()=>guarded(async()=>{try{const compiled=await api('/api/compile',{text:$('#raw-script').value,project});checkpoint();project=compiled;si=li=0;changed();renderDesk();$('#compile-error').textContent='';toast('已应用台本');}catch(error){$('#compile-error').textContent=error.message;throw error;}});
 $('#choose-background').onclick=$('#background-preview').onclick=()=>{assetTab='backgrounds';setView('assets');};
 $('#cast-list').onclick=e=>{const remove=e.target.closest('[data-remove-cast]');if(remove){edit(()=>scene().cast.splice(Number(remove.dataset.removeCast),1));return;}const row=e.target.closest('[data-cast]');if(row){castIndex=Number(row.dataset.cast);renderDesk();}};
-$('#add-cast').onclick=()=>{$('#cast-options').innerHTML=[...catalog.characters,...Object.entries(catalog.silhouettes).map(([id,s])=>({id,nameZh:s.name,avatar:s.url}))].map(c=>`<button class="cast-option" data-add-character="${c.id}"><img src="${escape(c.avatar)}" alt=""><span>${escape(c.nameZh)}</span></button>`).join('');$('#cast-dialog').showModal();};
+$('#add-cast').onclick=()=>{$('#cast-options').innerHTML=[...catalog.characters,...Object.entries(catalog.silhouettes).map(([id,s])=>({id,nameZh:s.name,avatar:s.url}))].map(c=>`<button class="cast-option" data-add-character="${escape(c.id)}">${avatarBadge(c,'dialog-avatar')}<span>${escape(c.nameZh)}</span></button>`).join('');$('#cast-dialog').showModal();};
 $('#cast-options').onclick=e=>{const b=e.target.closest('[data-add-character]');if(!b)return;const id=b.dataset.addCharacter,c=char(id),silhouette=catalog.silhouettes[id];if(scene().cast.some(x=>x.character===id))return toast('角色已经出场');if(scene().cast.length>=4)return toast('每场最多支持四名角色');edit(()=>{scene().cast.push({character:id,...(silhouette?{type:'silhouette'}:{outfit:c.defaultOutfit}),x:0.5,y:.12,scale:1.04,flip:false});castIndex=scene().cast.length-1;});$('#cast-dialog').close();};
 $('#outfit-select').onchange=e=>edit(()=>cast().outfit=e.target.value);
 $('#export-stand').onclick=()=>guarded(async()=>{if(!cast())throw new Error('请先选择出场角色');const png=await stage.transparentStand(cast());const r=await api('/api/frame',{data:png.split(',')[1]});$('#job-tray').hidden=false;$('#job-label').textContent='透明立绘已保存';$('#job-message').textContent=r.path;$('#job-result').innerHTML=`<a href="${r.url}" target="_blank">打开透明 PNG ↗</a>`;toast('透明全身立绘已保存到本地');});
@@ -398,6 +466,7 @@ $('#asset-grid').onclick=e=>guarded(async()=>{
   const referenceButton=e.target.closest('[data-bind-reference]');if(referenceButton){bindingReference=referenceButton.dataset.bindReference;const ref=catalog.musicReferences.find(r=>r.id===bindingReference);$('#music-reference-title').textContent=ref.name;$('#music-bind-select').innerHTML='<option value="">选择本地音乐</option>'+catalog.sounds.filter(s=>s.kind==='bgm'&&s.available!==false).map(s=>`<option value="${s.id}">${escape(s.name)}</option>`).join('');$('#music-reference-dialog').showModal();return;}
   const useReference=e.target.closest('[data-use-reference]');if(useReference){const ref=catalog.musicReferences.find(r=>r.id===useReference.dataset.useReference);edit(()=>{scene().bgm=ref.url;scene().bgmVolume=.25;});toast('音乐已用于当前场景');return;}
   const labelButton=e.target.closest('[data-label-asset]');if(labelButton){const item=[...catalog.backgrounds,...catalog.sounds,...catalog.outfits].find(x=>x.id===labelButton.dataset.labelAsset);labelingAsset=item.id;$('#label-name').value=item.name;$('#label-tags').value=(item.tags||[]).join(', ');$('#label-dialog').showModal();return;}
+  const deleteImportButton=e.target.closest('[data-delete-import]');if(deleteImportButton){await armInlineConfirm(deleteImportButton,'确认删除？',async()=>{releaseCardAudio(deleteImportButton.closest('.asset-card'));await api('/api/import/delete',{id:deleteImportButton.dataset.deleteImport});await refreshCatalog();toast(`已删除素材「${deleteImportButton.dataset.deleteName||''}」`);});return;}
 
   const bgButton=e.target.closest('[data-use-bg]');if(bgButton){const b=catalog.backgrounds.find(x=>x.id===bgButton.dataset.useBg);edit(()=>scene().background=b.url);setView('desk');return;}
   const outfitButton=e.target.closest('[data-use-outfit]');if(outfitButton){let o=catalog.outfits.find(x=>x.id===outfitButton.dataset.useOutfit);if(!o.available){await sync('outfit',o.id);o=catalog.outfits.find(x=>x.id===o.id);}const c=catalog.characters.find(c=>c.idolId===o.idolId);edit(()=>{let i=scene().cast.findIndex(x=>x.character===c.id);if(i<0){if(scene().cast.length>=4)throw new Error('每场最多四名角色，请先移除一个');scene().cast.push({character:c.id,outfit:o.id,x:0.5,y:0,scale:1,flip:false});i=scene().cast.length-1;}scene().cast[i].outfit=o.id;castIndex=i;});setView('desk');return;}
@@ -414,8 +483,64 @@ setInterval(()=>{if(view==='assets')guarded(async()=>{const state=await api('/ap
 $('#sync-backgrounds').onclick=()=>guarded(()=>sync('backgrounds'));$('#sync-outfits').onclick=()=>guarded(()=>sync('outfits'));$('#asset-file').onchange=e=>guarded(async()=>{const selected=$('#asset-kind').value;await importFile(e.target.files[0],selected==='galgame'?'bgm':selected,undefined,selected==='galgame'?{category:'galgame-music'}:{});e.target.value='';renderAssets();toast('素材已保存到本地');});
 $('#line-audio-file').onchange=e=>guarded(async()=>{const item=await importFile(e.target.files[0],'se');const r=await api('/api/audio-info',{url:item.url});edit(()=>Object.assign(line(),r,{audio:item.url,audioProvider:'import'}));e.target.value='';});
 $('#voice-list').onclick=e=>{const b=e.target.closest('[data-voice]');if(b){voiceCharacter=b.dataset.voice;guarded(renderVoices);}};
+$('#voice-ref-list').onclick=e=>guarded(async()=>{
+  const delBtn=e.target.closest('[data-delete-ref-kind]');
+  if(delBtn){
+    await armInlineConfirm(delBtn,'确认删除？',async()=>{
+      releaseCardAudio(delBtn.closest('.ref-card'));
+      const kind=delBtn.dataset.deleteRefKind;
+      if(kind==='imported'){
+        await api('/api/voice-ref/delete',{kind:'imported',id:delBtn.dataset.deleteRefId});
+      }else{
+        await api('/api/voice-ref/delete',{kind:'synced',character:voiceCharacter,file:delBtn.dataset.deleteRefFile});
+      }
+      await refreshCatalog();
+      await renderVoices();
+      toast(`已删除参考音频「${delBtn.dataset.deleteRefName||''}」`);
+    });
+    return;
+  }
+  const clearBtn=e.target.closest('[data-clear-refs]');
+  if(clearBtn){
+    await armInlineConfirm(clearBtn,'确认清空？',async()=>{
+      releaseCardAudio($('#voice-ref-list'));
+      const res=await api('/api/voice-ref/clear',{character:voiceCharacter,scope:clearBtn.dataset.clearRefs||'imported'});
+      await refreshCatalog();
+      await renderVoices();
+      toast(`已清空 ${res.removed||0} 段手动导入的参考音频`);
+    });
+  }
+});
+$('#voice-ref-list').onchange=e=>guarded(async()=>{
+  const moveSelect=e.target.closest('[data-move-ref]');
+  if(!moveSelect||!moveSelect.value)return;
+  const targetId=moveSelect.value;
+  const targetName=voiceChar(targetId)?.nameZh||targetId;
+  const fileName=moveSelect.dataset.moveName||'';
+  releaseCardAudio(moveSelect.closest('.ref-card'));
+  moveSelect.disabled=true;
+  try{
+    await api('/api/voice-ref/move',{id:moveSelect.dataset.moveRef,character:targetId});
+    await refreshCatalog();
+    await renderVoices();
+    toast(`已将「${fileName}」移至「${targetName}」`);
+  }finally{
+    moveSelect.disabled=false;
+  }
+});
 $('#sync-voice-ref').onclick=()=>guarded(()=>sync('references',voiceCharacter));$('#sync-all-refs').onclick=()=>guarded(()=>sync('references'));
-$('#reference-file').onchange=e=>guarded(async()=>{await importFile(e.target.files[0],'voice',voiceCharacter);e.target.value='';await renderVoices();toast('参考音频已保存');});
+$('#reference-file').onchange=e=>guarded(async()=>{
+  const files=[...(e.target.files||[])];
+  if(!files.length)return;
+  const targetId=voiceCharacter;
+  const targetName=voiceChar(targetId)?.nameZh||targetId;
+  for(const file of files){
+    await importFile(file,'voice',targetId);
+  }
+  e.target.value='';
+  await renderVoices();
+  toast(files.length>1?`已导入 ${files.length} 段参考音频到「${targetName}」`:`已导入「${files[0].name}」到「${targetName}」`);
+});
 $('#voice-test-edge').onclick=()=>guarded(()=>testVoice('edge'));$('#voice-test-irodori').onclick=()=>guarded(()=>testVoice('irodori'));$('#voice-test-fish').onclick=()=>guarded(()=>testVoice('fish'));
 $('#export-open').onclick=()=>{const t=timeline(project);$('#export-summary').textContent=`${project.scenes.length} 场 · ${t.items.length} 句 · 约 ${format(t.total)} · 配音引擎：${providerName(provider)}`;$('#export-dialog').showModal();};
 $('#export-start').onclick=()=>guarded(async()=>{const button=$('#export-start');button.disabled=true;try{await save();const request=await api('/api/export',{project,options:{width:Number($('#export-width').value),fps:Number($('#export-fps').value),quality:Number($('#export-quality').value),synthesize:$('#export-speech').checked,speechScope:$('#export-speech-scope').value,provider}});$('#export-dialog').close();await watchJob(request.jobId,async result=>{$('#job-result').innerHTML=`<a href="${result.url}" target="_blank">打开 MP4 ↗</a><a href="${result.subtitle}" download>双语字幕</a><a href="${result.project}" download>工程 JSON</a>`;$('#job-message').textContent=result.path;toast('MP4 和双语字幕已导出到 outputs');await loadProject(project.id);});}finally{button.disabled=false;}});

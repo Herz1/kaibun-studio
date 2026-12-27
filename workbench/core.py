@@ -16,12 +16,14 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
+# 离线测试在模块导入前即可隔离本机配置和素材库，子进程也沿用同一临时目录。
+DATA_ROOT = Path(os.environ.get('KAIBUN_TEST_ROOT') or ROOT).resolve()
 CONFIG = json.loads((ROOT / 'config.json').read_text('utf-8'))
-LOCAL_CONFIG = ROOT / 'config.local.json'
+LOCAL_CONFIG = DATA_ROOT / 'config.local.json'
 if LOCAL_CONFIG.is_file():
     CONFIG.update(json.loads(LOCAL_CONFIG.read_text('utf-8-sig')))
-SOURCE = Path(CONFIG['eidolon_root']).resolve() if CONFIG['eidolon_root'] else ROOT
-LIBRARY, WORK, OUTPUTS, PROJECTS = [ROOT / d for d in ('library', 'work', 'outputs', 'projects')]
+SOURCE = Path(CONFIG['eidolon_root']).resolve() if CONFIG['eidolon_root'] else DATA_ROOT
+LIBRARY, WORK, OUTPUTS, PROJECTS = [DATA_ROOT / d for d in ('library', 'work', 'outputs', 'projects')]
 for directory in (LIBRARY, WORK, OUTPUTS, PROJECTS, WORK / 'tmp', WORK / 'audio', WORK / 'jobs'):
     directory.mkdir(parents=True, exist_ok=True)
 for key in ('TEMP', 'TMP', 'TMPDIR'):
@@ -67,8 +69,11 @@ def atomic_json(path, value):
             time.sleep(min(.2,.02*(attempt+1)))
 
 
+_SAFE_ID = re.compile(r'[a-zA-Z0-9_-]{1,80}')
+
+
 def safe_id(value):
-    if not isinstance(value, str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', value):
+    if not isinstance(value, str) or not _SAFE_ID.fullmatch(value):
         raise ValueError('工程 ID 只能使用字母、数字、下划线和短横线')
     return value
 
@@ -141,19 +146,38 @@ def media_url(mount, relative):
 
 GROUPS = [(range(1, 4), 'illumination STARS'), (range(4, 9), 'L’Antica'), (range(9, 14), '放课后CLIMAX GIRLS'), (range(14, 17), 'ALSTROEMERIA'), (range(17, 20), 'Straylight'), (range(20, 24), 'noctchill'), (range(24, 26), 'SHHis'), (range(26, 29), 'CoMETIK')]
 UNMOUNTED_OUTFIT = 'stand/0000000000'
+CHARACTER_COLORS = {
+    'mano': '#ffbad6', 'hiori': '#144384', 'meguru': '#ffe012',
+    'kogane': '#f84cad', 'mamimi': '#a846fb', 'sakuya': '#006047', 'yuika': '#3b91c4', 'kiriko': '#d9f2ff',
+    'kaho': '#e5461c', 'chiyoko': '#f93b90', 'juri': '#ffc602', 'rinze': '#89c3eb', 'natsuha': '#90e667',
+    'amana': '#f54275', 'tenka': '#e75bec', 'chiyuki': '#d8c2aa',
+    'asahi': '#f30100', 'fuyuko': '#5ce626', 'mei': '#ff00ff',
+    'toru': '#50d0d0', 'madoka': '#be1e3e', 'koito': '#7967c3', 'hinana': '#ffc639',
+    'nichika': '#a5cfb6', 'mikoto': '#760e10', 'luca': '#24130d', 'hana': '#e0b5d3', 'haruki': '#ead7a4',
+    'hazuki': '#5fb4e5', 'producer': '#4a8fe0', 'president': '#596982',
+}
+
+
+def _character_metadata(identity, person_type, color=None):
+    male = ('producer', 'president')
+    return {'personType': person_type,
+            'gender': 'male' if identity in male or person_type in male else 'female',
+            'color': color or CHARACTER_COLORS.get(identity, '#c5baff')}
 
 
 def characters():
     roster = SOURCE / 'characters/characters.toml'
+    profiles = read_json(ROOT / 'kbs/lore/data/character_profiles.json', {}).get('characters', [])
+    person_types = {c['id']: c['person_type'] for c in profiles
+                    if c['person_type'] in ('idol', 'staff', 'producer', 'president')}
     if not CONFIG['eidolon_root'] and not roster.is_file():
-        profiles = read_json(ROOT / 'kbs/lore/data/character_profiles.json', {}).get('characters', [])
         return [
             {'id': c['id'], 'idolId': index, 'name': c['name_ja'], 'nameZh': c['name_zh'],
-             'short': c['name_ja'], 'intro': '', 'color': '#c5baff',
+             'short': c['name_ja'], 'intro': '', **_character_metadata(c['id'], c['person_type']),
              'group': next((name for ids, name in GROUPS if index in ids), '283 事务所'),
              'defaultOutfit': UNMOUNTED_OUTFIT, 'avatar': '', 'speakers': []}
             for index, c in enumerate(profiles, 1)
-            if c['person_type'] in ('idol', 'staff', 'producer', 'president')
+            if c['id'] in person_types
         ]
     try:
         import tomllib
@@ -165,7 +189,8 @@ def characters():
         result.append({
             'id': c['id'], 'idolId': c['idol_id'], 'name': c['name'],
             'nameZh': c.get('name_zh', c['name']), 'short': c.get('short_name', c['name']),
-            'intro': c.get('intro', ''), 'color': c.get('color', '#c5baff'),
+            'intro': c.get('intro', ''),
+            **_character_metadata(c['id'], person_types.get(c['id'], 'idol'), c.get('color')),
             'group': next((name for ids, name in GROUPS if c['idol_id'] in ids), '283 事务所'),
             'defaultOutfit': c.get('default_outfit', ''),
             'avatar': media_url('characters', c['avatar']) if c.get('avatar') else '',
@@ -318,11 +343,14 @@ def _catalog_uncached():
         for item in items:
             item.update(labels.get(item['id'], {}))
             if 'nameZh' in item and item['id'] in labels:item['nameZh']=labels[item['id']]['name']
-    refs = {c['id']: len(list((LIBRARY / 'voices' / c['id']).glob('*.wav'))) for c in cs}
+    extra_voices = read_json(LIBRARY / 'public_voices.json', [])
+    voice_ids = dict.fromkeys(c['id'] for c in cs + extra_voices
+                              if isinstance(c, dict) and isinstance(c.get('id'), str) and _SAFE_ID.fullmatch(c['id']))
+    refs = {cid: len(list((LIBRARY / 'voices' / cid).glob('*.wav'))) for cid in voice_ids}
     from sound_cache import usage
     sound_ids = {x['id'] for x in sounds}
     sound_candidates=[{**{k:v for k,v in s.items() if k!='downloadUrl'},'downloadCandidate':True,'downloadable':bool(s.get('downloadUrl') or s.get('bilibili'))} for s in read_json(LIBRARY/'sound_candidates.json',[]) if s['id'] not in sound_ids]
-    return {'characters': cs, 'extraVoices': read_json(LIBRARY / 'public_voices.json', []), 'silhouettes': read_json(LIBRARY/'silhouettes.json',{}), 'wardrobeSync': read_json(WORK / 'wardrobe-sync.json', {}), 'transitions': [{'id': 'none', 'name': '直接切换'}, {'id': 'fade', 'name': '淡入黑场'}, {'id': 'dissolve', 'name': '交叉叠化'}, {'id': 'wipe', 'name': '横向擦除'}, {'id': 'slide', 'name': '推移'}, {'id': 'white', 'name': '白闪'}, {'id': 'stripes', 'name': '彩带斜擦'}], 'outfits': os_, 'backgrounds': bg, 'sounds': sounds, 'references': refs,'soundCandidates':sound_candidates,'soundCache':usage(),
+    return {'characters': cs, 'extraVoices': extra_voices, 'silhouettes': read_json(LIBRARY/'silhouettes.json',{}), 'wardrobeSync': read_json(WORK / 'wardrobe-sync.json', {}), 'transitions': [{'id': 'none', 'name': '直接切换'}, {'id': 'fade', 'name': '淡入黑场'}, {'id': 'dissolve', 'name': '交叉叠化'}, {'id': 'wipe', 'name': '横向擦除'}, {'id': 'slide', 'name': '推移'}, {'id': 'white', 'name': '白闪'}, {'id': 'stripes', 'name': '彩带斜擦'}], 'outfits': os_, 'backgrounds': bg, 'sounds': sounds, 'references': refs,'soundCandidates':sound_candidates,'soundCache':usage(),
             'musicReferences':music_references, 'musicTargets': __import__('music').targets(),
             'stats': {'characters': len(cs), 'outfits': len(os_), 'localOutfits': sum(x['available'] for x in os_), 'backgrounds': len(bg), 'references': sum(refs.values())}}
 

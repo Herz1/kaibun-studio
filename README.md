@@ -2,7 +2,7 @@
 
 写《偶像大师 闪耀色彩》同人「怪文书」短剧与剧场版视频的一站式开源制作台：改台本、做体检、排演出、听节奏、配音装配，一直到 1080p 成片渲染。
 
-### [▶ 打开网页版](https://herz1.github.io/kaibun-studio/) · [🎬 观看 31 秒操作演示](media/demo.mp4) · [📁 制作模板库](templates/README.md) · [🎨 原创素材](assets/README.md)
+### [▶ 打开网页版](https://herz1.github.io/kaibun-studio/) · [🎬 观看 31 秒操作演示](media/demo.mp4) · [📁 制作模板库](templates/README.md) · [🎨 原创素材](assets/README.md) · [🏷 版本历史](https://github.com/Herz1/kaibun-studio/releases)
 
 不用安装、不用登录，网页版里的台本和素材都只留在你自己的浏览器里。
 
